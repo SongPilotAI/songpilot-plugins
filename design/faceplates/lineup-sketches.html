@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SongPilot Free Plugin Line — Family Concept Board</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .board {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+
+    --plate-bg:
+      radial-gradient(ellipse 85% 50% at 50% -10%, rgba(232, 184, 96, 0.09), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,250,238,0.015) 0px, rgba(255,250,238,0.015) 1px, rgba(0,0,0,0.036) 1px, rgba(0,0,0,0.036) 2px),
+      linear-gradient(180deg, #221e1a 0%, #171411 50%, #100e0c 100%);
+    --ear-bg:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.016) 0px, rgba(255,255,255,0.016) 1px, rgba(0,0,0,0.055) 1px, rgba(0,0,0,0.055) 2px),
+      linear-gradient(90deg, #0d0b09 0%, #241f1a 48%, #15120f 100%);
+    --rack-border: #0a0807;
+    --bezel-border: rgba(214, 178, 104, 0.28);
+    --divider: rgba(214, 178, 104, 0.16);
+    --ink: #efe5d0;
+    --ink-muted: #9e9484;
+    --accent: #e0b05e;
+    --accent-soft: rgba(214, 178, 104, 0.10);
+    --accent-line: rgba(214, 178, 104, 0.42);
+    --pill-bg: #0c0a08;
+    --pill-border: #070504;
+    --pill-ink: #f2cf88;
+    --ctrl-bg: #100d0b;
+    --ctrl-active-bg: linear-gradient(180deg, #352d25 0%, #211c17 100%);
+    --ctrl-active-ink: #f6ebd5;
+    --win-bg: linear-gradient(180deg, #0c0a08 0%, #15110e 60%, #0b0907 100%);
+    --win-border: #8d6c3c;
+    --win-ring: rgba(218, 184, 118, 0.22);
+    --bezel-text: rgba(182, 168, 146, 0.68);
+    --brand-ink: rgba(239, 229, 208, 0.68);
+    --slot-bg: #070605;
+    --slot-edge: rgba(255, 245, 224, 0.09);
+    --knob-fill: #241d18;
+    --knob-ring: rgba(239, 229, 208, 0.2);
+    --knob-cap: #b89149;
+    --knob-ptr: #fff2d4;
+    --bar-bg: rgba(24, 20, 17, 0.94);
+    --bar-border: rgba(214, 178, 104, 0.28);
+    --dna-bg: rgba(22, 18, 15, 0.94);
+    --chip-bg: rgba(255, 246, 224, 0.032);
+    --etched-ink: #dfd4bf;
+  }
+
+  .board.theme-champagne {
+    --plate-bg:
+      radial-gradient(ellipse 85% 50% at 50% -10%, rgba(255, 252, 242, 0.58), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 1px, rgba(96,82,62,0.04) 1px, rgba(96,82,62,0.04) 2px),
+      linear-gradient(180deg, #ede6d7 0%, #ddd4c1 50%, #c7bba4 100%);
+    --ear-bg:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.16) 0px, rgba(255,255,255,0.16) 1px, rgba(70,56,38,0.06) 1px, rgba(70,56,38,0.06) 2px),
+      linear-gradient(90deg, #a89b86 0%, #cfc4b0 48%, #b5a892 100%);
+    --rack-border: #5f5445;
+    --bezel-border: rgba(112, 86, 48, 0.36);
+    --divider: rgba(62, 48, 32, 0.22);
+    --ink: #1c1814;
+    --ink-muted: #554c40;
+    --accent: #9f3122;
+    --accent-soft: rgba(159, 49, 34, 0.08);
+    --accent-line: rgba(159, 49, 34, 0.44);
+    --pill-bg: #161310;
+    --pill-border: #7a623c;
+    --pill-ink: #f2cf88;
+    --ctrl-bg: #b9ad97;
+    --ctrl-active-bg: linear-gradient(180deg, #2d2620 0%, #161310 100%);
+    --ctrl-active-ink: #f6ebd5;
+    --win-bg: linear-gradient(180deg, #0d0b09 0%, #171310 60%, #0c0a08 100%);
+    --win-border: #967746;
+    --win-ring: rgba(236, 196, 122, 0.24);
+    --bezel-text: rgba(68, 58, 46, 0.78);
+    --brand-ink: rgba(28, 24, 20, 0.84);
+    --slot-bg: #2e2822;
+    --slot-edge: rgba(255, 252, 244, 0.48);
+    --knob-fill: #241d18;
+    --knob-ring: rgba(255, 244, 218, 0.22);
+    --knob-cap: #b89149;
+    --knob-ptr: #fff2d4;
+    --bar-bg: rgba(230, 222, 206, 0.96);
+    --bar-border: rgba(112, 86, 48, 0.36);
+    --dna-bg: rgba(226, 217, 201, 0.96);
+    --chip-bg: rgba(60, 48, 32, 0.065);
+    --etched-ink: #2c251e;
+  }
+  .board.theme-champagne .pa-dot { background: #7b7164; }
+  .board.theme-champagne .pa-dot.boost { background: #c03926; box-shadow: 0 0 6px rgba(192, 57, 38, 0.72); }
+  .board.theme-champagne .pa-dot.cut { background: #9f6a1c; box-shadow: 0 0 6px rgba(159, 106, 28, 0.7); }
+  .board.theme-champagne .seg button:not(.is-active) { color: #3e362d; }
+  .board.theme-champagne .ratio-step .led { background: #7c7264; }
+  .board.theme-champagne .ratio-step:not(.is-active) { color: #362f28; }
+  .board.theme-champagne .pill-switch button:not(.is-active) { color: #3e362d; }
+
+  /* Compact board control strip */
+  .board-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 5px;
+    background: var(--bar-bg);
+    border: 1px solid var(--bar-border);
+    color: var(--ink);
+  }
+  .board-bar-title strong { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+  .board-bar-title span { display: block; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 7.6px; letter-spacing: 0.1em; color: var(--ink-muted); text-transform: uppercase; margin-top: 2px; }
+  .bar-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pill-switch { display: inline-flex; padding: 2px; border-radius: 4px; background: var(--ctrl-bg); border: 1px solid var(--divider); gap: 2px; }
+  .pill-switch button {
+    appearance: none; border: 1px solid transparent; background: transparent; color: var(--ink-muted);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 8px; font-weight: 800;
+    letter-spacing: 0.1em; padding: 4px 8px; border-radius: 2px; cursor: pointer; white-space: nowrap;
+  }
+  .pill-switch button.is-active { background: var(--ctrl-active-bg); border-color: var(--accent-line); color: var(--ctrl-active-ink); }
+
+  /* Perfected Machined Brass FEEL / SPECS rocker switch */
+  .mode-switch {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px;
+    gap: 2px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #c6a564 0%, #9b7a42 52%, #7d6030 100%);
+    border: 1px solid #352712;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 224, 0.55),
+      inset 0 -1px 0 rgba(44, 31, 12, 0.45),
+      0 2px 5px rgba(0, 0, 0, 0.42);
+  }
+  .mode-switch button {
+    appearance: none;
+    height: 20px;
+    padding: 0 9px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #1d150b;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 7.4px;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-shadow: 0 0.5px 0 rgba(255, 245, 218, 0.32);
+  }
+  .mode-switch button .mode-lbl {
+    display: inline-block;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    line-height: 1;
+  }
+  .mode-switch button .pip {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 38% 35%, #5c4826 0%, #2a1f10 75%, #1a1208 100%);
+    box-shadow: inset 0 0.6px 1px rgba(0, 0, 0, 0.75), 0 0.5px 0 rgba(255, 244, 212, 0.32);
+  }
+  .mode-switch button.is-active {
+    background: linear-gradient(180deg, #251f19 0%, #14110e 60%, #0e0c0a 100%);
+    border-color: rgba(14, 11, 8, 0.95);
+    color: #f6ebd5;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.14), inset 0 -1px 1px rgba(0, 0, 0, 0.65);
+    text-shadow: none;
+  }
+  .mode-switch button[data-mode="feel"].is-active .pip {
+    background: radial-gradient(circle at 35% 30%, #ffd8cc 0%, #e45538 52%, #8e1f0d 100%);
+    box-shadow: 0 0 6px rgba(228, 85, 56, 0.9);
+  }
+  .mode-switch button[data-mode="specs"].is-active .pip {
+    background: radial-gradient(circle at 35% 30%, #fff5d4 0%, #ecc47a 52%, #8c5e18 100%);
+    box-shadow: 0 0 6px rgba(236, 196, 122, 0.9);
+  }
+
+  /* Shared rack unit chassis */
+  .unit {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--rack-border);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), 0 2px 6px rgba(0, 0, 0, 0.24);
+  }
+  .ear {
+    background: var(--ear-bg);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: 15px 0; border-right: 1px solid rgba(0, 0, 0, 0.32);
+  }
+  .ear.ear-r { border-right: none; border-left: 1px solid rgba(0, 0, 0, 0.32); }
+  .slot { width: 9px; height: 18px; border-radius: 999px; background: var(--slot-bg); border: 1px solid var(--slot-edge); }
+  .screw { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #6d6a64 0%, #2a2724 65%, #12100e 100%); border: 1px solid #090807; position: relative; }
+  .screw::after { content: ""; position: absolute; inset: 2.5px; background: #0d0c0a; clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+
+  .plate { background: var(--plate-bg); padding: 9px 11px 7px; color: var(--ink); }
+  .inner-frame { border: 1px solid var(--bezel-border); border-radius: 4px; padding: 8px 10px 8px; }
+
+  .u-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 6px; margin-bottom: 9px; border-bottom: 1px solid var(--divider);
+  }
+  .u-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .u-code {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8px; font-weight: 700;
+    color: var(--accent); border: 1px solid var(--accent-line);
+    background: var(--accent-soft); padding: 2px 5px; border-radius: 2px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .u-code span { letter-spacing: 0.16em; margin-right: -0.16em; }
+  .u-name { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: 0.1em; margin-right: -0.1em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+  .u-name span { color: var(--accent); }
+  .u-desc { font-size: 7.6px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u-mode-badge {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 7.2px; font-weight: 800;
+    padding: 3px 6px; border-radius: 2px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--accent); text-transform: uppercase; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .u-mode-badge span { letter-spacing: 0.14em; margin-right: -0.14em; }
+
+  /* Unified Left Optical Spine across ALL 3 units (exact 204px column!) */
+  .unit-body {
+    display: grid;
+    grid-template-columns: 204px minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .glass-win {
+    position: relative;
+    border-radius: 4px;
+    background: var(--win-bg);
+    border: 1.5px solid var(--win-border);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 0 1px var(--win-ring);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 92px;
+  }
+  .glass-win svg { display: block; width: 100%; height: 100%; }
+
+  .u-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  /* Uniform 3-column knob row (used identically on Panic Attack & Uncultured) */
+  .knob-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+  }
+  .knob-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .knob-stage {
+    width: 100%;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mini-knob { cursor: ns-resize; touch-action: none; display: block; overflow: visible; }
+  .c-lbl { height: 10px; font-size: 6.8px; font-weight: 700; letter-spacing: 0.14em; margin-right: -0.14em; text-transform: uppercase; color: var(--ink-muted); line-height: 10px; white-space: nowrap; }
+  .end-row {
+    width: 100%; height: 10px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 6.4px; font-weight: 700; letter-spacing: 0.02em; color: var(--ink-muted);
+    white-space: nowrap; padding: 0 2px;
+  }
+  .r-pill {
+    width: 100%; height: 21px; padding: 0 4px; border-radius: 2.5px;
+    background: var(--pill-bg); border: 1px solid var(--pill-border);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.5px; font-weight: 600;
+    color: var(--pill-ink); display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .r-pill.is-feel { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 8.8px; }
+
+  .r-etched {
+    width: 100%; height: 19px; display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.2px; font-weight: 700;
+    color: var(--etched-ink); letter-spacing: 0.03em; white-space: nowrap;
+    border: 1px solid var(--divider); border-radius: 2.5px; background: var(--chip-bg);
+  }
+  .r-etched.is-feel { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 8.4px; }
+
+  /* Unit 1 right column: 4 equal band cards + 3 aligned master summary tags */
+  .pa-bands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .pa-chip {
+    padding: 6px 5px; border-radius: 3px; border: 1px solid var(--divider); background: var(--chip-bg);
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0;
+  }
+  .pa-chip.is-off { opacity: 0.48; }
+  .pa-chip-head { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 8.4px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+  .pa-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: #3a3e44; }
+  .pa-dot.boost { background: #f4b24d; box-shadow: 0 0 6px rgba(244, 178, 77, 0.85); }
+  .pa-dot.cut { background: #e28056; box-shadow: 0 0 6px rgba(226, 128, 86, 0.8); }
+  .pa-shape-mini { font-size: 6.8px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .pa-meta-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+
+  /* Segmented 3-way switch */
+  .seg {
+    width: 100%; height: 24px; display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--ctrl-bg); border: 1px solid var(--divider); border-radius: 3px; padding: 1.5px; gap: 1.5px;
+  }
+  .seg button {
+    appearance: none; border: 1px solid transparent; background: transparent; color: var(--ink-muted);
+    font-size: 8px; font-weight: 700; padding: 0 2px; border-radius: 2px; cursor: pointer; white-space: nowrap; line-height: 1;
+  }
+  .seg button.is-active { background: var(--ctrl-active-bg); border-color: var(--accent-line); color: var(--ctrl-active-ink); }
+  .seg button.is-hot.is-active { border-color: rgba(226, 90, 65, 0.72); color: #ffd0c6; }
+
+  /* Compact inline output trim control — custom hardware miniature fader */
+  .out-inline {
+    display: flex; align-items: center; gap: 7px; height: 24px; padding: 0 7px;
+    border-radius: 3px; border: 1px solid var(--divider); background: var(--chip-bg);
+  }
+  .out-inline input[type="range"] {
+    -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 14px;
+    background: transparent; cursor: pointer; margin: 0;
+  }
+  .out-inline input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 999px; background: var(--ctrl-bg);
+    border: 1px solid var(--divider); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  .out-inline input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 10px; height: 13px; margin-top: -5.5px;
+    border-radius: 2px; background: var(--ctrl-active-bg); border: 1px solid var(--accent-line);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 245, 224, 0.25);
+  }
+  .out-inline input[type="range"]::-moz-range-track {
+    height: 4px; border-radius: 999px; background: var(--ctrl-bg); border: 1px solid var(--divider);
+  }
+  .out-inline input[type="range"]::-moz-range-thumb {
+    width: 10px; height: 13px; border-radius: 2px; background: var(--knob-fill); border: 1px solid var(--accent-line);
+  }
+  .out-val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8px; font-weight: 700;
+    color: var(--etched-ink); white-space: nowrap; min-width: 44px; text-align: right;
+  }
+
+  /* Unit 2 bottom bar: 8-step ratio ladder + Mode 3-way + inline Volume */
+  .pk-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 212px;
+    gap: 14px;
+    align-items: end;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--divider);
+  }
+  .ladder-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ratio-ladder {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2.5px;
+    background: var(--ctrl-bg); padding: 3px; border-radius: 3px; border: 1px solid var(--divider);
+  }
+  .ratio-step {
+    appearance: none; border: 1px solid transparent; background: transparent; padding: 4px 1px;
+    border-radius: 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--ink-muted); min-width: 0;
+  }
+  .ratio-step .led { width: 6px; height: 6px; border-radius: 50%; background: #3a322a; border: 0.8px solid rgba(218,184,118,0.28); }
+  .ratio-step span { font-size: 6.6px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; white-space: nowrap; }
+  .ratio-step.is-lit .led { background: #e8aa46; box-shadow: 0 0 5px rgba(232, 170, 70, 0.8); }
+  .ratio-step.is-warn.is-lit .led { background: #dc6b28; box-shadow: 0 0 6px rgba(220, 107, 40, 0.88); }
+  .ratio-step.is-panic.is-lit .led { background: #e04226; box-shadow: 0 0 8px rgba(224, 66, 38, 0.92); }
+  .ratio-step.is-active { background: var(--ctrl-active-bg); border-color: var(--accent-line); color: var(--ctrl-active-ink); }
+  .ratio-step.is-panic.is-active { background: linear-gradient(180deg, #521d14 0%, #2a0d08 100%); border-color: #d6543a; color: #ffe8e0; }
+  .pk-side-ctl { display: flex; flex-direction: column; gap: 5px; }
+
+  /* Unit 3 bottom sub-row inside right column: Conduct 3-way + inline Output */
+  .uc-bottom-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 152px;
+    gap: 12px;
+    align-items: end;
+    padding-top: 7px;
+    border-top: 1px solid var(--divider);
+  }
+
+  /* Unit Footer & Official SongPilot Maker's Mark */
+  .u-foot {
+    margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--divider);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 6.7px; font-weight: 600;
+    letter-spacing: 0.13em; text-transform: uppercase; color: var(--bezel-text);
+  }
+  .brand-mark-btn {
+    appearance: none; background: transparent; border: 1px solid transparent; border-radius: 3px;
+    padding: 1.5px 4px 1.5px 3px; margin: -1.5px -3px -1.5px 0;
+    display: inline-flex; align-items: center; gap: 4.5px; color: var(--brand-ink);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 6.7px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
+  }
+  .brand-mark-btn:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+  .brand-mark-btn .sp-mark-svg { width: 16px; height: 12px; color: var(--accent); display: block; flex-shrink: 0; }
+  .brand-mark-btn .pilot { color: var(--accent); }
+  .brand-mark-btn em { font-style: normal; text-transform: lowercase; letter-spacing: 0.05em; opacity: 0.78; font-weight: 600; }
+  .brand-mark-btn .about-chip {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 5.5px; font-weight: 800; padding: 1.5px 3.5px; border-radius: 2px;
+    border: 1px solid var(--accent-line); color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+  }
+  .brand-mark-btn .about-chip span { letter-spacing: 0.12em; margin-right: -0.12em; }
+
+  /* Shared Design DNA strip */
+  .dna-strip { padding: 8px 12px; border-radius: 5px; background: var(--dna-bg); border: 1px solid var(--bar-border); color: var(--ink); }
+  .dna-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .dna-item strong { display: block; font-size: 7.2px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+  .dna-item span { display: block; font-size: 8px; color: var(--ink-muted); line-height: 1.28; }
+
+  /* Contained About modal */
+  .about-overlay {
+    position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(14, 12, 10, 0.62); backdrop-filter: blur(4px); border-radius: 6px;
+  }
+  .about-overlay[hidden] { display: none; }
+  .about-card {
+    width: 100%; max-width: 440px; border-radius: 6px; background: var(--plate-bg);
+    border: 1.5px solid var(--accent-line); box-shadow: 0 22px 48px rgba(0, 0, 0, 0.56);
+    padding: 18px 20px 16px; color: var(--ink); display: flex; flex-direction: column; gap: 11px; position: relative;
+  }
+  .about-close-x {
+    position: absolute; top: 10px; right: 11px; appearance: none; width: 24px; height: 24px;
+    border-radius: 3px; background: var(--ctrl-bg); border: 1px solid var(--divider); color: var(--ink);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .about-brand-head { display: flex; align-items: center; gap: 10px; }
+  .about-logo-svg { width: 38px; height: 27px; color: var(--accent); display: block; flex-shrink: 0; }
+  .about-wordmark { font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: var(--ink); line-height: 1.05; }
+  .about-wordmark span { color: var(--accent); }
+  .about-brand-sub { font-family: ui-monospace, Menlo, monospace; font-size: 7.4px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); margin-top: 2px; }
+  .about-plate { border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); padding: 9px 0; display: flex; flex-direction: column; gap: 2px; }
+  .about-model-line { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+  .about-model-line span { color: var(--accent); }
+  .about-spec-line { font-family: ui-monospace, Menlo, monospace; font-size: 8.5px; color: var(--ink-muted); letter-spacing: 0.05em; }
+  .about-copy { margin: 0; font-size: 11px; line-height: 1.48; color: var(--ink); opacity: 0.9; }
+  .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .about-link-primary {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 3px;
+    background: var(--ctrl-active-bg); border: 1px solid var(--accent-line); color: var(--ctrl-active-ink);
+    font-family: ui-monospace, Menlo, monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-decoration: none;
+  }
+  .about-link-secondary {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 3px;
+    background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--ink);
+    font-family: ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.03em; text-decoration: none;
+  }
+  .about-foot { display: flex; align-items: center; justify-content: space-between; font-family: ui-monospace, Menlo, monospace; font-size: 7.4px; letter-spacing: 0.1em; color: var(--ink-muted); text-transform: uppercase; }
+  .about-close-btn {
+    appearance: none; padding: 4px 10px; border-radius: 3px; background: var(--ctrl-bg); border: 1px solid var(--divider);
+    color: var(--ink); font-family: ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
+</style>
+</head>
+<body data-initial-mode="feel" data-initial-theme="champagne">
+  <div class="board theme-champagne" id="boardRoot">
+    <!-- Board Bar -->
+    <div class="board-bar">
+      <div class="board-bar-title">
+        <strong>SongPilot Free Plugin Line · Family Concept Board</strong>
+        <span>Unified 204px optical spine · MIT open-source · CLAP / VST3 / AUv2</span>
+      </div>
+      <div class="bar-controls">
+        <div class="mode-switch" id="globalModeToggle" role="group" aria-label="Global display mode">
+          <button type="button" data-mode="feel" class="is-active"><span class="pip" aria-hidden="true"></span><span class="mode-lbl">FEEL</span></button>
+          <button type="button" data-mode="specs"><span class="pip" aria-hidden="true"></span><span class="mode-lbl">SPECS</span></button>
+        </div>
+        <div class="pill-switch" id="themeToggle" role="group" aria-label="Rack finish">
+          <button type="button" data-theme="dark">Dark</button>
+          <button type="button" data-theme="champagne" class="is-active">Champagne</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNIT 1: PASSIVE AGGRESSIVE (Left 204px EQ Scope | Right 4 Bands + 3 Master Tags) -->
+    <section class="unit" aria-label="Passive Aggressive four-band parallel passive tube EQ">
+      <div class="ear"><div class="slot"></div><div class="screw"></div><div class="slot"></div></div>
+      <div class="plate">
+        <div class="inner-frame">
+          <div class="u-head">
+            <div class="u-title-row">
+              <span class="u-code"><span>PA-4P</span></span>
+              <h2 class="u-name">PASSIVE <span>AGGRESSIVE</span></h2>
+              <span class="u-desc" id="paDesc">Parallel Tube EQ</span>
+            </div>
+            <span class="u-mode-badge"><span id="paBadge">FEEL</span></span>
+          </div>
+
+          <div class="unit-body">
+            <div class="glass-win" style="height:98px;">
+              <svg id="paMiniScope" viewBox="0 0 204 98" preserveAspectRatio="none"></svg>
+            </div>
+            <div class="u-right">
+              <div class="pa-bands" id="paBandsRow"></div>
+              <div class="pa-meta-row">
+                <div class="r-etched" id="paHpfPill">Cut Below 23 Hz</div>
+                <div class="r-etched" id="paDrivePill">Tube: Rich</div>
+                <div class="r-etched" id="paVoicingPill">Mastering</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-foot">
+            <span>Parallel Passive · 4× OS Triode · Zero Email Gate</span>
+            <button type="button" class="brand-mark-btn" data-about-plugin="pa" title="About Passive Aggressive & SongPilot">
+              <span class="sp-mark-svg" data-sp-logo aria-hidden="true"></span>
+              <span>SONG<span class="pilot">PILOT</span></span>
+              <span>·</span>
+              <em>songpilot.ai</em>
+              <span class="about-chip"><span>ABOUT</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="ear ear-r"><div class="slot"></div><div class="screw"></div><div class="slot"></div></div>
+    </section>
+
+    <!-- UNIT 2: PANIC ATTACK (Left 204px SQUEEZE / GR Meter | Right 3 Spacious Knobs) -->
+    <section class="unit" aria-label="Panic Attack ultra-fast nuke compressor">
+      <div class="ear"><div class="slot"></div><div class="screw"></div><div class="slot"></div></div>
+      <div class="plate">
+        <div class="inner-frame">
+          <div class="u-head">
+            <div class="u-title-row">
+              <span class="u-code"><span>PK-1N</span></span>
+              <h2 class="u-name">PANIC <span>ATTACK</span></h2>
+              <span class="u-desc" id="pkDesc">Fast Punch &amp; Crush Compressor</span>
+            </div>
+            <span class="u-mode-badge"><span id="pkBadge">FEEL</span></span>
+          </div>
+
+          <div class="unit-body">
+            <div class="glass-win" style="height:106px;" aria-label="Compression squeeze / gain reduction meter">
+              <svg id="heartMeterSvg" viewBox="0 0 204 106"></svg>
+            </div>
+            <div class="u-right" style="justify-content:center;">
+              <div class="knob-row-3" id="pkKnobsRow"></div>
+            </div>
+          </div>
+
+          <div class="pk-bottom">
+            <div class="ladder-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="c-lbl" id="pkRatioLbl">Compression</span>
+                <span style="font-family:ui-monospace,monospace;font-size:7.6px;color:var(--accent);font-weight:700;" id="pkRatioVal">Squash</span>
+              </div>
+              <div class="ratio-ladder" id="ratioLadder"></div>
+            </div>
+
+            <div class="pk-side-ctl">
+              <span class="c-lbl" id="pkModeLbl">Color</span>
+              <div class="seg" id="pkModeSeg"></div>
+              <div class="out-inline">
+                <span class="c-lbl" id="pkOutLbl" style="letter-spacing:0.1em;">Vol</span>
+                <input type="range" id="pkOutRange" min="-12" max="12" step="0.5" value="0" aria-label="Panic Attack output volume" />
+                <span class="out-val" id="pkOutVal">Even</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-foot">
+            <span>Feed-Forward VCA · Analog Saturation · Zero Latency</span>
+            <button type="button" class="brand-mark-btn" data-about-plugin="pk" title="About Panic Attack & SongPilot">
+              <span class="sp-mark-svg" data-sp-logo aria-hidden="true"></span>
+              <span>SONG<span class="pilot">PILOT</span></span>
+              <span>·</span>
+              <em>songpilot.ai</em>
+              <span class="about-chip"><span>ABOUT</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="ear ear-r"><div class="slot"></div><div class="screw"></div><div class="slot"></div></div>
+    </section>
+
+    <!-- UNIT 3: UNCULTURED (Left 204px Dual Glowing Tubes | Right 3 Matching Knobs + Conduct) -->
+    <section class="unit" aria-label="Uncultured all-tube distortion and saturation">
+      <div class="ear"><div class="slot"></div><div class="screw"></div><div class="slot"></div></div>
+      <div class="plate">
+        <div class="inner-frame">
+          <div class="u-head">
+            <div class="u-title-row">
+              <span class="u-code"><span>UC-2T</span></span>
+              <h2 class="u-name">UN<span>CULTURED</span></h2>
+              <span class="u-desc" id="ucDesc">All-Tube Grit &amp; Saturation</span>
+            </div>
+            <span class="u-mode-badge"><span id="ucBadge">FEEL</span></span>
+          </div>
+
+          <div class="unit-body">
+            <div class="glass-win" style="height:146px;" aria-label="Dual glowing vacuum tubes behind steel mesh">
+              <svg id="ucTubeSvg" viewBox="0 0 204 146"></svg>
+            </div>
+            <div class="u-right">
+              <div class="knob-row-3" id="ucKnobsRow"></div>
+              <div class="uc-bottom-row">
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <span class="c-lbl" id="ucModeLbl">Voicing</span>
+                  <div class="seg" id="ucModeSeg"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <span class="c-lbl" id="ucOutLbl">Volume</span>
+                  <div class="out-inline">
+                    <input type="range" id="ucOutRange" min="-12" max="12" step="0.5" value="-0.5" aria-label="Uncultured output volume" />
+                    <span class="out-val" id="ucOutVal">Even</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="u-foot">
+            <span>Dual Triode/Pentode Stage · 8× OS · Variable Plate Bias</span>
+            <button type="button" class="brand-mark-btn" data-about-plugin="uc" title="About Uncultured & SongPilot">
+              <span class="sp-mark-svg" data-sp-logo aria-hidden="true"></span>
+              <span>SONG<span class="pilot">PILOT</span></span>
+              <span>·</span>
+              <em>songpilot.ai</em>
+              <span class="about-chip"><span>ABOUT</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="ear ear-r"><div class="slot"></div><div class="screw"></div><div class="slot"></div></div>
+    </section>
+
+    <!-- Shared Industrial Design DNA Strip -->
+    <div class="dna-strip">
+      <div class="dna-grid">
+        <div class="dna-item">
+          <strong>1. Same Chassis DNA</strong>
+          <span>Brushed rack ears, oval slots, hex bolts, recessed hairline bezel across every unit.</span>
+        </div>
+        <div class="dna-item">
+          <strong>2. Locked 204px Spine</strong>
+          <span>Every dark-glass optical bay (EQ curve, squeeze meter, dual tubes) lines up on one vertical seam.</span>
+        </div>
+        <div class="dna-item">
+          <strong>3. Live FEEL / SPECS</strong>
+          <span>Shared toggle flips plain-English sonic labels to calibrated engineering readouts.</span>
+        </div>
+        <div class="dna-item">
+          <strong>4. Maker's Mark</strong>
+          <span>Small SongPilot emblem in each corner links to <code>songpilot.ai</code> in the About screen.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-overlay" id="aboutOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="about-card">
+        <button type="button" class="about-close-x" id="btnAboutCloseX" aria-label="Close About dialog">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+        </button>
+        <div class="about-brand-head">
+          <span class="about-logo-svg" data-sp-logo aria-hidden="true"></span>
+          <div>
+            <div class="about-wordmark" id="aboutTitle">Song<span>Pilot</span></div>
+            <div class="about-brand-sub">Audio Plugins · Maker's Mark</div>
+          </div>
+        </div>
+        <div class="about-plate">
+          <div class="about-model-line" id="aboutModelLine">PASSIVE AGGRESSIVE · <span>PA-4P</span></div>
+          <div class="about-spec-line" id="aboutDescLine">Four-Band Parallel Passive Tube Mastering Equalizer</div>
+          <div class="about-spec-line">v0.1.0 · CLAP / VST3 / AUv2 · Pure Rust</div>
+        </div>
+        <p class="about-copy">Free &amp; open-source (MIT) studio hardware plugin — zero account, zero email gate. Built by the people behind SongPilot.</p>
+        <div class="about-actions">
+          <a class="about-link-primary" href="https://songpilot.ai" target="_blank" rel="noopener">songpilot.ai &#8599;</a>
+          <a class="about-link-secondary" href="https://songpilot.ai/plugins" target="_blank" rel="noopener">More free plugins at songpilot.ai/plugins &#8599;</a>
+        </div>
+        <div class="about-foot">
+          <span>Open-source · Zero telemetry · MIT License</span>
+          <button type="button" class="about-close-btn" id="btnAboutClose">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function resolveInitialMode() {
+    const s = window.location.search || "", h = (window.location.hash || "").toLowerCase();
+    if (/[?&]mode=specs\b/i.test(s) || h === "#specs") return 1;
+    if (/[?&]mode=feel\b/i.test(s) || h === "#feel") return 0;
+    return (document.body.getAttribute("data-initial-mode") || "feel").toLowerCase() === "specs" ? 1 : 0;
+  }
+  function resolveInitialTheme() {
+    const s = window.location.search || "", h = (window.location.hash || "").toLowerCase();
+    if (/[?&]theme=dark\b/i.test(s) || h === "#dark") return "dark";
+    if (/[?&]theme=champagne\b/i.test(s) || h === "#champagne") return "champagne";
+    return (document.body.getAttribute("data-initial-theme") || "champagne").toLowerCase() === "dark" ? "dark" : "champagne";
+  }
+
+  const state = {
+    displayMode: resolveInitialMode(),
+    theme: resolveInitialTheme(),
+    pkRatioIdx: 5, pkInput: 0.66, pkAttack: 0.72, pkRelease: 0.58, pkOutputDb: 0.0, pkMode: 1,
+    ucDrive: 0.76, ucBias: 0.32, ucMix: 0.85, ucOutputDb: -0.5, ucMode: 1
+  };
+
+  const PK_RATIOS_FEEL = ["Fine", "Uneasy", "Tense", "Stressed", "Frantic", "Spiraling", "FULL PANIC"];
+  const PK_RATIOS_SPECS = ["1:1", "2:1", "4:1", "6:1", "10:1", "20:1", "NUKE"];
+  const PK_MODES_FEEL = ["Clean", "Warm", "Gritty"];
+  const PK_MODES_SPECS = ["Clean", "Harmonic 2", "Harmonic 3"];
+  const UC_MODES_FEEL = ["Smooth", "Crunch", "Raw"];
+  const UC_MODES_SPECS = ["Triode", "Pentode I", "Pentode II"];
+
+  const PA_SUMMARY = [
+    { nameFeel: "Weight", nameSpecs: "Low", shapeFeel: "Below 68 Hz", shapeSpecs: "Shelf 68 Hz", valFeel: "Bold", valSpecs: "+6.8 dB", dot: "boost" },
+    { nameFeel: "Body", nameSpecs: "Low-Mid", shapeFeel: "Around 270 Hz", shapeSpecs: "Bell 270 Hz", valFeel: "Trim", valSpecs: "-3.7 dB", dot: "cut" },
+    { nameFeel: "Bite", nameSpecs: "High-Mid", shapeFeel: "Around 2.2 kHz", shapeSpecs: "Bell 2.2 kHz", valFeel: "Off", valSpecs: "Off", dot: "" },
+    { nameFeel: "Air", nameSpecs: "High", shapeFeel: "Above 12 kHz", shapeSpecs: "Shelf 12 kHz", valFeel: "Heavy", valSpecs: "+8.8 dB", dot: "boost" }
+  ];
+
+  function el(tag, attrs = {}, parent = null) {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function polar(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    const [x1, y1] = polar(cx, cy, r, startDeg), [x2, y2] = polar(cx, cy, r, endDeg);
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${Math.abs(endDeg - startDeg) > 180 ? 1 : 0} ${endDeg >= startDeg ? 1 : 0} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  }
+
+  let knobSeq = 0;
+  function createMiniKnob(parent, { size = 54, radius = 17, valueNorm, accent = "#8b5c1c", onChange }) {
+    const uid = ++knobSeq;
+    const svg = el("svg", { class: "mini-knob", viewBox: "0 0 60 54", width: size, height: Math.round(size * 54 / 60) }, parent);
+    const defs = el("defs", {}, svg);
+    const bk = el("radialGradient", { id: `mbk_${uid}`, cx: "34%", cy: "24%", r: "74%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#584b3e" }, bk);
+    el("stop", { offset: "45%", "stop-color": "#261f19" }, bk);
+    el("stop", { offset: "100%", "stop-color": "#0d0a08" }, bk);
+    const br = el("radialGradient", { id: `mbr_${uid}`, cx: "32%", cy: "26%", r: "72%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fae8bd" }, br);
+    el("stop", { offset: "50%", "stop-color": "#c99f50" }, br);
+    el("stop", { offset: "100%", "stop-color": "#6f511c" }, br);
+
+    const cx = 30, cy = 28, arcR = radius + 8, sDeg = -132, eDeg = 132, degAt = n => sDeg + n * (eDeg - sDeg);
+    el("path", { d: arcPath(cx, cy, arcR, sDeg, eDeg), fill: "none", stroke: "rgba(120,104,84,0.28)", "stroke-width": 2.3, "stroke-linecap": "round" }, svg);
+    const vArc = el("path", { d: "", fill: "none", stroke: accent, "stroke-width": 2.3, "stroke-linecap": "round" }, svg);
+    el("circle", { cx, cy, r: radius + 2.4, fill: "#0e0b09", stroke: "rgba(218,184,118,0.4)", "stroke-width": 0.65 }, svg);
+    for (let i = 0; i < 12; i++) {
+      const [fx, fy] = polar(cx, cy, radius + 1.4, i * 30);
+      el("circle", { cx: fx.toFixed(1), cy: fy.toFixed(1), r: 1.5, fill: "#28211b" }, svg);
+    }
+    el("circle", { cx, cy, r: radius, fill: `url(#mbk_${uid})`, stroke: "rgba(255,244,218,0.2)", "stroke-width": 0.7 }, svg);
+    el("circle", { cx, cy, r: radius * 0.56, fill: `url(#mbr_${uid})`, stroke: "#5c4116", "stroke-width": 0.7 }, svg);
+    el("circle", { cx, cy, r: radius * 0.42, fill: "none", stroke: "rgba(255,248,224,0.38)", "stroke-width": 0.45 }, svg);
+    const ptrG = el("g", {}, svg);
+    el("line", { x1: cx, y1: cy - radius * 0.52, x2: cx, y2: cy - radius - 0.5, stroke: "rgba(0,0,0,0.55)", "stroke-width": 3.0, "stroke-linecap": "round" }, ptrG);
+    el("line", { x1: cx, y1: cy - radius * 0.52, x2: cx, y2: cy - radius - 0.3, stroke: "#fff4d9", "stroke-width": 2.1, "stroke-linecap": "round" }, ptrG);
+
+    let cur = valueNorm;
+    function update(n, col) {
+      cur = Math.max(0, Math.min(1, n));
+      const ang = degAt(cur);
+      ptrG.setAttribute("transform", `rotate(${ang.toFixed(1)} ${cx} ${cy})`);
+      if (Math.abs(ang - sDeg) < 0.8) vArc.setAttribute("d", "");
+      else { vArc.setAttribute("d", arcPath(cx, cy, arcR, sDeg, ang)); vArc.setAttribute("stroke", col || accent); }
+    }
+    update(valueNorm);
+
+    let drag = false, sy = 0, sn = 0;
+    svg.addEventListener("pointerdown", e => { drag = true; sy = e.clientY; sn = cur; svg.setPointerCapture(e.pointerId); e.preventDefault(); });
+    svg.addEventListener("pointermove", e => { if (drag) onChange(Math.max(0, Math.min(1, sn + (sy - e.clientY) / 105))); });
+    svg.addEventListener("pointerup", () => { drag = false; });
+    svg.addEventListener("pointercancel", () => { drag = false; });
+    svg.addEventListener("wheel", e => { e.preventDefault(); onChange(Math.max(0, Math.min(1, cur + (e.deltaY < 0 ? 0.05 : -0.05)))); }, { passive: false });
+    return { update };
+  }
+
+  function renderPaMiniScope() {
+    const svg = document.getElementById("paMiniScope");
+    svg.innerHTML = "";
+    const W = 204, H = 98;
+    const defs = el("defs", {}, svg);
+    const g = el("linearGradient", { id: "miniFill", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#f4b24d", "stop-opacity": "0.3" }, g);
+    el("stop", { offset: "100%", "stop-color": "#e28056", "stop-opacity": "0.08" }, g);
+    for (const x of [36, 74, 114, 154, 184]) el("line", { x1: x, y1: 0, x2: x, y2: H, stroke: "rgba(232,168,73,0.1)", "stroke-width": 0.6 }, svg);
+    el("line", { x1: 0, y1: 52, x2: W, y2: 52, stroke: "rgba(239,231,214,0.22)", "stroke-width": 0.7, "stroke-dasharray": "2 3" }, svg);
+    const d = "M0,84 C8,70 15,38 25,27 C34,20 43,27 54,44 C64,58 72,62 84,61 C98,60 112,55 128,50 C144,46 158,32 172,22 C185,15 196,17 204,17";
+    el("path", { d: d + " L204,52 L0,52 Z", fill: "url(#miniFill)" }, svg);
+    el("path", { d, fill: "none", stroke: "#f5be60", "stroke-width": 1.8 }, svg);
+    const lbl = el("text", { x: 8, y: 14, fill: "rgba(239,231,214,0.58)", "font-size": 7.4, "font-weight": 700, "font-family": "ui-monospace, Menlo, monospace" }, svg);
+    lbl.textContent = "PA-4P · ±11 dB";
+    const sub = el("text", { x: 8, y: 92, fill: "rgba(239,231,214,0.34)", "font-size": 6.4, "font-family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }, svg);
+    sub.textContent = "20 Hz — 20 kHz PARALLEL";
+  }
+
+  // Unit 1 bands
+  const paBandsRow = document.getElementById("paBandsRow");
+  const paChipRefs = PA_SUMMARY.map(b => {
+    const c = document.createElement("div");
+    c.className = "pa-chip" + (b.dot === "" ? " is-off" : "");
+    c.innerHTML = `<div class="pa-chip-head"><span class="bn"></span><span class="pa-dot ${b.dot}"></span></div><div class="pa-shape-mini"></div><div class="r-pill"></div>`;
+    paBandsRow.appendChild(c);
+    return { bn: c.querySelector(".bn"), sh: c.querySelector(".pa-shape-mini"), pill: c.querySelector(".r-pill"), data: b };
+  });
+
+  // Shared 3-column knob builder (exact same height & baseline on Panic Attack AND Uncultured!)
+  function buildKnobCell(parent, onChange, init) {
+    const cell = document.createElement("div"); cell.className = "knob-cell";
+    const lbl = document.createElement("span"); lbl.className = "c-lbl";
+    const stage = document.createElement("div"); stage.className = "knob-stage";
+    const ends = document.createElement("div"); ends.className = "end-row";
+    const pill = document.createElement("div"); pill.className = "r-pill";
+    cell.append(lbl, stage, ends, pill);
+    parent.appendChild(cell);
+    const knob = createMiniKnob(stage, { size: 54, radius: 17, valueNorm: init, onChange });
+    return { lbl, ends, pill, knob };
+  }
+
+  // Unit 2 — 3 spacious knobs
+  const pkKnobsRow = document.getElementById("pkKnobsRow");
+  const pkInRef = buildKnobCell(pkKnobsRow, n => { state.pkInput = n; sync(); }, state.pkInput);
+  const pkAtkRef = buildKnobCell(pkKnobsRow, n => { state.pkAttack = n; sync(); }, state.pkAttack);
+  const pkRelRef = buildKnobCell(pkKnobsRow, n => { state.pkRelease = n; sync(); }, state.pkRelease);
+
+  const ratioLadder = document.getElementById("ratioLadder");
+  const ratioBtns = PK_RATIOS_FEEL.map((_, i) => {
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "ratio-step" + (i >= 4 && i < 6 ? " is-warn" : i === 6 ? " is-panic" : "");
+    b.innerHTML = `<span class="led"></span><span></span>`;
+    b.addEventListener("click", () => { state.pkRatioIdx = i; sync(); });
+    ratioLadder.appendChild(b); return b;
+  });
+
+  const pkModeSeg = document.getElementById("pkModeSeg");
+  const pkModeBtns = [0, 1, 2].map(i => {
+    const b = document.createElement("button"); b.type = "button"; if (i === 2) b.className = "is-hot";
+    b.addEventListener("click", () => { state.pkMode = i; sync(); });
+    pkModeSeg.appendChild(b); return b;
+  });
+  document.getElementById("pkOutRange").addEventListener("input", e => { state.pkOutputDb = parseFloat(e.target.value); sync(); });
+
+  function renderHeartMeter() {
+    const svg = document.getElementById("heartMeterSvg");
+    svg.innerHTML = "";
+    const isFeel = state.displayMode === 0, cx = 102, cy = 94, r = 58, sDeg = -64, eDeg = 64;
+    const defs = el("defs", {}, svg);
+    const ag = el("linearGradient", { id: "hrArc", x1: "0", y1: "0", x2: "1", y2: "0" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#e9c675" }, ag);
+    el("stop", { offset: "58%", "stop-color": "#d88a32" }, ag);
+    el("stop", { offset: "100%", "stop-color": "#d6543a" }, ag);
+
+    el("polyline", { points: "10,91 40,91 47,86 52,94 58,79 64,97 70,91 134,91 141,86 146,94 152,79 158,97 164,91 194,91", fill: "none", stroke: "rgba(232,184,96,0.22)", "stroke-width": 1.0 }, svg);
+    el("path", { d: arcPath(cx, cy, r, sDeg, eDeg), fill: "none", stroke: "rgba(239,231,214,0.12)", "stroke-width": 6 }, svg);
+    el("path", { d: arcPath(cx, cy, r, 18, eDeg), fill: "none", stroke: "rgba(214,84,58,0.42)", "stroke-width": 6 }, svg);
+    el("path", { d: arcPath(cx, cy, r - 5.5, sDeg, eDeg), fill: "none", stroke: "url(#hrArc)", "stroke-width": 2.0 }, svg);
+
+    const marks = isFeel ? ["Soft", "Firm", "Tight", "Heavy", "Crush"] : ["0", "-3", "-6", "-10", "-15", "-20"];
+    marks.forEach((m, i) => {
+      const ang = sDeg + (i / (marks.length - 1)) * (eDeg - sDeg);
+      const [x1, y1] = polar(cx, cy, r - 3, ang), [x2, y2] = polar(cx, cy, r + 4.5, ang);
+      el("line", { x1, y1, x2, y2, stroke: i >= (marks.length - 2) ? "#e0664a" : "rgba(239,231,214,0.58)", "stroke-width": 1.15 }, svg);
+      const [tx, ty] = polar(cx, cy, r + 14.5, ang);
+      const t = el("text", { x: tx.toFixed(1), y: (ty + 2.6).toFixed(1), "text-anchor": "middle", fill: i >= (marks.length - 2) ? "#e8785c" : "rgba(239,231,214,0.8)", "font-size": isFeel ? 7.2 : 7.6, "font-family": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", "font-weight": 700 }, svg);
+      t.textContent = m;
+    });
+
+    const stress = Math.min(1, 0.12 + (state.pkRatioIdx / 6) * 0.56 + state.pkInput * 0.28 + state.pkMode * 0.08);
+    const feelLevel = stress < 0.25 ? "SOFT" : stress < 0.45 ? "FIRM" : stress < 0.65 ? "TIGHT" : stress < 0.85 ? "HEAVY" : "CRUSHED";
+    const grDb = (stress * 19.5).toFixed(1);
+    const [nx, ny] = polar(cx, cy, r - 3, sDeg + stress * (eDeg - sDeg));
+    el("line", { x1: cx, y1: cy, x2: nx.toFixed(1), y2: ny.toFixed(1), stroke: stress > 0.72 ? "#e3563a" : "#f6be61", "stroke-width": 2.0, "stroke-linecap": "round" }, svg);
+    el("rect", { x: cx - 34, y: 54, width: 68, height: 27, rx: 3, fill: "rgba(12,11,10,0.86)", stroke: "rgba(218,184,118,0.22)", "stroke-width": 0.6 }, svg);
+    const lbl = el("text", { x: cx, y: 63.5, "text-anchor": "middle", fill: stress > 0.72 ? "#e8785c" : "#f3c879", "font-size": 6.8, "font-weight": 800, "letter-spacing": "1.2", "font-family": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }, svg);
+    lbl.textContent = isFeel ? "SQUEEZE" : "GAIN RED.";
+    const val = el("text", { x: cx, y: 76.5, "text-anchor": "middle", fill: "#efe7d6", "font-size": 10.2, "font-weight": 800, "font-family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }, svg);
+    val.textContent = isFeel ? feelLevel : `-${grDb} dB`;
+    el("circle", { cx, cy, r: 5.5, fill: "#28221d", stroke: "#8b6a3b", "stroke-width": 1.2 }, svg);
+  }
+
+  // Unit 3 — EXACT SAME 3-column knob grid
+  const ucKnobsRow = document.getElementById("ucKnobsRow");
+  const ucDriveRef = buildKnobCell(ucKnobsRow, n => { state.ucDrive = n; sync(); }, state.ucDrive);
+  const ucBiasRef = buildKnobCell(ucKnobsRow, n => { state.ucBias = n; sync(); }, state.ucBias);
+  const ucMixRef = buildKnobCell(ucKnobsRow, n => { state.ucMix = n; sync(); }, state.ucMix);
+
+  const ucModeSeg = document.getElementById("ucModeSeg");
+  const ucModeBtns = [0, 1, 2].map(i => {
+    const b = document.createElement("button"); b.type = "button"; if (i === 2) b.className = "is-hot";
+    b.addEventListener("click", () => { state.ucMode = i; sync(); });
+    ucModeSeg.appendChild(b); return b;
+  });
+  document.getElementById("ucOutRange").addEventListener("input", e => { state.ucOutputDb = parseFloat(e.target.value); sync(); });
+
+  function renderUcTubes() {
+    const svg = document.getElementById("ucTubeSvg");
+    svg.innerHTML = "";
+    const isFeel = state.displayMode === 0, drive = state.ucDrive, bias = state.ucBias;
+    const glowOp = Math.min(1, 0.25 + drive * 0.72 + state.ucMode * 0.08);
+    const hotColor = bias < 0.35 ? "#f5c86e" : bias > 0.65 ? "#d9562e" : "#e69036";
+
+    const defs = el("defs", {}, svg);
+    const tg = el("radialGradient", { id: "ucGlow", cx: "50%", cy: "54%", r: "56%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fff0c2", "stop-opacity": glowOp.toFixed(2) }, tg);
+    el("stop", { offset: "45%", "stop-color": hotColor, "stop-opacity": (glowOp * 0.68).toFixed(2) }, tg);
+    el("stop", { offset: "100%", "stop-color": "#0b0908", "stop-opacity": "0" }, tg);
+    const meshP = el("pattern", { id: "ucMesh", width: "8", height: "8", patternUnits: "userSpaceOnUse" }, defs);
+    el("circle", { cx: "4", cy: "4", r: "1.2", fill: "rgba(218,184,118,0.14)" }, meshP);
+
+    el("rect", { x: 0, y: 0, width: 204, height: 146, fill: "url(#ucMesh)" }, svg);
+    for (let x = 16; x < 204; x += 16) el("line", { x1: x, y1: 0, x2: x, y2: 146, stroke: "rgba(218,184,118,0.04)", "stroke-width": 0.8 }, svg);
+
+    [60, 144].forEach(tx => {
+      el("ellipse", { cx: tx, cy: 70, rx: 38, ry: 52, fill: "url(#ucGlow)" }, svg);
+      // Ceramic + brass socket base
+      el("rect", { x: tx - 20, y: 98, width: 40, height: 18, rx: 3, fill: "#1b1612", stroke: "rgba(218,184,118,0.34)", "stroke-width": 0.9 }, svg);
+      el("line", { x1: tx - 18, y1: 102, x2: tx + 18, y2: 102, stroke: "rgba(232,199,128,0.32)", "stroke-width": 0.7 }, svg);
+      // Glass envelope
+      el("path", { d: `M${tx - 18},98 L${tx - 18},46 C${tx - 18},27 ${tx - 10},22 ${tx},22 C${tx + 10},22 ${tx + 18},27 ${tx + 18},46 L${tx + 18},98 Z`, fill: "rgba(255,245,225,0.045)", stroke: "rgba(232,205,165,0.4)", "stroke-width": 1.15 }, svg);
+      // Top silver getter flash
+      el("ellipse", { cx: tx, cy: 28, rx: 8, ry: 3.5, fill: "rgba(214,204,188,0.14)" }, svg);
+      // Dark anode plate & mica spacers
+      el("rect", { x: tx - 11.5, y: 40, width: 23, height: 46, rx: 2, fill: "#15110e", stroke: "rgba(180,155,120,0.45)", "stroke-width": 0.85 }, svg);
+      el("rect", { x: tx - 14, y: 39, width: 28, height: 3, rx: 1, fill: "#28211b", stroke: "rgba(196,172,130,0.32)", "stroke-width": 0.6 }, svg);
+      el("rect", { x: tx - 14, y: 84, width: 28, height: 3, rx: 1, fill: "#28211b", stroke: "rgba(196,172,130,0.32)", "stroke-width": 0.6 }, svg);
+      // Glowing tungsten heater filaments
+      el("line", { x1: tx - 4.5, y1: 46, x2: tx - 4.5, y2: 79, stroke: hotColor, "stroke-width": 2.2 + drive * 0.9, "stroke-linecap": "round", opacity: glowOp.toFixed(2) }, svg);
+      el("line", { x1: tx + 4.5, y1: 46, x2: tx + 4.5, y2: 79, stroke: hotColor, "stroke-width": 2.2 + drive * 0.9, "stroke-linecap": "round", opacity: glowOp.toFixed(2) }, svg);
+      el("line", { x1: tx - 4.5, y1: 48, x2: tx - 4.5, y2: 77, stroke: "#fff3d0", "stroke-width": 0.7, "stroke-linecap": "round", opacity: (glowOp * 0.72).toFixed(2) }, svg);
+      el("line", { x1: tx + 4.5, y1: 48, x2: tx + 4.5, y2: 77, stroke: "#fff3d0", "stroke-width": 0.7, "stroke-linecap": "round", opacity: (glowOp * 0.72).toFixed(2) }, svg);
+      // Vertical glass specular reflections
+      el("line", { x1: tx - 13.5, y1: 36, x2: tx - 13.5, y2: 88, stroke: "rgba(255,252,240,0.24)", "stroke-width": 1.6, "stroke-linecap": "round" }, svg);
+      el("line", { x1: tx + 13.5, y1: 44, x2: tx + 13.5, y2: 82, stroke: "rgba(255,232,190,0.1)", "stroke-width": 1.0, "stroke-linecap": "round" }, svg);
+    });
+
+    const heat = drive * 0.8 + state.ucMode * 0.15;
+    const badgeTxt = isFeel ? (heat < 0.38 ? "WARM GLASS" : heat < 0.78 ? "RUNNING HOT" : "GLOWING RED") : ["TRIODE · 195V", "PENTODE I · 245V", "PENTODE II · 285V"][state.ucMode];
+    const badge = el("text", { x: 102, y: 134, "text-anchor": "middle", fill: "#f0ca82", "font-size": 7.8, "font-weight": 700, "letter-spacing": "1.2", "font-family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }, svg);
+    badge.textContent = badgeTxt;
+  }
+
+  document.querySelectorAll("#globalModeToggle button").forEach(b => b.addEventListener("click", () => { state.displayMode = b.dataset.mode === "specs" ? 1 : 0; sync(); }));
+  document.querySelectorAll("#themeToggle button").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.theme; sync(); }));
+
+  const fmtVol = (db, isFeel) => isFeel ? (Math.abs(db) < 0.3 ? "Even" : db > 0 ? `+${db.toFixed(1)}` : `${db.toFixed(1)}`) : `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
+
+  function sync() {
+    const isFeel = state.displayMode === 0, isChamp = state.theme === "champagne";
+    const cMain = isChamp ? "#8b5c1c" : "#e8a849", cHot = isChamp ? "#9f3122" : "#e25a41";
+    document.getElementById("boardRoot").classList.toggle("theme-champagne", isChamp);
+    document.querySelectorAll("#globalModeToggle button").forEach(b => b.classList.toggle("is-active", (b.dataset.mode === "feel" && isFeel) || (b.dataset.mode === "specs" && !isFeel)));
+    document.querySelectorAll("#themeToggle button").forEach(b => b.classList.toggle("is-active", b.dataset.theme === state.theme));
+
+    const modeTxt = isFeel ? "FEEL" : "SPECS";
+    ["paBadge", "pkBadge", "ucBadge"].forEach(id => { document.getElementById(id).textContent = modeTxt; });
+
+    // Unit 1
+    document.getElementById("paDesc").textContent = isFeel ? "Parallel Tube EQ" : "4-Band Parallel Passive Tube EQ";
+    paChipRefs.forEach(r => {
+      r.bn.textContent = isFeel ? r.data.nameFeel : r.data.nameSpecs;
+      r.sh.textContent = isFeel ? r.data.shapeFeel : r.data.shapeSpecs;
+      r.pill.textContent = isFeel ? r.data.valFeel : r.data.valSpecs;
+      r.pill.classList.toggle("is-feel", isFeel);
+    });
+    document.getElementById("paHpfPill").textContent = isFeel ? "Cut Below 23 Hz" : "HPF 23 Hz";
+    document.getElementById("paDrivePill").textContent = isFeel ? "Tube: Rich" : "Drive 45%";
+    document.getElementById("paVoicingPill").textContent = "Mastering";
+    ["paHpfPill", "paDrivePill", "paVoicingPill"].forEach(id => document.getElementById(id).classList.toggle("is-feel", isFeel));
+    renderPaMiniScope();
+
+    // Unit 2
+    document.getElementById("pkDesc").textContent = isFeel ? "Fast Punch & Crush Compressor" : "Ultra-Fast Nuke Compressor";
+    const atkMs = 50 * Math.pow(0.05 / 50, state.pkAttack);
+    const relMs = 50 * Math.pow(3500 / 50, state.pkRelease);
+    pkInRef.lbl.textContent = isFeel ? "Drive" : "Input";
+    pkInRef.ends.innerHTML = isFeel ? `<span>Light</span><span>Slam</span>` : `<span>0 dB</span><span>+24 dB</span>`;
+    pkInRef.pill.textContent = isFeel ? (state.pkInput < 0.28 ? "Light" : state.pkInput < 0.56 ? "Warm" : state.pkInput < 0.8 ? "Driven" : "Slammed") : `+${(state.pkInput * 24).toFixed(1)} dB`;
+    pkInRef.pill.classList.toggle("is-feel", isFeel);
+    pkInRef.knob.update(state.pkInput, cMain);
+
+    pkAtkRef.lbl.textContent = "Attack";
+    pkAtkRef.ends.innerHTML = isFeel ? `<span>Slow</span><span>Instant</span>` : `<span>50 ms</span><span>0.05 ms</span>`;
+    pkAtkRef.pill.textContent = isFeel ? (state.pkAttack < 0.25 ? "Slow" : state.pkAttack < 0.55 ? "Punchy" : state.pkAttack < 0.8 ? "Fast" : "Instant") : (atkMs >= 1 ? `${atkMs.toFixed(1)} ms` : `${atkMs.toFixed(2)} ms`);
+    pkAtkRef.pill.classList.toggle("is-feel", isFeel);
+    pkAtkRef.knob.update(state.pkAttack, cHot);
+
+    pkRelRef.lbl.textContent = "Release";
+    pkRelRef.ends.innerHTML = isFeel ? `<span>Quick</span><span>Long</span>` : `<span>50 ms</span><span>3.5 s</span>`;
+    pkRelRef.pill.textContent = isFeel ? (state.pkRelease < 0.25 ? "Quick" : state.pkRelease < 0.55 ? "Bouncy" : state.pkRelease < 0.8 ? "Smooth" : "Long") : (relMs >= 1000 ? `${(relMs / 1000).toFixed(2)} s` : `${Math.round(relMs)} ms`);
+    pkRelRef.pill.classList.toggle("is-feel", isFeel);
+    pkRelRef.knob.update(state.pkRelease, cMain);
+
+    document.getElementById("pkRatioLbl").textContent = isFeel ? "Compression" : "Ratio";
+    const rList = isFeel ? PK_RATIOS_FEEL : PK_RATIOS_SPECS;
+    document.getElementById("pkRatioVal").textContent = rList[state.pkRatioIdx];
+    ratioBtns.forEach((b, i) => { b.querySelector("span:last-child").textContent = rList[i]; b.classList.toggle("is-lit", i <= state.pkRatioIdx); b.classList.toggle("is-active", i === state.pkRatioIdx); });
+
+    document.getElementById("pkModeLbl").textContent = isFeel ? "Color" : "Harmonic Mode";
+    const mList = isFeel ? PK_MODES_FEEL : PK_MODES_SPECS;
+    pkModeBtns.forEach((b, i) => { b.textContent = mList[i]; b.classList.toggle("is-active", i === state.pkMode); });
+    document.getElementById("pkOutLbl").textContent = isFeel ? "Vol" : "Out";
+    document.getElementById("pkOutVal").textContent = fmtVol(state.pkOutputDb, isFeel);
+    renderHeartMeter();
+
+    // Unit 3
+    document.getElementById("ucDesc").textContent = isFeel ? "All-Tube Grit & Saturation" : "All-Tube Distortion / Saturation";
+    ucDriveRef.lbl.textContent = isFeel ? "Saturation" : "Drive";
+    ucDriveRef.ends.innerHTML = isFeel ? `<span>Warm</span><span>Grit</span><span>Fuzz</span>` : `<span>0%</span><span>50%</span><span>100%</span>`;
+    ucDriveRef.pill.textContent = isFeel ? (state.ucDrive < 0.25 ? "Warm" : state.ucDrive < 0.52 ? "Grit" : state.ucDrive < 0.78 ? "Overdrive" : "Fuzz") : `${Math.round(state.ucDrive * 100)}%`;
+    ucDriveRef.pill.classList.toggle("is-feel", isFeel);
+    ucDriveRef.knob.update(state.ucDrive, cHot);
+
+    ucBiasRef.lbl.textContent = "Bias";
+    ucBiasRef.ends.innerHTML = isFeel ? `<span>Starved</span><span>Overfed</span>` : `<span>0.15 mA</span><span>0.85 mA</span>`;
+    ucBiasRef.pill.textContent = isFeel ? (state.ucBias < 0.36 ? "Starved" : state.ucBias > 0.64 ? "Overfed" : "Balanced") : `${(0.15 + state.ucBias * 0.7).toFixed(2)} mA`;
+    ucBiasRef.pill.classList.toggle("is-feel", isFeel);
+    ucBiasRef.knob.update(state.ucBias, cMain);
+
+    ucMixRef.lbl.textContent = isFeel ? "Blend" : "Mix";
+    ucMixRef.ends.innerHTML = `<span>Dry</span><span>Wet</span>`;
+    ucMixRef.pill.textContent = isFeel ? (state.ucMix < 0.3 ? "Subtle" : state.ucMix < 0.75 ? "Parallel" : "Full Wet") : `${Math.round(state.ucMix * 100)}%`;
+    ucMixRef.pill.classList.toggle("is-feel", isFeel);
+    ucMixRef.knob.update(state.ucMix, cMain);
+
+    document.getElementById("ucModeLbl").textContent = isFeel ? "Voicing" : "Topology";
+    const ucList = isFeel ? UC_MODES_FEEL : UC_MODES_SPECS;
+    ucModeBtns.forEach((b, i) => { b.textContent = ucList[i]; b.classList.toggle("is-active", i === state.ucMode); });
+    document.getElementById("ucOutLbl").textContent = isFeel ? "Volume" : "Output";
+    document.getElementById("ucOutVal").textContent = fmtVol(state.ucOutputDb, isFeel);
+    renderUcTubes();
+  }
+
+  const ABOUT_META = {
+    pa: { title: "PASSIVE AGGRESSIVE", code: "PA-4P", desc: "Four-Band Parallel Passive Tube Mastering Equalizer" },
+    pk: { title: "PANIC ATTACK", code: "PK-1N", desc: "Ultra-Fast Nuke Dynamics Compressor" },
+    uc: { title: "UNCULTURED", code: "UC-2T", desc: "Dual-Stage All-Tube Distortion & Saturation" }
+  };
+  let spLogoSeq = 0;
+  function mountSongPilotLogos() {
+    document.querySelectorAll("[data-sp-logo]").forEach(host => {
+      const id = ++spLogoSeq, cr = `spClipR_${id}`, cs = `spClipS_${id}`;
+      host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 18 84 60" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fill="currentColor" style="display:block">`
+        + `<defs><clipPath id="${cr}"><path d="M 49 20 L 80 20 L 80 63 L 49 63 Z"/></clipPath><clipPath id="${cs}"><path d="M 35 45 L 53 45 L 53 75 L 35 75 Z"/></clipPath></defs>`
+        + `<path d="M 63.15625 50.492188 C 61.394531 51.3125 59.289062 52.25 56.792969 53.328125 C 55.3125 53.96875 54.285156 55.566406 53.628906 57.003906 C 53.226562 57.878906 52.914062 58.785156 52.683594 59.722656 C 53.734375 58.472656 55.808594 57.4375 58.238281 56.359375 C 60.667969 55.28125 63.457031 54.160156 65.9375 52.742188 C 67.753906 51.703125 69.03125 50.5 69.855469 49.308594 C 70.679688 48.121094 71.054688 46.941406 71.070312 45.949219 C 70.785156 46.433594 69.710938 47.199219 67.460938 48.386719 C 66.335938 48.976562 64.914062 49.675781 63.15625 50.492188 Z"/>`
+        + `<path d="M 69.609375 41.582031 C 68.398438 42.226562 66.953125 42.945312 65.222656 43.773438 C 65.023438 43.867188 64.820312 43.964844 64.613281 44.0625 C 62.582031 45.03125 60.1875 46.148438 57.363281 47.453125 C 55.898438 48.128906 54.945312 49.605469 54.359375 50.9375 C 53.996094 51.769531 53.722656 52.632812 53.542969 53.523438 C 53.972656 53.128906 55.15625 52.417969 55.789062 52.078125 C 57.253906 51.285156 58.789062 50.601562 60.304688 49.917969 C 61.546875 49.355469 62.761719 48.816406 63.941406 48.277344 C 65.828125 47.410156 67.597656 46.554688 69.273438 45.605469 C 69.601562 45.421875 69.921875 45.234375 70.230469 45.042969 C 71.875 44.023438 72.988281 42.761719 73.714844 41.511719 C 74.5 40.167969 74.832031 38.835938 74.851562 37.804688 C 74.226562 38.761719 72.941406 39.75 70.554688 41.070312 C 70.257812 41.234375 69.941406 41.40625 69.609375 41.582031 Z"/>`
+        + `<path d="M 66.558594 37.410156 C 64.15625 38.578125 61.308594 39.9375 57.929688 41.578125 C 54.929688 43.03125 54.40625 47.324219 54.40625 47.324219 C 54.835938 47.042969 56.613281 46.117188 57.144531 45.871094 C 60.832031 44.167969 63.859375 42.816406 66.523438 41.5625 C 69.183594 40.308594 71.484375 39.148438 73.71875 37.835938 C 75.613281 36.714844 76.828125 35.207031 77.578125 33.714844 C 78.328125 32.21875 78.609375 30.734375 78.632812 29.664062 C 77.53125 31.292969 75.738281 32.632812 72.527344 34.386719 C 70.921875 35.261719 68.960938 36.242188 66.558594 37.410156 Z"/>`
+        + `<g clip-path="url(#${cr})"><path d="M 78.957031 20.570312 C 79.410156 22.851562 74.839844 26.808594 56.085938 36.40625 C 50.335938 39.347656 49.3125 42.082031 49.378906 47.167969 C 49.4375 51.464844 50.015625 60.851562 50.125 62.449219 C 51.460938 60.792969 52.335938 50.984375 52.703125 47.769531 C 53.070312 44.558594 53.144531 42.210938 57.296875 40.191406 C 68.90625 34.550781 74.105469 31.703125 75.992188 30.257812 C 81.710938 25.871094 78.957031 20.570312 78.957031 20.570312 Z"/></g>`
+        + `<path d="M 35.996094 52.191406 C 37.863281 52.726562 40.085938 53.324219 42.71875 54 C 44.28125 54.402344 45.546875 55.820312 46.421875 57.140625 C 46.953125 57.941406 47.402344 58.789062 47.777344 59.675781 C 46.542969 58.605469 44.332031 57.90625 41.765625 57.21875 C 39.195312 56.53125 36.269531 55.863281 33.597656 54.847656 C 31.640625 54.105469 30.191406 53.117188 29.191406 52.066406 C 28.191406 51.019531 27.636719 49.914062 27.46875 48.9375 C 27.824219 49.371094 29.007812 49.960938 31.414062 50.78125 C 32.617188 51.191406 34.128906 51.65625 35.996094 52.191406 Z"/>`
+        + `<path d="M 28.230469 44.398438 C 29.527344 44.84375 31.066406 45.328125 32.902344 45.875 C 33.117188 45.9375 33.332031 46.003906 33.550781 46.070312 C 35.707031 46.707031 38.246094 47.441406 41.242188 48.285156 C 42.792969 48.722656 43.964844 50.035156 44.75 51.261719 C 45.242188 52.027344 45.644531 52.835938 45.960938 53.6875 C 45.476562 53.363281 44.195312 52.847656 43.519531 52.609375 C 41.949219 52.054688 40.324219 51.617188 38.722656 51.179688 C 37.40625 50.820312 36.121094 50.476562 34.871094 50.125 C 32.875 49.5625 30.992188 48.992188 29.1875 48.320312 C 28.835938 48.1875 28.492188 48.050781 28.152344 47.910156 C 26.371094 47.160156 25.074219 46.085938 24.164062 44.964844 C 23.179688 43.757812 22.644531 42.496094 22.464844 41.484375 C 23.230469 42.328125 24.65625 43.105469 27.214844 44.035156 C 27.535156 44.15625 27.875 44.273438 28.230469 44.398438 Z"/>`
+        + `<path d="M 30.59375 39.800781 C 33.148438 40.578125 36.171875 41.480469 39.765625 42.570312 C 42.957031 43.539062 44.140625 47.699219 44.140625 47.699219 C 43.675781 47.488281 41.773438 46.851562 41.210938 46.691406 C 37.304688 45.582031 34.101562 44.71875 31.277344 43.894531 C 28.449219 43.070312 26 42.285156 23.589844 41.335938 C 21.542969 40.523438 20.105469 39.226562 19.132812 37.863281 C 18.160156 36.503906 17.652344 35.082031 17.460938 34.027344 C 18.800781 35.46875 20.78125 36.511719 24.226562 37.742188 C 25.949219 38.355469 28.039062 39.019531 30.59375 39.800781 Z"/>`
+        + `<path d="M 15.722656 25.097656 C 15.632812 27.417969 20.761719 30.617188 40.785156 37.175781 C 46.917969 39.183594 48.355469 41.726562 49.082031 46.761719 C 49.695312 51.011719 50.585938 60.375 50.726562 61.96875 C 49.152344 60.542969 46.757812 50.992188 45.894531 47.875 C 45.03125 44.757812 44.589844 42.449219 40.175781 41.101562 C 27.828125 37.339844 22.25 35.339844 20.160156 34.203125 C 13.828125 30.761719 15.722656 25.097656 15.722656 25.097656 Z"/>`
+        + `<g clip-path="url(#${cs})"><path d="M 50.878906 67.566406 C 50.675781 70.089844 48.648438 72.652344 45.589844 73.902344 C 41.636719 75.515625 37.457031 74.324219 36.253906 71.242188 C 35.050781 68.160156 37.28125 64.351562 41.234375 62.738281 C 43.660156 61.746094 47.148438 61.890625 49.003906 62.800781 L 51.617188 29.644531 L 53.757812 29.808594 Z"/></g>`
+        + `</svg>`;
+    });
+  }
+
+  const aboutOverlay = document.getElementById("aboutOverlay");
+  const openAbout = key => {
+    const m = ABOUT_META[key] || ABOUT_META.pa;
+    document.getElementById("aboutModelLine").innerHTML = `${m.title} · <span>${m.code}</span>`;
+    document.getElementById("aboutDescLine").textContent = m.desc;
+    aboutOverlay.hidden = false;
+  };
+  const closeAbout = () => { aboutOverlay.hidden = true; };
+  document.querySelectorAll("[data-about-plugin]").forEach(btn => btn.addEventListener("click", () => openAbout(btn.dataset.aboutPlugin)));
+  document.getElementById("btnAboutClose").addEventListener("click", closeAbout);
+  document.getElementById("btnAboutCloseX").addEventListener("click", closeAbout);
+  aboutOverlay.addEventListener("click", e => { if (e.target === aboutOverlay) closeAbout(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !aboutOverlay.hidden) closeAbout(); });
+
+  mountSongPilotLogos();
+  sync();
+})();
+</script>
+</body>
+</html>

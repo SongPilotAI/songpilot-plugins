@@ -1,0 +1,36 @@
+[workspace]
+members = [
+    "crates/sp-dsp",
+    "crates/sp-gui",
+    "crates/passive-aggressive-dsp",
+    "crates/passive-aggressive",
+    "crates/panic-attack-dsp",
+    "crates/panic-attack",
+    "crates/uncultured-dsp",
+    "crates/uncultured",
+    "crates/red-tape-dsp",
+    "crates/red-tape",
+    "crates/dead-weight-dsp",
+    "crates/dead-weight",
+    "crates/heavy-cream-dsp",
+    "crates/heavy-cream",
+    "crates/glue-factory-dsp",
+    "crates/glue-factory",
+    "crates/short-fuse-dsp",
+    "crates/short-fuse",
+    "crates/low-blow-dsp",
+    "crates/low-blow",
+    "crates/blue-collar-dsp",
+    "crates/blue-collar",
+    "crates/channel-nine-dsp",
+    "crates/channel-nine",
+    "crates/songpilot-manager",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.3.1"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/SongPilotAI/songpilot-plugins"
+authors = ["SongPilotAI"]

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SongPilot Audio Manager</title>
+  <style>
+    :root {
+      --bg: #0a0806;
+      --surface: #120f0c;
+      --surface-alt: #181410;
+      --border: rgba(214, 180, 122, 0.22);
+      --brass: #d6a650;
+      --brass-hi: #e5be73;
+      --text: #f2e7d2;
+      --muted: #a89a84;
+      --ok: #5cb88a;
+      --warn: #d46b45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top center, #1b150e 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 16px 48px;
+    }
+    .shell { max-width: 820px; margin: 0 auto; display: grid; gap: 18px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--brass);
+      background: linear-gradient(145deg, #2b2116, #0f0b07);
+      display: grid; place-items: center;
+      color: var(--brass-hi); font-weight: 700; font-size: 13px;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.up { background: var(--brass-hi); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+    .card p { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .plugin {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 8px;
+      background: var(--surface-alt); border: 1px solid rgba(214, 180, 122, 0.14);
+      font-size: 12px;
+    }
+    .plugin .st { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
+    .plugin .st.on { color: var(--ok); }
+    label.chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      font-size: 12px; cursor: pointer;
+    }
+    select, input[type="email"] {
+      background: #080604; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 12px; font-size: 13px;
+    }
+    input[type="email"] { flex: 1; min-width: 220px; }
+    button, a.btn {
+      display: inline-flex; align-items: center; text-decoration: none;
+      border-radius: 8px; padding: 9px 16px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--text);
+    }
+    button.primary, a.btn.primary {
+      background: linear-gradient(180deg, var(--brass-hi), var(--brass));
+      color: #161009; border-color: var(--brass-hi);
+    }
+    button.danger { color: #f2b49b; border-color: rgba(212, 107, 69, 0.45); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .msg {
+      margin-top: 10px; font-size: 12px; color: var(--brass-hi);
+      min-height: 18px;
+    }
+    .msg.err { color: var(--warn); }
+    .optin { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    footer { text-align: center; font-size: 11px; color: var(--muted); padding-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">SP</div>
+        <div>
+          <h1>SongPilot Audio Manager</h1>
+          <div class="sub" id="platformLabel">Loading system info...</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span class="dot" id="verDot"></span>
+        <span id="verText">Checking...</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>All 11 Plugins</h2>
+      <p>Pure-MIT Rust studio processors. Installs with SHA-256 verification and zero telemetry.</p>
+      <div class="row" style="margin-bottom: 12px;">
+        <div class="row" id="formatBox"></div>
+        <select id="scopeSelect" aria-label="Install scope">
+          <option value="user">Current User</option>
+          <option value="system">System-Wide</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="primary" id="installBtn">Install All</button>
+        <button id="checkBtn">Check for Updates</button>
+        <button class="danger" id="uninstallBtn">Uninstall</button>
+      </div>
+      <div class="msg" id="installMsg"></div>
+      <div class="grid" id="pluginGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>Automatic Update Notifications</h2>
+      <p id="schedDetail">Daily background check that sends native OS notifications when a new release ships.</p>
+      <div class="row">
+        <button id="schedToggleBtn">Enable Notifications</button>
+      </div>
+      <div class="msg" id="schedMsg"></div>
+    </section>
+
+    <section class="card">
+      <h2>Optional: Free SongPilot Account</h2>
+      <p>Create a free SongPilot account in your browser to unlock 1 free stem mix, 1 free accepted master, and 100 welcome credits. Downloads and updates never require an account.</p>
+      <div class="row">
+        <a class="btn primary" id="signupLink" href="https://songpilot.ai/plugins#download" target="_blank" rel="noopener noreferrer">Open SongPilot in Browser</a>
+      </div>
+    </section>
+
+    <footer>
+      SongPilot Audio Manager v<span id="mgrVer"></span> · MIT License ·
+      <a href="#" id="quitLink" style="color: #d6a650; text-decoration: none;">Quit</a>
+    </footer>
+  </div>
+
+  <script>
+    const TOKEN = "__SESSION_TOKEN__";
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, body) {
+      const opts = body === undefined
+        ? { method: "GET" }
+        : {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Manager-Token": TOKEN },
+            body: JSON.stringify(body),
+          };
+      const res = await fetch(path, opts);
+      return res.json();
+    }
+
+    function fmtLabel(f) {
+      if (f === "au") return "AUv2 (Logic / GarageBand)";
+      return f.toUpperCase();
+    }
+
+    function render(st) {
+      $("platformLabel").textContent = st.platformLabel + " · 11 Studio Plugins";
+      $("mgrVer").textContent = st.managerVersion || "0.3.1";
+
+      const installed = st.installedVersion;
+      const latest = st.latestVersion;
+      const dot = $("verDot");
+      dot.className = "dot";
+      if (st.updateAvailable && latest) {
+        dot.classList.add("up");
+        $("verText").textContent = `${installed || "None"} -> ${latest} available`;
+        $("installBtn").textContent = `Update to v${latest}`;
+      } else if (installed) {
+        dot.classList.add("ok");
+        $("verText").textContent = `Installed v${installed}`;
+        $("installBtn").textContent = latest ? `Reinstall v${latest}` : "Update All";
+      } else {
+        $("verText").textContent = latest ? `Not installed (v${latest} ready)` : "Not installed";
+        $("installBtn").textContent = "Install All";
+      }
+
+      const box = $("formatBox");
+      if (!box.dataset.ready) {
+        box.innerHTML = "";
+        (st.supportedFormats || []).forEach((f) => {
+          const lab = document.createElement("label");
+          lab.className = "chip";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.value = f;
+          cb.checked = (st.formats || []).includes(f);
+          lab.appendChild(cb);
+          lab.appendChild(document.createTextNode(" " + fmtLabel(f)));
+          box.appendChild(lab);
+        });
+        box.dataset.ready = "1";
+      }
+
+      if (st.scope === "system") $("scopeSelect").value = "system";
+
+      const grid = $("pluginGrid");
+      grid.innerHTML = "";
+      const present = new Set(st.installedPlugins || []);
+      (st.allPlugins || []).forEach((name) => {
+        const pretty = name.replace(/([a-z])([A-Z])/g, "$1 $2");
+        const el = document.createElement("div");
+        el.className = "plugin";
+        el.innerHTML = `<span>${pretty}</span><span class="st ${present.has(name) ? "on" : ""}">${present.has(name) ? "Installed" : "Ready"}</span>`;
+        grid.appendChild(el);
+      });
+
+      $("schedDetail").textContent = st.notificationsDetail || "";
+      $("schedToggleBtn").textContent = st.notificationsEnabled ? "Disable Notifications" : "Enable Notifications";
+      $("schedToggleBtn").dataset.enabled = st.notificationsEnabled ? "1" : "0";
+
+      if (st.signupUrl) $("signupLink").href = st.signupUrl;
+    }
+
+    function selectedFormats() {
+      return Array.from($("formatBox").querySelectorAll("input:checked")).map((el) => el.value);
+    }
+
+    function setMsg(id, text, isErr) {
+      const el = $(id);
+      el.textContent = text;
+      el.className = isErr ? "msg err" : "msg";
+    }
+
+    $("installBtn").addEventListener("click", async () => {
+      $("installBtn").disabled = true;
+      setMsg("installMsg", "Downloading, verifying SHA-256, and installing...");
+      try {
+        const r = await api("/api/install", { formats: selectedFormats(), scope: $("scopeSelect").value });
+        if (r.ok) {
+          render(r.status);
+          setMsg("installMsg", `Installed v${r.version} (${(r.formats || []).join(", ").toUpperCase()}). Rescan plugins in your DAW.`);
+        } else {
+          setMsg("installMsg", r.error || "Install failed.", true);
+        }
+      } catch {
+        setMsg("installMsg", "Install request failed.", true);
+      }
+      $("installBtn").disabled = false;
+    });
+
+    $("checkBtn").addEventListener("click", async () => {
+      $("checkBtn").disabled = true;
+      setMsg("installMsg", "Checking latest release...");
+      try {
+        const r = await api("/api/check-updates", {});
+        if (r.ok) {
+          render(r.status);
+          if (r.status.remoteError) {
+            setMsg("installMsg", r.status.remoteError, true);
+          } else if (r.status.updateAvailable) {
+            setMsg("installMsg", `Update v${r.status.latestVersion} is ready.`);
+          } else {
+            setMsg("installMsg", `You are up to date (v${r.status.latestVersion || r.status.installedVersion}).`);
+          }
+        }
+      } catch {
+        setMsg("installMsg", "Update check failed.", true);
+      }
+      $("checkBtn").disabled = false;
+    });
+
+    $("uninstallBtn").addEventListener("click", async () => {
+      $("uninstallBtn").disabled = true;
+      try {
+        const r = await api("/api/uninstall", { formats: selectedFormats(), scope: $("scopeSelect").value });
+        if (r.ok) {
+          render(r.status);
+          setMsg("installMsg", `Removed ${r.removedCount} bundle(s).`);
+        } else {
+          setMsg("installMsg", r.error || "Uninstall failed.", true);
+        }
+      } catch {
+        setMsg("installMsg", "Uninstall failed.", true);
+      }
+      $("uninstallBtn").disabled = false;
+    });
+
+    $("schedToggleBtn").addEventListener("click", async () => {
+      const next = $("schedToggleBtn").dataset.enabled !== "1";
+      const r = await api("/api/schedule", { enabled: next });
+      if (r.ok) {
+        render(r.status);
+        setMsg("schedMsg", r.detail);
+      } else {
+        setMsg("schedMsg", r.error || "Could not update schedule.", true);
+      }
+    });
+
+    $("quitLink").addEventListener("click", async (e) => {
+      e.preventDefault();
+      await api("/api/quit", {});
+      document.body.innerHTML = '<div style="text-align:center;padding:80px;color:#a89a84;">SongPilot Audio Manager stopped. You can close this tab.</div>';
+    });
+
+    (async () => {
+      const st = await api("/api/status");
+      render(st);
+      const upd = await api("/api/check-updates", {});
+      if (upd.ok) render(upd.status);
+    })();
+  </script>
+</body>
+</html>

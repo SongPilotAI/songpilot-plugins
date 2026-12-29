@@ -1,0 +1,39 @@
+# Maintainer: SongPilotAI <hello@songpilot.ai>
+# Arch Linux / Omarchy source package for songpilot-plugins.
+pkgname=songpilot-plugins
+pkgver=0.3.1
+pkgrel=1
+pkgdesc='Free open-source pure-MIT Rust audio plugins (CLAP & VST3): 11 hardware-verified studio processors'
+arch=('x86_64' 'aarch64')
+url='https://songpilot.ai/plugins'
+license=('MIT')
+groups=('pro-audio' 'clap-plugins' 'vst3-plugins')
+depends=('glibc' 'gcc-libs')
+makedepends=('rust' 'cargo' 'gcc' 'cmake')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/SongPilotAI/songpilot-plugins/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --release --frozen --workspace
+  ./packaging/linux/bundle.sh --release-dir target/release --out-dir dist/linux --version "$pkgver"
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -dm755 "$pkgdir/usr/lib/vst3"
+  for name in PassiveAggressive PanicAttack Uncultured RedTape DeadWeight HeavyCream GlueFactory ShortFuse LowBlow BlueCollar ChannelNine; do
+    install -Dm755 "dist/linux/clap/${name}.clap" \
+      "$pkgdir/usr/lib/clap/${name}.clap"
+    cp -a "dist/linux/vst3/${name}.vst3" "$pkgdir/usr/lib/vst3/"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

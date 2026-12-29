@@ -1,0 +1,118 @@
+# nFPM configuration for SongPilot open-source audio plugins.
+# Produces .deb, .rpm, and Arch/Omarchy .pkg.tar.zst from dist/linux/.
+# Run from repo root:
+#   nfpm package -f packaging/nfpm.yaml -p deb -t dist/
+#   nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
+#   nfpm package -f packaging/nfpm.yaml -p archlinux -t dist/
+name: songpilot-plugins
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: sound
+priority: optional
+maintainer: SongPilotAI <hello@songpilot.ai>
+homepage: https://songpilot.ai/plugins
+license: MIT
+description: |
+  Free, open-source, MIT-licensed audio plugins written in pure Rust (CLAP & VST3).
+  Includes eleven hardware-verified studio processors with FEEL/SPECS dual modes:
+  Passive Aggressive, Panic Attack, Uncultured, Red Tape, Dead Weight, Heavy Cream,
+  Glue Factory, Short Fuse, Low Blow, Blue Collar, and Channel Nine.
+
+overrides:
+  deb:
+    depends:
+      - libc6
+      - libstdc++6
+  rpm:
+    depends:
+      - glibc
+      - libstdc++
+  archlinux:
+    depends:
+      - glibc
+      - gcc-libs
+
+contents:
+  - src: dist/linux/clap/PassiveAggressive.clap
+    dst: /usr/lib/clap/PassiveAggressive.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/PassiveAggressive.vst3
+    dst: /usr/lib/vst3/PassiveAggressive.vst3
+    type: tree
+  - src: dist/linux/clap/PanicAttack.clap
+    dst: /usr/lib/clap/PanicAttack.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/PanicAttack.vst3
+    dst: /usr/lib/vst3/PanicAttack.vst3
+    type: tree
+  - src: dist/linux/clap/Uncultured.clap
+    dst: /usr/lib/clap/Uncultured.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/Uncultured.vst3
+    dst: /usr/lib/vst3/Uncultured.vst3
+    type: tree
+  - src: dist/linux/clap/RedTape.clap
+    dst: /usr/lib/clap/RedTape.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/RedTape.vst3
+    dst: /usr/lib/vst3/RedTape.vst3
+    type: tree
+  - src: dist/linux/clap/DeadWeight.clap
+    dst: /usr/lib/clap/DeadWeight.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/DeadWeight.vst3
+    dst: /usr/lib/vst3/DeadWeight.vst3
+    type: tree
+  - src: dist/linux/clap/HeavyCream.clap
+    dst: /usr/lib/clap/HeavyCream.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/HeavyCream.vst3
+    dst: /usr/lib/vst3/HeavyCream.vst3
+    type: tree
+  - src: dist/linux/clap/GlueFactory.clap
+    dst: /usr/lib/clap/GlueFactory.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/GlueFactory.vst3
+    dst: /usr/lib/vst3/GlueFactory.vst3
+    type: tree
+  - src: dist/linux/clap/ShortFuse.clap
+    dst: /usr/lib/clap/ShortFuse.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/ShortFuse.vst3
+    dst: /usr/lib/vst3/ShortFuse.vst3
+    type: tree
+  - src: dist/linux/clap/LowBlow.clap
+    dst: /usr/lib/clap/LowBlow.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/LowBlow.vst3
+    dst: /usr/lib/vst3/LowBlow.vst3
+    type: tree
+  - src: dist/linux/clap/BlueCollar.clap
+    dst: /usr/lib/clap/BlueCollar.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/BlueCollar.vst3
+    dst: /usr/lib/vst3/BlueCollar.vst3
+    type: tree
+  - src: dist/linux/clap/ChannelNine.clap
+    dst: /usr/lib/clap/ChannelNine.clap
+    file_info:
+      mode: 0755
+  - src: dist/linux/vst3/ChannelNine.vst3
+    dst: /usr/lib/vst3/ChannelNine.vst3
+    type: tree
+  - src: LICENSE
+    dst: /usr/share/licenses/songpilot-plugins/LICENSE
+    file_info:
+      mode: 0644

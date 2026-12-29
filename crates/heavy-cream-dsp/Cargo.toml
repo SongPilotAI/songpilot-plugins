@@ -1,0 +1,17 @@
+[package]
+name = "heavy-cream-dsp"
+description = "Heavy Cream stereo mastering EQ and VCA bus compressor DSP core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+sp-dsp = { path = "../sp-dsp" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[[bin]]
+name = "hc-render"
+path = "src/bin/hc_render.rs"

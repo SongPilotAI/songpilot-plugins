@@ -1,0 +1,25 @@
+# Maintainer: SongPilotAI <hello@songpilot.ai>
+# Prebuilt Arch Linux / Omarchy AUR package (no Rust toolchain required).
+pkgname=songpilot-plugins-bin
+pkgver=0.3.1
+pkgrel=1
+pkgdesc='Free open-source pure-MIT Rust audio plugins (CLAP & VST3, prebuilt binary)'
+arch=('x86_64')
+url='https://songpilot.ai/plugins'
+license=('MIT')
+groups=('pro-audio' 'clap-plugins' 'vst3-plugins')
+depends=('glibc' 'gcc-libs')
+provides=('songpilot-plugins')
+conflicts=('songpilot-plugins')
+source_x86_64=("songpilot-plugins-${pkgver}-linux-x86_64.tar.gz::https://github.com/SongPilotAI/songpilot-plugins/releases/download/v${pkgver}/songpilot-plugins-${pkgver}-linux-x86_64.tar.gz")
+sha256sums_x86_64=('SKIP')
+
+package() {
+  install -dm755 "$pkgdir/usr/lib/vst3"
+  for name in PassiveAggressive PanicAttack Uncultured RedTape DeadWeight HeavyCream GlueFactory ShortFuse LowBlow BlueCollar ChannelNine; do
+    install -Dm755 "$srcdir/clap/${name}.clap" \
+      "$pkgdir/usr/lib/clap/${name}.clap"
+    cp -a "$srcdir/vst3/${name}.vst3" "$pkgdir/usr/lib/vst3/"
+  done
+  install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

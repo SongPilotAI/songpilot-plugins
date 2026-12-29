@@ -1,0 +1,14 @@
+/target
+/dist
+packaging/arch/pkg/
+packaging/arch/src/
+packaging/arch/*.pkg.tar.*
+bench/.venv
+captures/
+**/*.wav
+**/*.flac
+bench/out/
+bench/demos/
+.DS_Store
+__pycache__/
+*.pyc
