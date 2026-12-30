@@ -10,34 +10,32 @@ Browse plugins, interactive faceplates, and direct downloads at **[songpilot.ai/
 
 | Plugin | Code | ID | Provenance | Topology |
 | --- | --- | --- | --- | --- |
-| **Passive Aggressive** | `PA-4P` | `ai.songpilot.passive-aggressive` | Original Analytical Voicing | 4-band parallel passive tube mastering EQ with coupled bells, resonant shelves, and 4x oversampled tube stage |
-| **Panic Attack** | `PK-1N` | `ai.songpilot.panic-attack` | Original Analytical Voicing | Fast VCA/opto vocal & drum compressor with emotional ratio ladder (`Fine` to `FULL PANIC`), harmonic modes, and All-In Crush |
-| **Uncultured** | `UC-2T` | `ai.songpilot.uncultured` | Original Analytical Voicing | Dual-channel all-tube triode/pentode harmonic saturator (`Smooth` / `Crunch` / `Raw`, starved-to-overfed bias, overdrive) |
-| **Red Tape** | `RT-MB` | `ai.songpilot.red-tape` | Public Literature Model | Auto-compensated magnetic tape AC bias saturator with 4x hysteresis and HF pre-emphasis |
+| **Passive Aggressive** | `PA-4P` | `ai.songpilot.passive-aggressive` | Original DSP | 4-band parallel passive tube mastering EQ with coupled bells, resonant shelves, and 4x oversampled tube stage |
+| **Panic Attack** | `PK-1N` | `ai.songpilot.panic-attack` | Original DSP | Fast VCA/opto vocal & drum compressor with emotional ratio ladder (`Fine` to `FULL PANIC`), harmonic modes, and All-In Crush |
+| **Uncultured** | `UC-2T` | `ai.songpilot.uncultured` | Original DSP | Dual-channel all-tube triode/pentode harmonic saturator (`Smooth` / `Crunch` / `Raw`, starved-to-overfed bias, overdrive) |
+| **Red Tape** | `RT-MB` | `ai.songpilot.red-tape` | Circuit & Paper Model | Auto-compensated magnetic tape AC bias saturator with 4x hysteresis and HF pre-emphasis |
 
 ## Wave 2 Plugins (`v0.3.2`)
 
 | Plugin | Code | ID | Provenance | Topology |
 | --- | --- | --- | --- | --- |
-| **Dead Weight** | `DW-3L` | `ai.songpilot.dead-weight` | Original Analytical Voicing | 3-band stereo passive inductor mastering EQ with reciprocal low shelf, proportional-Q mid bell, and contour filters |
-| **Heavy Cream** | `HC-2M` | `ai.songpilot.heavy-cream` | Original Analytical Voicing | Stereo mastering EQ + VCA bus compressor with pre/post order swap and Auto release |
-| **Glue Factory** | `GF-BV` | `ai.songpilot.glue-factory` | Public Schematic & Literature | Stereo VCA mix & drum bus compressor with sidechain HPF and dual-RC Auto release |
-| **Short Fuse** | `SF-FL` | `ai.songpilot.short-fuse` | Public Schematic & Literature | Dual-channel fast feedback FET limiting amplifier with all-buttons Detonate slam mode |
-| **Low Blow** | `LB-PE` | `ai.songpilot.low-blow` | Public Schematic & Literature | Passive tube program equalizer with simultaneous low boost + cut ladder interaction and inductor air bell |
-| **Blue Collar** | `BC-OL` | `ai.songpilot.blue-collar` | Public Schematic & Literature | Electro-optical vocal leveling amplifier with RMS detector and dual-stage release |
-| **Channel Nine** | `CN-3C` | `ai.songpilot.channel-nine` | Public Schematic & Literature | Class-A 3-band console equalizer with stepped preamp, resonant low shelf, and inductor mid coil |
+| **Dead Weight** | `DW-3L` | `ai.songpilot.dead-weight` | Original DSP | 3-band stereo passive inductor mastering EQ with reciprocal low shelf, proportional-Q mid bell, and contour filters |
+| **Heavy Cream** | `HC-2M` | `ai.songpilot.heavy-cream` | Original DSP | Stereo mastering EQ + VCA bus compressor with pre/post order swap and Auto release |
+| **Glue Factory** | `GF-BV` | `ai.songpilot.glue-factory` | Circuit & Paper Model | Stereo VCA mix & drum bus compressor with sidechain HPF and dual-RC Auto release |
+| **Short Fuse** | `SF-FL` | `ai.songpilot.short-fuse` | Circuit & Paper Model | Dual-channel fast feedback FET limiting amplifier with all-buttons Detonate slam mode |
+| **Low Blow** | `LB-PE` | `ai.songpilot.low-blow` | Circuit & Paper Model | Passive tube program equalizer with simultaneous low boost + cut ladder interaction and inductor air bell |
+| **Blue Collar** | `BC-OL` | `ai.songpilot.blue-collar` | Circuit & Paper Model | Electro-optical vocal leveling amplifier with RMS detector and dual-stage release |
+| **Channel Nine** | `CN-3C` | `ai.songpilot.channel-nine` | Circuit & Paper Model | Class-A 3-band console equalizer with stepped preamp, resonant low shelf, and inductor mid coil |
 
-## How They're Built (Open DSP Provenance)
+## DSP & References
 
-Every plugin in this repository is 100% clean-room MIT Rust with zero GPL/AGPL code copied and zero third-party affiliations:
-
-- **6 Public Schematic & Literature Models** (`Low Blow`, `Glue Factory`, `Short Fuse`, `Blue Collar`, `Channel Nine`, `Red Tape`): Built from classical circuit equations and published academic DSP research:
+- **Circuit & paper models** (`Low Blow`, `Glue Factory`, `Short Fuse`, `Blue Collar`, `Channel Nine`, `Red Tape`): Built from classical circuit equations and published academic DSP research:
   - Passive simultaneous boost/cut program EQ topology: Barrera et al., *"Modeling a Passive Tube Program Equalizer with Wave Digital Filters"*, SMC 2024 ([UPF repository](https://repositori.upf.edu/server/api/core/bitstreams/a5b72470-a1f4-4020-a42e-670709310c85/content)).
   - Dual-RC bus compressor Auto release (`91k || 0.47 uF` in series with `750k || 6.8 uF`, ~42.8 ms fast / ~5.1 s slow): Gu et al., DAFx25 ([PDF](https://dafx25.dii.univpm.it/wp-content/uploads/2025/09/DAFx25_paper_13.pdf)) and Thompson & Heilemann, DAFx26 ([arXiv:2606.18573](https://arxiv.org/pdf/2606.18573)).
-  - Magnetic tape AC-bias hysteresis & playback loss equations: Chowdhury, DAFx-19 ([PDF](https://ccrma.stanford.edu/~jatin/420/tape/TapeModel_DAFx.pdf)) (math reference only; zero GPL code reused).
+  - Magnetic tape AC-bias hysteresis & playback loss equations: Chowdhury, DAFx-19 ([PDF](https://ccrma.stanford.edu/~jatin/420/tape/TapeModel_DAFx.pdf)).
   - Dual-stage electro-optical cell release modeling: Simionato & Fasciani, 2024 ([arXiv:2408.12549](https://arxiv.org/pdf/2408.12549)) and Eichas, SPIE ([PDF](https://www.hsu-hh.de/ant/wp-content/uploads/sites/699/2017/10/Eichas-Modeling-of-an-optocoupler-based-audio-dynamic-range-control-circuit-99480W.pdf)).
   - Classical feedback FET limiting (20 to 800 us attack, 50 to 1100 ms release) and Class-A inductor console EQ (fixed 12 kHz high shelf, 18 dB/oct HPF) topologies from public engineering literature.
-- **5 Original Analytical Voicings** (`Passive Aggressive`, `Panic Attack`, `Uncultured`, `Dead Weight`, `Heavy Cream`): Clean-room analytical Rust DSP voiced by ear for modern mixing. They are inspired by classic analog workflows and are not modeled from, measured against, or affiliated with any third-party hardware unit.
+- **Original DSP designs** (`Passive Aggressive`, `Panic Attack`, `Uncultured`, `Dead Weight`, `Heavy Cream`): Pure-Rust analytical designs tailored for modern mixing workflows.
 
 Official release binaries are **unsigned** (ad-hoc signed on macOS, not notarized; unsigned on Windows). Every release ships `SHA256SUMS` / `SHA256SUMS.txt` alongside macOS quarantine and Windows SmartScreen instructions.
 
