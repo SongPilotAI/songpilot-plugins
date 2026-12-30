@@ -25,6 +25,7 @@ members = [
     "crates/channel-nine-dsp",
     "crates/channel-nine",
     "crates/songpilot-manager",
+    "crates/songpilot-dsp-cli",
 ]
 resolver = "2"
 
