@@ -177,4 +177,11 @@ impl Oversampler4x {
 
         self.stage1.downsample(d0, d1)
     }
+
+    /// Pass `x` through the oversampler's exact polyphase allpass delay/phase response
+    /// so a parallel dry blend aligns coherently with an oversampled wet path.
+    #[inline]
+    pub fn passthrough(&mut self, x: f64) -> f64 {
+        self.process_sample(x, |s| s)
+    }
 }

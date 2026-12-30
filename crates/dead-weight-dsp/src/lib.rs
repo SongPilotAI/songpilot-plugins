@@ -168,6 +168,10 @@ pub struct DeadWeightDsp {
     dc_r: Biquad64,
     os_pre_l: Oversampler4x,
     os_pre_r: Oversampler4x,
+    dry_os_l: Oversampler4x,
+    dry_os_r: Oversampler4x,
+    dry_os2_l: Oversampler4x,
+    dry_os2_r: Oversampler4x,
     dc_pre_l: Biquad64,
     dc_pre_r: Biquad64,
 }
@@ -204,6 +208,10 @@ impl DeadWeightDsp {
             dc_r: Biquad64::one_pole_highpass(sr, 3.0),
             os_pre_l: Oversampler4x::new(),
             os_pre_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
+            dry_os2_l: Oversampler4x::new(),
+            dry_os2_r: Oversampler4x::new(),
             dc_pre_l: Biquad64::one_pole_highpass(sr, 3.0),
             dc_pre_r: Biquad64::one_pole_highpass(sr, 3.0),
         };
@@ -430,6 +438,10 @@ impl DeadWeightDsp {
         self.dc_r.reset();
         self.os_pre_l.reset();
         self.os_pre_r.reset();
+        self.dry_os_l.reset();
+        self.dry_os_r.reset();
+        self.dry_os2_l.reset();
+        self.dry_os2_r.reset();
         self.dc_pre_l.reset();
         self.dc_pre_r.reset();
         self.snap_smoothers();
@@ -478,6 +490,10 @@ impl DeadWeightDsp {
         for i in 0..n {
             let dl = left[i] as f64;
             let dr = right[i] as f64;
+            let dl_a1 = self.dry_os_l.passthrough(dl);
+            let dr_a1 = self.dry_os_r.passthrough(dr);
+            let dl_a2 = self.dry_os2_l.passthrough(dl_a1);
+            let dr_a2 = self.dry_os2_r.passthrough(dr_a1);
             let trim = self.trim_smooth.next();
             let mix = self.mix_smooth.next();
             let byp = self.bypass_smooth.next();
@@ -509,8 +525,13 @@ impl DeadWeightDsp {
                 )
             };
 
-            let ml = dl * (1.0 - mix) + wl * mix;
-            let mr = dr * (1.0 - mix) + wr * mix;
+            let (dl_aligned, dr_aligned) = if use_core && has_post {
+                (dl_a2, dr_a2)
+            } else {
+                (dl_a1, dr_a1)
+            };
+            let ml = dl_aligned * (1.0 - mix) + wl * mix;
+            let mr = dr_aligned * (1.0 - mix) + wr * mix;
             left[i] = (ml * (1.0 - byp) + dl * byp) as f32;
             right[i] = (mr * (1.0 - byp) + dr * byp) as f32;
         }

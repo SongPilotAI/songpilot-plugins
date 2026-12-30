@@ -27,3 +27,40 @@ fn bypass_and_compression_and_low_sr() {
     dsp8.snap_smoothers(); dsp8.process_stereo(&mut ll, &mut lr);
     assert!(ll.iter().all(|s| s.is_finite()));
 }
+
+#[test]
+fn mix_half_preserves_phase_coherence_at_5khz() {
+    use glue_factory_dsp::GlueFactoryCalibration;
+    let sr = 48_000.0;
+    let mut dsp = GlueFactoryDsp::new(sr);
+    let cal = GlueFactoryCalibration {
+        core_drive: 0.0,
+        core_even: 0.0,
+        core_odd: 0.0,
+        use_harmonic_core: false,
+        ..Default::default()
+    };
+    dsp.set_calibration(cal);
+    dsp.set_params(GlueFactoryParams {
+        threshold_db: 15.0,
+        makeup_db: 0.0,
+        mix: 0.5,
+        bypass: false,
+        ..Default::default()
+    });
+    dsp.snap_smoothers();
+    let n = 12_288;
+    let skip = 4_096;
+    for freq in [1_000.0, 4_500.0, 5_000.0, 5_500.0, 10_000.0] {
+        dsp.reset();
+        let mut l: Vec<f32> = (0..n)
+            .map(|i| (0.2 * (2.0 * PI * freq * i as f64 / sr).sin()) as f32)
+            .collect();
+        let mut r = l.clone();
+        let in_rms = rms(&l[skip..]);
+        dsp.process_stereo(&mut l, &mut r);
+        let out_rms = rms(&l[skip..]);
+        let diff_db = (20.0 * (out_rms / in_rms).log10()).abs();
+        assert!(diff_db < 0.05, "freq={freq} Hz diff_db={diff_db:.4}");
+    }
+}

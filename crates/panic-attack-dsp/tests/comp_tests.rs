@@ -172,3 +172,34 @@ fn attack_and_release_knobs_affect_envelope_speed() {
     assert!(att_fast_rms < att_slow_rms, "fast_att={att_fast_rms} slow_att={att_slow_rms}");
     assert!(rel_fast_rms > rel_slow_rms, "fast_rel={rel_fast_rms} slow_rel={rel_slow_rms}");
 }
+
+#[test]
+fn mix_half_preserves_phase_coherence_with_and_without_oversampling() {
+    use panic_attack_dsp::PanicAttackCalibration;
+
+    let sr = 48_000.0;
+    for use_core_zero in [false, true] {
+        let (dry_l, dry_r) = sine(sr, 5_000.0, 0.01, 8_192);
+        let (mut l, mut r) = (dry_l.clone(), dry_r.clone());
+        let mut dsp = PanicAttackDsp::new(sr);
+        let mut cal = PanicAttackCalibration::default();
+        cal.use_harmonic_core = use_core_zero;
+        dsp.set_calibration(cal);
+        dsp.set_params(CompParams {
+            input: 5.0,
+            output: 5.0,
+            ratio: RatioMode::OneToOne,
+            dist_mode: DistMode::Clean,
+            mix: 0.5,
+            ..Default::default()
+        });
+        dsp.snap_smoothers();
+        dsp.process_stereo(&mut l, &mut r);
+        let dry_rms = rms(&dry_l[4_096..]);
+        let mix_rms = rms(&l[4_096..]);
+        assert!(
+            mix_rms > dry_rms * 0.70,
+            "use_core_zero={use_core_zero}: mix_rms={mix_rms} dry_rms={dry_rms}"
+        );
+    }
+}

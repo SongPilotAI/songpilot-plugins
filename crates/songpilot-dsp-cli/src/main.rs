@@ -417,13 +417,22 @@ fn blend_and_sanitize_in_place(
     wet_l: &[f32],
     wet_r: &[f32],
     mix: f64,
+    oversampled: bool,
 ) {
     let wm = mix as f32;
     let dm = (1.0 - mix) as f32;
     let n = dst_l.len().min(dst_r.len()).min(wet_l.len()).min(wet_r.len());
+    let mut dry_os_l = oversampled.then(sp_dsp::Oversampler4x::new);
+    let mut dry_os_r = oversampled.then(sp_dsp::Oversampler4x::new);
     for i in 0..n {
-        let dl = sanitize_sample(dst_l[i]);
-        let dr = sanitize_sample(dst_r[i]);
+        let mut dl = sanitize_sample(dst_l[i]);
+        let mut dr = sanitize_sample(dst_r[i]);
+        if mix < 1.0 {
+            if let (Some(ol), Some(or)) = (dry_os_l.as_mut(), dry_os_r.as_mut()) {
+                dl = ol.passthrough(dl as f64) as f32;
+                dr = or.passthrough(dr as f64) as f32;
+            }
+        }
         let wl = sanitize_sample(wet_l[i]);
         let wr = sanitize_sample(wet_r[i]);
         let l = dl * dm + wl * wm;
@@ -1027,7 +1036,14 @@ fn apply_step(
         other => return Err(format!("unhandled unit: {other}")),
     };
 
-    blend_and_sanitize_in_place(left, right, &wet_l, &wet_r, step.mix);
+    blend_and_sanitize_in_place(
+        left,
+        right,
+        &wet_l,
+        &wet_r,
+        step.mix,
+        step.unit != "passive_aggressive",
+    );
 
     Ok(StepTelemetry {
         unit: step.unit.clone(),
@@ -1592,5 +1608,33 @@ mod tests {
         let out_rms = active_rms(&l, &r).unwrap();
         let diff_db = 20.0 * (out_rms / clean_rms).log10();
         assert!(diff_db.abs() < 1.0, "rms drift {diff_db:.2} dB");
+    }
+
+    #[test]
+    fn cli_mix_half_preserves_phase_coherence_at_5khz() {
+        let sr = 48_000u32;
+        let n = 8_192usize;
+        let dry_l: Vec<f32> = (0..n)
+            .map(|i| (0.2 * (2.0 * std::f64::consts::PI * 5_000.0 * i as f64 / sr as f64).sin()) as f32)
+            .collect();
+        let dry_r = dry_l.clone();
+        let mut l = dry_l.clone();
+        let mut r = dry_r.clone();
+        let step = ChainStep {
+            unit: "glue_factory".to_string(),
+            mode: Some("gentle".to_string()),
+            amount: 0.0,
+            low_db: None,
+            mid_db: None,
+            high_db: None,
+            mix: 0.5,
+        };
+        apply_step(&mut l, &mut r, sr, n, &step).expect("apply ok");
+        let dry_rms = active_rms(&dry_l[4_096..], &dry_r[4_096..]).unwrap();
+        let mix_rms = active_rms(&l[4_096..], &r[4_096..]).unwrap();
+        assert!(
+            mix_rms > dry_rms * 0.85,
+            "expected phase-coherent 50/50 mix at 5 kHz: mix_rms={mix_rms} dry_rms={dry_rms}"
+        );
     }
 }

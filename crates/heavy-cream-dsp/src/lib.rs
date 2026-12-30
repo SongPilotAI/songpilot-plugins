@@ -156,6 +156,8 @@ pub struct HeavyCreamDsp {
     sc_r: Biquad64,
     os_l: Oversampler4x,
     os_r: Oversampler4x,
+    dry_os_l: Oversampler4x,
+    dry_os_r: Oversampler4x,
     dc_l: Biquad64,
     dc_r: Biquad64,
     env_rms_sq: f64,
@@ -184,6 +186,8 @@ impl HeavyCreamDsp {
             sc_r: Biquad64::identity(),
             os_l: Oversampler4x::new(),
             os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
             dc_l: Biquad64::one_pole_highpass(sr, 3.0),
             dc_r: Biquad64::one_pole_highpass(sr, 3.0),
             env_rms_sq: 0.0,
@@ -317,6 +321,8 @@ impl HeavyCreamDsp {
         self.sc_r.reset();
         self.os_l.reset();
         self.os_r.reset();
+        self.dry_os_l.reset();
+        self.dry_os_r.reset();
         self.dc_l.reset();
         self.dc_r.reset();
         self.env_rms_sq = 0.0;
@@ -404,6 +410,8 @@ impl HeavyCreamDsp {
         for i in 0..n {
             let dl = left[i] as f64;
             let dr = right[i] as f64;
+            let dl_aligned = self.dry_os_l.passthrough(dl);
+            let dr_aligned = self.dry_os_r.passthrough(dr);
             let out_g = self.out_smooth.next();
             let mix = self.mix_smooth.next();
             let byp = self.bypass_smooth.next();
@@ -476,8 +484,8 @@ impl HeavyCreamDsp {
                 )
             };
 
-            let ml = dl * (1.0 - mix) + wl * mix;
-            let mr = dr * (1.0 - mix) + wr * mix;
+            let ml = dl_aligned * (1.0 - mix) + wl * mix;
+            let mr = dr_aligned * (1.0 - mix) + wr * mix;
             left[i] = (ml * (1.0 - byp) + dl * byp) as f32;
             right[i] = (mr * (1.0 - byp) + dr * byp) as f32;
         }

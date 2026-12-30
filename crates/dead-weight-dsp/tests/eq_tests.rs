@@ -60,3 +60,33 @@ fn low_sample_rate_never_panics() {
     dsp.process_stereo(&mut l, &mut r);
     assert!(l.iter().all(|s| s.is_finite()));
 }
+
+#[test]
+fn mix_half_preserves_phase_coherence_for_one_and_two_os_stages() {
+    use dead_weight_dsp::DeadWeightCalibration;
+
+    for (use_core, has_post) in [(false, false), (true, false), (true, true)] {
+        let (dl, dr) = sine(48_000.0, 5_000.0, 0.2, 8_192);
+        let (mut l, mut r) = (dl.clone(), dr.clone());
+        let mut dsp = DeadWeightDsp::new(48_000.0);
+        let mut cal = DeadWeightCalibration::default();
+        cal.use_harmonic_core = use_core;
+        if use_core && has_post {
+            cal.sw1_h = [0.001, 0.001, 0.0, 0.0];
+        }
+        dsp.set_calibration(cal);
+        dsp.set_params(DeadWeightParams {
+            mid_sw1: has_post,
+            mix: 0.5,
+            ..Default::default()
+        });
+        dsp.snap_smoothers();
+        dsp.process_stereo(&mut l, &mut r);
+        let dry_rms = rms(&dl[4_096..]);
+        let mix_rms = rms(&l[4_096..]);
+        assert!(
+            mix_rms > dry_rms * 0.85,
+            "use_core={use_core} has_post={has_post}: mix_rms={mix_rms} dry_rms={dry_rms}"
+        );
+    }
+}

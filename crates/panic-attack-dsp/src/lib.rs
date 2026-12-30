@@ -325,6 +325,8 @@ pub struct PanicAttackDsp {
     dc_r: Biquad64,
     os_l: Oversampler4x,
     os_r: Oversampler4x,
+    dry_os_l: Oversampler4x,
+    dry_os_r: Oversampler4x,
     // Detector / envelope state
     sc_rms_sq: f64,
     env_fast_db: f64,
@@ -355,6 +357,8 @@ impl PanicAttackDsp {
             dc_r: Biquad64::one_pole_highpass(sr, 6.0),
             os_l: Oversampler4x::new(),
             os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
             sc_rms_sq: 0.0,
             env_fast_db: 0.0,
             env_slow_db: 0.0,
@@ -494,6 +498,8 @@ impl PanicAttackDsp {
         self.dc_r.reset();
         self.os_l.reset();
         self.os_r.reset();
+        self.dry_os_l.reset();
+        self.dry_os_r.reset();
         self.sc_rms_sq = 0.0;
         self.env_fast_db = 0.0;
         self.env_slow_db = 0.0;
@@ -635,6 +641,8 @@ impl PanicAttackDsp {
         for i in 0..n {
             let dry_l = left[i] as f64;
             let dry_r = right[i] as f64;
+            let dry_al = self.dry_os_l.passthrough(dry_l);
+            let dry_ar = self.dry_os_r.passthrough(dry_r);
             let in_g = self.in_gain_smooth.next();
             let out_g = self.out_gain_smooth.next();
             let mix = self.mix_smooth.next();
@@ -691,34 +699,36 @@ impl PanicAttackDsp {
             let wet_pre_l = self.static_hf_l.process_sample(comp_l);
             let wet_pre_r = self.static_hf_r.process_sample(comp_r);
 
-            let (nl_l, nl_r) = if self.cal.use_harmonic_core {
+            let (nl_l, nl_r, wet_oversampled) = if self.cal.use_harmonic_core {
                 let hc = self.harmonic_coeffs_core(-gr_db, rel_fast_ms);
                 if !hc.is_zero() {
                     let sl = self.dc_l.process_sample(self.os_l.process_sample(wet_pre_l, |u| shape_h2345(u * 4.0, hc) * 0.25));
                     let sr = self.dc_r.process_sample(self.os_r.process_sample(wet_pre_r, |u| shape_h2345(u * 4.0, hc) * 0.25));
-                    (sl, sr)
+                    (sl, sr, true)
                 } else {
-                    (wet_pre_l, wet_pre_r)
+                    (wet_pre_l, wet_pre_r, false)
                 }
             } else {
                 let (h2, h3) = self.harmonic_coeffs(-gr_db);
-                let l = if h2.abs() > 1e-6 || h3.abs() > 1e-6 {
+                let use_os = h2.abs() > 1e-6 || h3.abs() > 1e-6;
+                let l = if use_os {
                     self.dc_l.process_sample(self.os_l.process_sample(wet_pre_l, |u| Self::nonlinear_shape(u, h2, h3)))
                 } else {
                     wet_pre_l
                 };
-                let r = if h2.abs() > 1e-6 || h3.abs() > 1e-6 {
+                let r = if use_os {
                     self.dc_r.process_sample(self.os_r.process_sample(wet_pre_r, |u| Self::nonlinear_shape(u, h2, h3)))
                 } else {
                     wet_pre_r
                 };
-                (l, r)
+                (l, r, use_os)
             };
 
             let wet_l = nl_l * out_g;
             let wet_r = nl_r * out_g;
-            let mixed_l = dry_l * (1.0 - mix) + wet_l * mix;
-            let mixed_r = dry_r * (1.0 - mix) + wet_r * mix;
+            let (blend_dry_l, blend_dry_r) = if wet_oversampled { (dry_al, dry_ar) } else { (dry_l, dry_r) };
+            let mixed_l = blend_dry_l * (1.0 - mix) + wet_l * mix;
+            let mixed_r = blend_dry_r * (1.0 - mix) + wet_r * mix;
 
             let out_l = mixed_l * (1.0 - byp) + dry_l * byp;
             let out_r = mixed_r * (1.0 - byp) + dry_r * byp;

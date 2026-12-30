@@ -311,6 +311,8 @@ pub struct UnculturedDsp {
     dc_r: Biquad64,
     os_l: Oversampler4x,
     os_r: Oversampler4x,
+    dry_os_l: Oversampler4x,
+    dry_os_r: Oversampler4x,
 }
 
 impl UnculturedDsp {
@@ -344,6 +346,8 @@ impl UnculturedDsp {
             dc_r: Biquad64::one_pole_highpass(sr, 6.0),
             os_l: Oversampler4x::new(),
             os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
         };
         dsp.update_coeffs();
         dsp.snap_smoothers();
@@ -493,6 +497,8 @@ impl UnculturedDsp {
         self.dc_r.reset();
         self.os_l.reset();
         self.os_r.reset();
+        self.dry_os_l.reset();
+        self.dry_os_r.reset();
         self.snap_smoothers();
     }
 
@@ -557,6 +563,8 @@ impl UnculturedDsp {
         for i in 0..n {
             let dry_l = left[i] as f64;
             let dry_r = right[i] as f64;
+            let dry_al = self.dry_os_l.passthrough(dry_l);
+            let dry_ar = self.dry_os_r.passthrough(dry_r);
             let pre_g = self.pre_gain_smooth.next();
             let out_g = self.out_gain_smooth.next();
             let mix = self.mix_smooth.next();
@@ -605,8 +613,8 @@ impl UnculturedDsp {
             let wet_l = (tl * out_g).clamp(-1.0, 1.0);
             let wet_r = (tr * out_g).clamp(-1.0, 1.0);
 
-            let mixed_l = dry_l * (1.0 - mix) + wet_l * mix;
-            let mixed_r = dry_r * (1.0 - mix) + wet_r * mix;
+            let mixed_l = dry_al * (1.0 - mix) + wet_l * mix;
+            let mixed_r = dry_ar * (1.0 - mix) + wet_r * mix;
             left[i] = (mixed_l * (1.0 - byp) + dry_l * byp) as f32;
             right[i] = (mixed_r * (1.0 - byp) + dry_r * byp) as f32;
         }
