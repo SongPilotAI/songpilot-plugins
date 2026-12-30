@@ -1,0 +1,18 @@
+[package]
+name = "passive-aggressive-dsp"
+description = "DSP core, FEEL/SPECS labels, and offline WAV renderer for Passive Aggressive"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+sp-dsp = { path = "../sp-dsp" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hound = "3.5"
+
+[[bin]]
+name = "pa-render"
+path = "src/bin/pa_render.rs"

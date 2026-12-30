@@ -1,0 +1,23 @@
+[package]
+name = "sp-gui"
+description = "Shared Monument Champagne native embedded DAW GUI framework for SongPilot plugins"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+baseview = "0.4.2"
+keyboard-types = "0.8"
+tiny-skia = "0.12.0"
+fontdue = "0.9.5"
+raw-window-handle = "0.6"
+clack-plugin = "0.2.0"
+clack-extensions = { version = "0.2.0", features = ["clack-plugin", "gui", "params"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+softbuffer = { version = "0.4.8", default-features = false, features = ["x11", "x11-dlopen"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+softbuffer = { version = "0.4.8", default-features = false }

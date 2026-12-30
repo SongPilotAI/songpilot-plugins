@@ -1,0 +1,42 @@
+name: songpilot-audio-manager
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: sound
+priority: optional
+maintainer: SongPilotAI <hello@songpilot.ai>
+homepage: https://songpilot.ai/plugins
+license: MIT
+description: |
+  Cross-platform installer and updater for SongPilot free audio plugins
+  (CLAP & VST3) with desktop update notifications.
+
+overrides:
+  deb:
+    depends:
+      - libc6
+    recommends:
+      - libnotify-bin
+  rpm:
+    depends:
+      - glibc
+    recommends:
+      - libnotify
+  archlinux:
+    depends:
+      - glibc
+
+contents:
+  - src: target/release/songpilot-audio-manager
+    dst: /usr/bin/songpilot-audio-manager
+    file_info:
+      mode: 0755
+  - src: packaging/linux/songpilot-audio-manager.desktop
+    dst: /usr/share/applications/songpilot-audio-manager.desktop
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/licenses/songpilot-audio-manager/LICENSE
+    file_info:
+      mode: 0644

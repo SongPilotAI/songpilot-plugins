@@ -1,0 +1,1997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Uncultured · UC-2T (Monument Champagne)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #efe5d0;
+    user-select: none;
+  }
+
+  .rack-stage {
+    width: 100%;
+    padding: 12px 10px;
+  }
+
+  .rack {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1.5px solid #5f5445;
+    background: #d5cbb8;
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.56),
+      0 6px 16px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 252, 244, 0.85);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Heavy brushed satin-champagne rack ears */
+  .ear {
+    position: relative;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 1px,
+        rgba(70, 56, 38, 0.06) 1px,
+        rgba(70, 56, 38, 0.06) 2px
+      ),
+      linear-gradient(90deg, #a89b86 0%, #cfc4b0 42%, #e0d7c5 65%, #b5a892 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 26px 0;
+  }
+  .ear-left {
+    border-right: 1px solid #7d705e;
+    box-shadow: inset -1px 0 0 rgba(255, 252, 244, 0.65);
+  }
+  .ear-right {
+    border-left: 1px solid #7d705e;
+    box-shadow: inset 1px 0 0 rgba(255, 252, 244, 0.65);
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 1px,
+        rgba(70, 56, 38, 0.06) 1px,
+        rgba(70, 56, 38, 0.06) 2px
+      ),
+      linear-gradient(270deg, #a89b86 0%, #cfc4b0 42%, #e0d7c5 65%, #b5a892 100%);
+  }
+  .rack-slot {
+    width: 12px;
+    height: 24px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #1d1a16 0%, #3a342c 65%, #5d5448 100%);
+    border: 1px solid rgba(255, 250, 238, 0.45);
+    box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 250, 238, 0.55);
+  }
+  .hex-screw {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #a29580 0%, #5a5044 52%, #241f19 100%);
+    border: 1px solid #1c1813;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 248, 228, 0.5);
+    position: relative;
+  }
+  .hex-screw::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: #14110e;
+    clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  }
+
+  /* Warm satin titanium / champagne main facade */
+  .faceplate {
+    position: relative;
+    padding: 13px 14px 9px;
+    background:
+      radial-gradient(ellipse 85% 48% at 50% -12%, rgba(255, 252, 244, 0.68), transparent 60%),
+      radial-gradient(ellipse 75% 42% at 50% 114%, rgba(78, 63, 44, 0.28), transparent 65%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 1px,
+        rgba(88, 72, 52, 0.045) 1px,
+        rgba(88, 72, 52, 0.045) 2px
+      ),
+      linear-gradient(180deg, #ede6d7 0%, #ddd4c1 46%, #c7bba4 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 252, 246, 0.78),
+      inset 0 -2px 0 rgba(102, 88, 69, 0.45);
+  }
+
+  .plate-rivet {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f1e6ca 0%, #9b7d4c 58%, #4d3b1e 100%);
+    border: 0.8px solid rgba(40, 30, 18, 0.65);
+    box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+  .plate-rivet.tl { top: 5px; left: 6px; }
+  .plate-rivet.tr { top: 5px; right: 6px; }
+  .plate-rivet.bl { bottom: 26px; left: 6px; }
+  .plate-rivet.br { bottom: 26px; right: 6px; }
+
+  /* 3-Column Symmetrical Monument Grid */
+  .monument-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.78fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .rack.is-bypassed .wing-tower,
+  .rack.is-bypassed .citadel-lower,
+  .rack.is-bypassed .voicing-bay {
+    opacity: 0.68;
+  }
+
+  /* Arched Obsidian Side Wings */
+  .wing-tower {
+    position: relative;
+    padding: 12px 12px 10px;
+    border-radius: 20px 20px 9px 9px;
+    background:
+      radial-gradient(ellipse 100% 38% at 50% 0%, rgba(212, 178, 114, 0.11), transparent 68%),
+      linear-gradient(180deg, #24201c 0%, #161310 38%, #0e0c0a 100%);
+    border: 1.5px solid #967746;
+    box-shadow:
+      inset 0 2px 12px rgba(0, 0, 0, 0.88),
+      inset 0 0 0 1px rgba(235, 204, 138, 0.15),
+      0 2px 5px rgba(48, 36, 20, 0.35),
+      0 1px 0 rgba(255, 252, 244, 0.62);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    transition: opacity 0.2s ease;
+  }
+  .wing-tower::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 16px 16px 6px 6px;
+    border: 1px solid rgba(218, 184, 118, 0.14);
+    pointer-events: none;
+  }
+
+  .tower-crown {
+    width: 100%;
+    padding: 0 5px 6px;
+    border-bottom: 1px solid rgba(218, 184, 118, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5px;
+  }
+  .tower-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding-right: 12px;
+  }
+  .jewel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #4e463e 0%, #1d1915 72%, #110e0b 100%);
+    border: 1px solid rgba(218, 184, 118, 0.48);
+    box-shadow: 0 0 0 1px #0c0907, inset 0 1px 1px rgba(255, 248, 224, 0.14);
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .jewel-dot::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 1.5px;
+    width: 2px;
+    height: 1.5px;
+    border-radius: 50%;
+    background: rgba(255, 250, 236, 0.42);
+    pointer-events: none;
+  }
+  .tower-title-row .jewel-dot { transform: translateY(-0.5px); }
+  .jewel-dot.is-hot {
+    background: radial-gradient(circle at 34% 28%, #ffe0d4 0%, #e04226 48%, #701508 100%);
+    box-shadow: 0 0 0 1px #0c0907, 0 0 8px rgba(224, 66, 38, 0.88);
+  }
+  .jewel-dot.is-amber {
+    background: radial-gradient(circle at 34% 28%, #fff3ca 0%, #df9b2e 52%, #6d4309 100%);
+    box-shadow: 0 0 0 1px #0c0907, 0 0 8px rgba(223, 155, 46, 0.84);
+  }
+  .jewel-dot.is-active {
+    background: radial-gradient(circle at 34% 28%, #d8ffea 0%, #34c27f 52%, #0e5936 100%);
+    box-shadow: 0 0 0 1px #0c0907, 0 0 7px rgba(52, 194, 127, 0.82);
+  }
+  .tower-name {
+    font-size: 10.6px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    margin-right: -0.16em;
+    text-transform: uppercase;
+    color: #f4e6c7;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+  }
+  .tower-range {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.2px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    margin-right: -0.13em;
+    color: rgba(218, 186, 124, 0.74);
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  /* Wing Calibrated Dials */
+  .wing-dials {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  .dial-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .dial-cap {
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    margin-right: -0.18em;
+    text-transform: uppercase;
+    color: rgba(226, 206, 170, 0.82);
+    line-height: 1;
+  }
+  .dial-sub {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.8px;
+    font-weight: 700;
+    color: #f0ca82;
+    height: 13px;
+    line-height: 13px;
+    white-space: nowrap;
+  }
+  .dial-sub.is-feel {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 8.2px;
+  }
+  .dial-sub.is-hot { color: #e87259; }
+  .knob-svg { display: block; cursor: ns-resize; touch-action: none; overflow: visible; }
+
+  /* Recessed brass-framed readout bar */
+  .tower-readout {
+    width: 100%;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #0b0908 0%, #15120f 100%);
+    border: 1px solid rgba(176, 142, 82, 0.44);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.92), inset 0 -1px 0 rgba(255, 244, 214, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 8.6px;
+    font-weight: 700;
+    color: #f2cf88;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .tower-readout.is-feel {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 8.8px;
+    letter-spacing: 0.01em;
+  }
+  .tower-readout .sep { color: rgba(218, 184, 118, 0.58); font-weight: 400; }
+
+  /* =========================================================
+     CENTER CITADEL TOWER (Dual Tubes + H2–H5 Harmonic Scope)
+     ========================================================= */
+  .citadel {
+    position: relative;
+    padding: 11px 14px 10px;
+    border-radius: 22px 22px 9px 9px;
+    background:
+      radial-gradient(ellipse 90% 34% at 50% 0%, rgba(235, 198, 122, 0.16), transparent 65%),
+      radial-gradient(ellipse 80% 42% at 50% 100%, rgba(168, 122, 54, 0.12), transparent 68%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 248, 228, 0.028) 0px,
+        rgba(255, 248, 228, 0.028) 1px,
+        rgba(0, 0, 0, 0.06) 1px,
+        rgba(0, 0, 0, 0.06) 2px
+      ),
+      linear-gradient(180deg, #322a23 0%, #201a16 42%, #13100d 100%);
+    border: 2px solid #b59154;
+    box-shadow:
+      inset 0 2px 14px rgba(0, 0, 0, 0.85),
+      inset 2px 0 0 rgba(240, 212, 150, 0.2),
+      inset -2px 0 0 rgba(240, 212, 150, 0.2),
+      0 6px 18px rgba(32, 24, 14, 0.48),
+      0 1px 0 rgba(255, 252, 244, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-width: 0;
+  }
+  .citadel::before,
+  .citadel::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 12px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(235, 200, 128, 0.55) 0%, rgba(140, 106, 52, 0.28) 50%, rgba(235, 200, 128, 0.45) 100%);
+    pointer-events: none;
+  }
+  .citadel::before { left: 5px; }
+  .citadel::after { right: 5px; }
+
+  /* Crest Crown */
+  .crest-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 3px 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+    width: 100%;
+  }
+  .crest-btn:hover {
+    background: rgba(232, 198, 122, 0.08);
+    border-color: rgba(218, 184, 118, 0.35);
+  }
+  .crest-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 230px;
+  }
+  .eyebrow-rule {
+    flex: 1;
+    max-width: 44px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(218, 184, 118, 0.58) 100%);
+  }
+  .eyebrow-rule.r {
+    background: linear-gradient(270deg, transparent 0%, rgba(218, 184, 118, 0.58) 100%);
+  }
+  .eyebrow-dot {
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: rgba(232, 199, 128, 0.78);
+    flex-shrink: 0;
+    transform: translateY(-0.25px);
+  }
+  .crest-maker {
+    font-size: 6.6px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    margin-right: -0.22em;
+    color: rgba(232, 199, 128, 0.9);
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .crest-model {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.4px;
+    font-weight: 700;
+    padding: 1.5px 5px;
+    border: 1px solid rgba(218, 184, 118, 0.48);
+    border-radius: 2.5px;
+    background: rgba(218, 184, 118, 0.11);
+    color: #ecd08c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .crest-model span { letter-spacing: 0.16em; margin-right: -0.16em; }
+  .crest-title {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    text-transform: uppercase;
+    color: #f6ebd5;
+    line-height: 1.05;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+  }
+  .crest-title span { color: #d6543a; }
+  .crest-sub {
+    font-size: 6.8px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;
+    text-transform: uppercase;
+    color: rgba(226, 206, 170, 0.64);
+    line-height: 1.2;
+  }
+
+  /* Centered faceted ruby-amber pilot jewel */
+  .jewel-center-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .jewel-wing {
+    flex: 1;
+    height: 1px;
+    position: relative;
+    background: linear-gradient(90deg, transparent 0%, rgba(218, 184, 118, 0.52) 100%);
+  }
+  .jewel-wing::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #d8b56c;
+    transform: translateY(-50%);
+    box-shadow: 0 0 3px rgba(216, 181, 108, 0.6);
+  }
+  .jewel-wing.r { background: linear-gradient(270deg, transparent 0%, rgba(218, 184, 118, 0.52) 100%); }
+  .jewel-wing.r::after { right: auto; left: -1px; }
+  .pilot-jewel {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(from 320deg, #f3dca4 0deg, #b58c44 90deg, #5e4318 180deg, #aa8440 270deg, #f3dca4 360deg);
+    border: 1px solid #2b1f0e;
+    box-shadow:
+      0 0 0 1.5px #0c0907,
+      0 2px 6px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 250, 228, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pilot-lens {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 64% 72%, rgba(255, 198, 146, 0.42) 0%, transparent 40%),
+      radial-gradient(circle at 36% 32%, #ffe9c8 0%, #dc4a26 42%, #7c180a 78%, #4d0d04 100%);
+    box-shadow: 0 0 12px rgba(220, 74, 38, 0.85), inset 0 0 2px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pilot-lens::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2.5px;
+    width: 6px;
+    height: 3.5px;
+    border-radius: 50%;
+    transform: rotate(-32deg);
+    background: radial-gradient(ellipse at center, rgba(255, 252, 244, 0.92) 0%, rgba(255, 246, 224, 0) 76%);
+    pointer-events: none;
+  }
+
+  /* Hero Centerpiece: Brass-Caged Dual Vacuum Tube Window (V1/V2) + H2-H5 Harmonic Bar Scope */
+  .hero-bay {
+    position: relative;
+    width: 100%;
+    height: 148px;
+    border-radius: 6px;
+    background:
+      radial-gradient(ellipse 60% 72% at 28% 58%, rgba(232, 134, 48, 0.14) 0%, transparent 66%),
+      linear-gradient(180deg, #0b0907 0%, #15110d 55%, #0c0907 100%);
+    border: 1.5px solid #9d7b46;
+    box-shadow:
+      inset 0 3px 14px rgba(0, 0, 0, 0.96),
+      inset 0 0 22px rgba(0, 0, 0, 0.5),
+      0 1px 0 rgba(255, 248, 226, 0.28);
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .hero-bay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(156deg, rgba(255, 246, 224, 0.06) 0%, transparent 38%);
+    pointer-events: none;
+  }
+  .tube-pane {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .tube-pane svg { display: block; width: 100%; height: 100%; }
+  .tube-top-lbl {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.2px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(236, 218, 184, 0.68);
+    pointer-events: none;
+  }
+  .tube-top-badge {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.2px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #f0ca82;
+    pointer-events: none;
+  }
+
+  /* Harmonic Bar Scope (H2-H5) */
+  .harm-pane {
+    border-left: 1px solid rgba(182, 146, 84, 0.34);
+    background: linear-gradient(180deg, rgba(10, 8, 6, 0.84) 0%, rgba(18, 14, 10, 0.9) 100%);
+    padding: 7px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+  .harm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.2px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(226, 206, 170, 0.72);
+    line-height: 1;
+  }
+  .harm-head .thd-val { color: #f0ca82; letter-spacing: 0.05em; }
+  .harm-head .thd-val.is-hot { color: #e87259; }
+  .harm-bars {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 7px 2px 3px;
+    align-items: stretch;
+  }
+  .h-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .h-stack {
+    flex: 1;
+    width: 100%;
+    max-width: 24px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+  .h-seg {
+    flex: 1;
+    border-radius: 1.5px;
+    background: #1c1814;
+    border: 0.6px solid rgba(0, 0, 0, 0.72);
+    transition: background 0.14s ease, box-shadow 0.14s ease;
+  }
+  .h-seg.is-lit.lvl-ok {
+    background: linear-gradient(180deg, #fae2a0 0%, #d99f3c 100%);
+    box-shadow: 0 0 4px rgba(232, 176, 72, 0.65);
+  }
+  .h-seg.is-lit.lvl-warn {
+    background: linear-gradient(180deg, #f8b46c 0%, #d46528 100%);
+    box-shadow: 0 0 5px rgba(224, 116, 46, 0.76);
+  }
+  .h-seg.is-lit.lvl-hot {
+    background: linear-gradient(180deg, #ff8f70 0%, #b82818 100%);
+    box-shadow: 0 0 6px rgba(214, 62, 40, 0.9);
+  }
+  .h-lbl {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.6px;
+    font-weight: 700;
+    color: rgba(218, 198, 162, 0.74);
+    line-height: 1;
+  }
+
+  /* Symmetrical Switch Deck (Overdrive | FEEL/SPECS | Bypass) */
+  .citadel-switches {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-top: 1px solid rgba(218, 184, 118, 0.22);
+    border-bottom: 1px solid rgba(218, 184, 118, 0.22);
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 4px;
+  }
+  .cit-sw-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5px;
+  }
+  .cit-sw-lbl {
+    font-size: 6.2px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    text-transform: uppercase;
+    color: rgba(226, 206, 170, 0.74);
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cit-sw-val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.6px;
+    font-weight: 700;
+    color: #f0ca82;
+    white-space: nowrap;
+  }
+  .cit-sw-val.is-hot { color: #e87259; }
+  .bat-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+  }
+  .bat-svg {
+    display: block;
+    width: 26px;
+    height: 34px;
+    cursor: pointer;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  /* Perfected 4x-verified Machined Brass FEEL / SPECS rocker switch */
+  .mode-switch {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px;
+    gap: 2px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #c6a564 0%, #9b7a42 52%, #7d6030 100%);
+    border: 1px solid #352712;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 224, 0.55),
+      inset 0 -1px 0 rgba(44, 31, 12, 0.45),
+      0 2px 5px rgba(0, 0, 0, 0.58);
+  }
+  .mode-switch button {
+    appearance: none;
+    height: 19px;
+    padding: 0 10px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #1d150b;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 7.4px;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-shadow: 0 0.5px 0 rgba(255, 245, 218, 0.32);
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .mode-switch button .mode-lbl {
+    display: inline-block;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    line-height: 1;
+  }
+  .mode-switch button .pip {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 38% 35%, #5c4826 0%, #2a1f10 75%, #1a1208 100%);
+    box-shadow: inset 0 0.6px 1px rgba(0, 0, 0, 0.75), 0 0.5px 0 rgba(255, 244, 212, 0.32);
+  }
+  .mode-switch button.is-active {
+    background: linear-gradient(180deg, #251f19 0%, #14110e 60%, #0e0c0a 100%);
+    border-color: rgba(14, 11, 8, 0.95);
+    color: #f6ebd5;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 214, 0.14),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.65),
+      0 1px 2px rgba(0, 0, 0, 0.45);
+    text-shadow: none;
+  }
+  .mode-switch button[data-mode="feel"].is-active .pip {
+    background: radial-gradient(circle at 35% 30%, #ffd8cc 0%, #e45538 52%, #8e1f0d 100%);
+    box-shadow: 0 0 6px rgba(228, 85, 56, 0.9);
+  }
+  .mode-switch button[data-mode="specs"].is-active .pip {
+    background: radial-gradient(circle at 35% 30%, #fff5d4 0%, #ecc47a 52%, #8c5e18 100%);
+    box-shadow: 0 0 6px rgba(236, 196, 122, 0.9);
+  }
+
+  /* 3-Way VOICING Selector Bay */
+  .voicing-bay {
+    width: 100%;
+    padding: 6px 8px 7px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #100d0b 0%, #17130f 100%);
+    border: 1px solid rgba(190, 152, 86, 0.42);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 248, 224, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: opacity 0.2s ease;
+  }
+  .voicing-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+  .voicing-title {
+    font-size: 6.4px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(222, 204, 168, 0.72);
+  }
+  .voicing-read {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.2px;
+    font-weight: 700;
+    color: #f4d084;
+    letter-spacing: 0.05em;
+  }
+  .voicing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .v-key {
+    appearance: none;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 3.5px;
+    border: 1px solid rgba(140, 114, 72, 0.24);
+    background: linear-gradient(180deg, #211c17 0%, #14110e 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.07), 0 1px 2px rgba(0, 0, 0, 0.6);
+    color: rgba(220, 204, 174, 0.62);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+  }
+  .v-key .v-led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #443b33 0%, #1a1612 76%);
+    border: 1px solid rgba(218, 184, 118, 0.34);
+    box-shadow: 0 0 0 1px #090705;
+    flex-shrink: 0;
+  }
+  .v-key .v-txt {
+    font-size: 7.6px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    margin-right: -0.1em;
+    text-transform: uppercase;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .v-key.is-specs .v-txt {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.8px;
+  }
+  .v-key.is-active {
+    background: linear-gradient(180deg, #352c22 0%, #1d1712 100%);
+    border-color: #c8a056;
+    color: #fbf0d8;
+    box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.2), 0 0 8px rgba(212, 168, 86, 0.22);
+  }
+  .v-key.is-active .v-led {
+    background: radial-gradient(circle at 34% 28%, #fff3ca 0%, #e0a03a 52%, #6d4309 100%);
+    box-shadow: 0 0 0 1px #090705, 0 0 7px rgba(224, 160, 58, 0.85);
+  }
+  .v-key.is-raw.is-active {
+    background: linear-gradient(180deg, #521d14 0%, #2a0d08 100%);
+    border-color: #d6543a;
+    color: #ffe8e0;
+  }
+  .v-key.is-raw.is-active .v-led {
+    background: radial-gradient(circle at 34% 28%, #ffd8cc 0%, #e04226 48%, #6d1006 100%);
+    box-shadow: 0 0 0 1px #090705, 0 0 8px rgba(224, 66, 38, 0.92);
+  }
+
+  /* Lower Citadel Medallion Bridge (Filter/Presence | 56px Medallion | Plate Telemetry) */
+  .citadel-lower {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 74px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 3px 0 1px;
+    transition: opacity 0.2s ease;
+  }
+  .citadel-lower::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent 0%, rgba(218, 184, 118, 0.22) 26%, rgba(218, 184, 118, 0.22) 74%, transparent 100%);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .bridge-bay {
+    position: relative;
+    z-index: 1;
+    border-radius: 5px;
+    padding: 6px 9px;
+    min-height: 64px;
+    background: linear-gradient(180deg, #0c0a08 0%, #15120e 100%);
+    border: 1px solid rgba(182, 146, 84, 0.42);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92), 0 1px 0 rgba(255, 248, 224, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+  .fp-row {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+  .fp-divider {
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(180deg, transparent 0%, rgba(218, 184, 118, 0.28) 50%, transparent 100%);
+  }
+  .fp-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .fp-lbl {
+    font-size: 5.8px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    margin-right: -0.13em;
+    text-transform: uppercase;
+    color: rgba(218, 198, 162, 0.64);
+    cursor: pointer;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .fp-lbl.is-lit { color: #f6c96c; text-shadow: 0 0 6px rgba(232, 168, 56, 0.65); }
+  .fp-bat-led {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+  }
+  .fp-bat-led .bat-svg { width: 23px; height: 30px; }
+  .fp-val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.0px;
+    font-weight: 700;
+    color: #f2cf88;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .fp-val.is-feel { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 7.2px; }
+
+  .telem-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 6px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(218, 198, 162, 0.62);
+    margin-bottom: 4px;
+  }
+  .telem-head .volt { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: #f0ca82; }
+  .telem-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .telem-val {
+    font-size: 8.8px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #f6ebd5;
+    white-space: nowrap;
+  }
+  .telem-val.is-specs { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.4px; }
+  .telem-sub {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.8px;
+    font-weight: 700;
+    color: rgba(218, 198, 162, 0.66);
+    margin-top: 2px;
+  }
+
+  .medallion-slot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+  }
+  .center-medallion {
+    position: relative;
+    appearance: none;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background:
+      radial-gradient(circle at 50% 45%, #1d1712 0%, #100c09 68%, #080705 100%) padding-box,
+      conic-gradient(from 315deg, #f7e4b2 0deg, #b89146 82deg, #624618 168deg, #d7b266 250deg, #f7e4b2 360deg) border-box;
+    box-shadow:
+      0 5px 14px rgba(0, 0, 0, 0.88),
+      0 0 0 2.5px #0b0807,
+      0 0 0 3.5px rgba(196, 158, 88, 0.34),
+      inset 0 1px 2px rgba(255, 248, 224, 0.34),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: box-shadow 0.18s ease, transform 0.16s ease;
+  }
+  .center-medallion:hover {
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.9),
+      0 0 14px rgba(232, 186, 98, 0.36),
+      0 0 0 2.5px #0b0807,
+      0 0 0 3.5px rgba(236, 198, 122, 0.62),
+      inset 0 1px 2px rgba(255, 250, 228, 0.45),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.92);
+    transform: scale(1.04);
+  }
+  .center-medallion::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 68% 36% at 36% 18%, rgba(255, 250, 236, 0.22) 0%, rgba(255, 248, 228, 0.06) 55%, transparent 100%),
+      linear-gradient(142deg, rgba(255, 248, 228, 0.12) 0%, transparent 44%);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .medallion-halo {
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 52%, rgba(238, 152, 68, 0.42) 0%, rgba(196, 86, 36, 0.18) 48%, transparent 75%);
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .medallion-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .medallion-logo { position: relative; z-index: 3; width: 31px; height: 22px; filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.92)); display: block; }
+
+  /* Quiet bottom micro-bezel */
+  .micro-bezel {
+    margin-top: 7px;
+    padding: 4px 3px 0;
+    border-top: 1px solid rgba(52, 42, 30, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(58, 48, 38, 0.78);
+    text-transform: uppercase;
+  }
+  .brand-mark-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 2px 5px 2px 4px;
+    margin: -2px -4px -2px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: rgba(28, 24, 20, 0.86);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .brand-mark-btn:hover {
+    color: #1c1814;
+    border-color: rgba(139, 92, 28, 0.45);
+    background: rgba(139, 92, 28, 0.08);
+  }
+  .brand-mark-btn .sp-mark-svg { width: 18px; height: 13px; color: #8f2d1f; display: block; flex-shrink: 0; }
+  .brand-mark-btn .pilot { color: #8f2d1f; }
+  .brand-mark-btn .dot { width: 2.5px; height: 2.5px; border-radius: 50%; background: rgba(139, 92, 28, 0.65); transform: translateY(-0.25px); flex-shrink: 0; }
+  .brand-mark-btn .url { text-transform: lowercase; letter-spacing: 0.05em; color: rgba(28, 24, 20, 0.6); font-weight: 600; }
+  .brand-mark-btn .about-chip {
+    font-size: 5.8px;
+    font-weight: 800;
+    padding: 1.5px 4px;
+    border-radius: 2px;
+    border: 1px solid rgba(139, 92, 28, 0.44);
+    color: #7c5117;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .brand-mark-btn .about-chip span { letter-spacing: 0.12em; margin-right: -0.12em; }
+
+  /* Contained About modal */
+  .about-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(18, 14, 10, 0.68);
+    backdrop-filter: blur(4px);
+  }
+  .about-overlay[hidden] { display: none; }
+  .about-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #e7dfd0 0%, #d2c7b3 100%);
+    border: 1.5px solid #8a6c3c;
+    box-shadow: 0 22px 48px rgba(10, 8, 6, 0.65), inset 0 1px 0 rgba(255, 252, 244, 0.85);
+    padding: 18px 20px 16px;
+    color: #1c1a18;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .about-close-x {
+    position: absolute; top: 10px; right: 11px;
+    appearance: none; width: 24px; height: 24px; border-radius: 3px;
+    background: linear-gradient(180deg, #ede5d4 0%, #c8bca4 100%); border: 1px solid #6e604b;
+    color: #2b241d; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-brand-head { display: flex; align-items: center; gap: 10px; }
+  .about-logo-svg { width: 38px; height: 27px; color: #9f3122; display: block; flex-shrink: 0; }
+  .about-wordmark { font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: #1c1a18; line-height: 1.05; }
+  .about-wordmark span { color: #9f3122; }
+  .about-brand-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 7.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #544d44; margin-top: 2px; }
+  .about-plate { border-top: 1px solid rgba(58, 48, 36, 0.28); border-bottom: 1px solid rgba(58, 48, 36, 0.28); padding: 10px 0; display: flex; flex-direction: column; gap: 3px; }
+  .about-model-line { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #1c1a18; }
+  .about-model-line span { color: #9f3122; }
+  .about-spec-line { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.5px; font-weight: 600; color: #4f473e; letter-spacing: 0.05em; }
+  .about-copy { margin: 0; font-size: 11px; line-height: 1.48; color: #2c2620; }
+  .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .about-link-primary {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 3px;
+    background: linear-gradient(180deg, #2d2621 0%, #1a1613 100%); border: 1px solid #120f0d;
+    color: #f4e6c7; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.5px; font-weight: 800;
+    letter-spacing: 0.06em; text-decoration: none;
+  }
+  .about-link-secondary {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 3px;
+    background: linear-gradient(180deg, #eee7d9 0%, #d4cab7 100%); border: 1px solid #786d5b;
+    color: #1c1a18; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.03em; text-decoration: none;
+  }
+  .about-foot { display: flex; align-items: center; justify-content: space-between; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 7.5px; font-weight: 600; letter-spacing: 0.1em; color: #544d44; text-transform: uppercase; }
+  .about-close-btn {
+    appearance: none; padding: 4px 10px; border-radius: 3px;
+    background: linear-gradient(180deg, #ede5d4 0%, #c8bca4 100%); border: 1px solid #6e604b;
+    color: #1c1a18; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.5px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
+</style>
+</head>
+<body data-initial-mode="feel">
+  <div class="rack-stage">
+    <div class="rack" id="rackRoot" role="region" aria-label="Uncultured UC-2T all-tube harmonic saturator, Monument Champagne">
+      <div class="ear ear-left" aria-hidden="true">
+        <div class="rack-slot"></div>
+        <div class="hex-screw"></div>
+        <div class="hex-screw"></div>
+        <div class="rack-slot"></div>
+      </div>
+
+      <div class="faceplate">
+        <span class="plate-rivet tl" aria-hidden="true"></span>
+        <span class="plate-rivet tr" aria-hidden="true"></span>
+        <span class="plate-rivet bl" aria-hidden="true"></span>
+        <span class="plate-rivet br" aria-hidden="true"></span>
+
+        <div class="monument-grid">
+          <!-- LEFT WING: Drive & Bias -->
+          <section class="wing-tower" aria-label="Tube drive and plate bias">
+            <div class="tower-crown">
+              <div class="tower-title-row">
+                <span class="jewel-dot is-hot" id="ledLeftWing"></span>
+                <span class="tower-name" id="leftWingTitle">Tube Drive</span>
+              </div>
+              <span class="tower-range">DRIVE 0–10 · BIAS 0–10</span>
+            </div>
+
+            <div class="wing-dials">
+              <div class="dial-group">
+                <span class="dial-cap" id="capDrive">Drive</span>
+                <div id="hostDrive"></div>
+                <span class="dial-sub" id="readDrive">Overdrive</span>
+              </div>
+              <div class="dial-group">
+                <span class="dial-cap" id="capBias">Bias</span>
+                <div id="hostBias"></div>
+                <span class="dial-sub" id="readBias">Starved</span>
+              </div>
+            </div>
+
+            <div class="tower-readout" id="leftReadout">Overdrive <span class="sep">·</span> Starved</div>
+          </section>
+
+          <!-- CENTER CITADEL: Dual Tubes + H2–H5 Harmonic Scope + Voicing + Filter/Presence + Medallion -->
+          <section class="citadel" aria-label="Dual vacuum tube window, harmonic scope, voicing, overdrive, and filter controls">
+            <button type="button" class="crest-btn" id="btnCrestAbout" title="About Uncultured & SongPilot">
+              <div class="crest-eyebrow">
+                <span class="eyebrow-rule"></span>
+                <span class="crest-maker">SongPilot</span>
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <span class="crest-model"><span>UC-2T</span></span>
+                <span class="eyebrow-rule r"></span>
+              </div>
+              <h1 class="crest-title">UN<span>CULTURED</span></h1>
+              <div class="crest-sub" id="plateSub">All-Tube Harmonic Saturator</div>
+            </button>
+
+            <div class="jewel-center-row" aria-hidden="true">
+              <span class="jewel-wing"></span>
+              <div class="pilot-jewel" title="High-voltage heater pilot jewel">
+                <div class="pilot-lens" id="pilotLens"></div>
+              </div>
+              <span class="jewel-wing r"></span>
+            </div>
+
+            <div class="hero-bay" aria-label="Dual glowing vacuum tubes V1 and V2 with live H2 to H5 harmonic spectrum">
+              <div class="tube-pane">
+                <svg id="tubeWinSvg" viewBox="0 0 248 148" preserveAspectRatio="xMidYMid meet"></svg>
+                <div class="tube-top-lbl" id="tubeStatus">HEATERS · ACTIVE</div>
+                <div class="tube-top-badge" id="tubeModeBadge">P1 · 245V</div>
+              </div>
+              <div class="harm-pane">
+                <div class="harm-head">
+                  <span>HARMONICS</span>
+                  <span class="thd-val" id="thdVal">THD 4.8%</span>
+                </div>
+                <div class="harm-bars" id="harmBars"></div>
+              </div>
+            </div>
+
+            <div class="citadel-switches">
+              <div class="cit-sw-col">
+                <span class="cit-sw-lbl" id="lblOd">Overdrive</span>
+                <div class="bat-wrap">
+                  <span class="jewel-dot" id="ledOd"></span>
+                  <div id="batOdHost"></div>
+                </div>
+                <span class="cit-sw-val" id="valOd">Normal</span>
+              </div>
+
+              <div class="cit-sw-col">
+                <div class="mode-switch" id="displayToggle" role="group" aria-label="FEEL or SPECS display mode">
+                  <button type="button" data-mode="feel" class="is-active"><span class="pip" aria-hidden="true"></span><span class="mode-lbl">FEEL</span></button>
+                  <button type="button" data-mode="specs"><span class="pip" aria-hidden="true"></span><span class="mode-lbl">SPECS</span></button>
+                </div>
+              </div>
+
+              <div class="cit-sw-col">
+                <span class="cit-sw-lbl">Bypass</span>
+                <div class="bat-wrap">
+                  <div id="batBypassHost"></div>
+                  <span class="jewel-dot is-active" id="ledBypass"></span>
+                </div>
+                <span class="cit-sw-val" id="valBypass">Active</span>
+              </div>
+            </div>
+
+            <div class="voicing-bay">
+              <div class="voicing-head">
+                <span class="voicing-title" id="voicingTitle">Voicing</span>
+                <span class="voicing-read" id="voicingRead">Crunch · P1</span>
+              </div>
+              <div class="voicing-grid" id="voicingGrid" role="group" aria-label="Tube voicing selector"></div>
+            </div>
+
+            <div class="citadel-lower">
+              <div class="bridge-bay">
+                <div class="fp-row">
+                  <div class="fp-unit">
+                    <span class="fp-lbl" id="lblPres">Presence</span>
+                    <div class="fp-bat-led">
+                      <span class="jewel-dot" id="ledPres"></span>
+                      <div id="batPresHost"></div>
+                    </div>
+                    <span class="fp-val is-feel" id="valPres">Air</span>
+                  </div>
+                  <span class="fp-divider" aria-hidden="true"></span>
+                  <div class="fp-unit">
+                    <span class="fp-lbl" id="lblLpf">LPF</span>
+                    <div class="fp-bat-led">
+                      <div id="batLpfHost"></div>
+                      <span class="jewel-dot" id="ledLpf"></span>
+                    </div>
+                    <span class="fp-val is-feel" id="valLpf">Open</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="medallion-slot">
+                <button type="button" class="center-medallion" id="btnMedallionAbout" title="About SongPilot & Uncultured" aria-label="SongPilot emblem: open About dialog">
+                  <span class="medallion-halo" id="medallionHalo" aria-hidden="true"></span>
+                  <svg class="medallion-ring" id="medallionChapter" viewBox="0 0 56 56" aria-hidden="true"></svg>
+                  <span class="medallion-logo" data-sp-logo="gold" aria-hidden="true"></span>
+                </button>
+              </div>
+
+              <div class="bridge-bay">
+                <div class="telem-head">
+                  <span id="telemHead">Tube State</span>
+                  <span class="volt" id="telemVolt">245V</span>
+                </div>
+                <div class="telem-main">
+                  <span class="telem-val" id="telemVal">RUNNING HOT</span>
+                  <span class="jewel-dot is-hot" id="ledHeat"></span>
+                </div>
+                <div class="telem-sub" id="telemSub">V1/V2 Matched · 4× OS</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT WING: Output & Mix -->
+          <section class="wing-tower" aria-label="Output level and wet dry mix">
+            <div class="tower-crown">
+              <div class="tower-title-row">
+                <span class="jewel-dot is-amber" id="ledRightWing"></span>
+                <span class="tower-name" id="rightWingTitle">Output &amp; Blend</span>
+              </div>
+              <span class="tower-range">OUT 0–10 · MIX 0–100%</span>
+            </div>
+
+            <div class="wing-dials">
+              <div class="dial-group">
+                <span class="dial-cap" id="capOutput">Output</span>
+                <div id="hostOutput"></div>
+                <span class="dial-sub" id="readOutput">Unity</span>
+              </div>
+              <div class="dial-group">
+                <span class="dial-cap" id="capMix">Blend</span>
+                <div id="hostMix"></div>
+                <span class="dial-sub" id="readMix">Full Wet</span>
+              </div>
+            </div>
+
+            <div class="tower-readout" id="rightReadout">Unity <span class="sep">·</span> Full Wet</div>
+          </section>
+        </div>
+
+        <footer class="micro-bezel">
+          <span>Pure-MIT Rust · Dual Tube Stage · 4× OS · Zero Telemetry</span>
+          <button type="button" class="brand-mark-btn" id="btnAbout" title="About Uncultured & SongPilot">
+            <span class="sp-mark-svg" data-sp-logo aria-hidden="true"></span>
+            <span>SONG<span class="pilot">PILOT</span></span>
+            <span class="dot"></span>
+            <span class="url">songpilot.ai</span>
+            <span class="about-chip"><span>ABOUT</span></span>
+          </button>
+        </footer>
+
+        <div class="about-overlay" id="aboutOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+          <div class="about-card">
+            <button type="button" class="about-close-x" id="btnAboutCloseX" aria-label="Close About dialog">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+            </button>
+            <div class="about-brand-head">
+              <span class="about-logo-svg" data-sp-logo aria-hidden="true"></span>
+              <div>
+                <div class="about-wordmark" id="aboutTitle">Song<span>Pilot</span></div>
+                <div class="about-brand-sub">Audio Plugins · Maker&apos;s Mark</div>
+              </div>
+            </div>
+            <div class="about-plate">
+              <div class="about-model-line">UNCULTURED · <span>UC-2T</span></div>
+              <div class="about-spec-line">All-Tube Dual-Stage Harmonic Saturator</div>
+              <div class="about-spec-line">v0.3.2 · CLAP / VST3 / AUv2 · Pure MIT Rust</div>
+            </div>
+            <p class="about-copy">Free &amp; open-source (MIT) dual-tube saturator: zero account, zero email gate. Flip between plain-English FEEL modes and exact SPECS readouts anytime.</p>
+            <div class="about-actions">
+              <a class="about-link-primary" href="https://songpilot.ai" target="_blank" rel="noopener">songpilot.ai &#8599;</a>
+              <a class="about-link-secondary" href="https://songpilot.ai/plugins" target="_blank" rel="noopener">More free plugins at songpilot.ai/plugins &#8599;</a>
+            </div>
+            <div class="about-foot">
+              <span>Open-source · Zero telemetry · MIT License</span>
+              <button type="button" class="about-close-btn" id="btnAboutClose">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ear ear-right" aria-hidden="true">
+        <div class="rack-slot"></div>
+        <div class="hex-screw"></div>
+        <div class="hex-screw"></div>
+        <div class="rack-slot"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const VOICINGS_FEEL = ["Smooth", "Crunch", "Raw"];
+  const VOICINGS_SPECS = ["Triode", "P1", "P2"];
+  const PLATE_VOLTS = ["195V", "245V", "285V"];
+  const H_NAMES = ["H2", "H3", "H4", "H5"];
+  const H_SEGS = 10;
+
+  const DEFAULTS = {
+    drive: 0.5, bias: 0.5, output: 0.5, mix: 1.0,
+    voicing: 0, overdrive: false, presencePos: 0, lpfOn: false, bypass: false
+  };
+
+  function resolveInitialMode() {
+    const search = window.location.search || "";
+    const hash = (window.location.hash || "").toLowerCase();
+    if (/[?&]mode=specs\b/i.test(search) || hash === "#specs") return 1;
+    if (/[?&]mode=feel\b/i.test(search) || hash === "#feel") return 0;
+    return (document.body.getAttribute("data-initial-mode") || "feel").toLowerCase() === "specs" ? 1 : 0;
+  }
+
+  const state = {
+    displayMode: resolveInitialMode(),
+    drive: 0.74,      // 7.4 (Overdrive)
+    bias: 0.32,       // 3.2 (Starved)
+    output: 0.55,     // 5.5 (Unity)
+    mix: 0.85,        // 85%
+    voicing: 1,       // Crunch / P1
+    overdrive: false,
+    presencePos: 1,   // +1 = High/Air, 0 = Off/Flat, -1 = Mid/Bite (ID_PRESENCE)
+    lpfOn: false,     // true = In/Soft, false = Off/Open (ID_LPF, independent!)
+    bypass: false
+  };
+
+  function computeBiasMa() {
+    if (state.bypass) return 0.12;
+    const raw = 0.12 + 0.072 * (state.bias * 10) + 0.011 * (state.drive * 10) + (state.overdrive ? 0.04 : 0);
+    return Math.min(0.95, Math.max(0.12, raw));
+  }
+
+  function fmtDriveFeel(v) { return v < 0.25 ? "Warm" : v < 0.52 ? "Grit" : v < 0.78 ? "Overdrive" : "Fuzz"; }
+  function fmtBiasFeel(v) { return v < 0.35 ? "Starved" : v > 0.65 ? "Overfed" : "Balanced"; }
+  function fmtOutFeel(v) { return v < 0.3 ? "Quiet" : v < 0.65 ? "Unity" : v < 0.85 ? "Push" : "Loud"; }
+  function fmtMixFeel(v) { return v < 0.08 ? "Dry" : v < 0.35 ? "Subtle" : v < 0.75 ? "Parallel" : "Full Wet"; }
+
+  function el(tag, attrs = {}, parent = null) {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function polar(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    const [x1, y1] = polar(cx, cy, r, startDeg);
+    const [x2, y2] = polar(cx, cy, r, endDeg);
+    const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+    const sweep = endDeg >= startDeg ? 1 : 0;
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  }
+
+  function buildDefBank(svg, uid) {
+    const defs = el("defs", {}, svg);
+    const bakelite = el("radialGradient", { id: `bk_${uid}`, cx: "34%", cy: "24%", r: "74%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#584b3e" }, bakelite);
+    el("stop", { offset: "42%", "stop-color": "#261f19" }, bakelite);
+    el("stop", { offset: "100%", "stop-color": "#0d0a08" }, bakelite);
+    const brass = el("radialGradient", { id: `br_${uid}`, cx: "32%", cy: "26%", r: "72%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fae8bd" }, brass);
+    el("stop", { offset: "48%", "stop-color": "#c99f50" }, brass);
+    el("stop", { offset: "100%", "stop-color": "#6f511c" }, brass);
+    const sh = el("filter", { id: `sh_${uid}`, x: "-28%", y: "-28%", width: "156%", height: "156%" }, defs);
+    el("feDropShadow", { dx: "0", dy: "3", stdDeviation: "2.5", "flood-color": "#000000", "flood-opacity": "0.72" }, sh);
+  }
+
+  function attachDrag(svgEl, { getNorm, setNorm, onReset, wheelStep = 0.03 }) {
+    let dragging = false, startY = 0, startNorm = 0;
+    svgEl.addEventListener("pointerdown", e => {
+      dragging = true; startY = e.clientY; startNorm = getNorm();
+      svgEl.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    svgEl.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      setNorm(Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / 130)));
+    });
+    svgEl.addEventListener("pointerup", () => { dragging = false; });
+    svgEl.addEventListener("pointercancel", () => { dragging = false; });
+    svgEl.addEventListener("wheel", e => {
+      e.preventDefault();
+      setNorm(Math.max(0, Math.min(1, getNorm() + (e.deltaY < 0 ? 1 : -1) * wheelStep)));
+    }, { passive: false });
+    if (onReset) svgEl.addEventListener("dblclick", e => { e.preventDefault(); onReset(); });
+  }
+
+  function createCalibratedKnob(container, { uid, size = 144, labels, valueNorm, highlightMid = true, accent = "#d4a14c", onChange, onReset }) {
+    const vbW = 156, vbH = 132, cx = 78, cy = 67;
+    const radius = 24, arcR = 35.5, startDeg = -136, endDeg = 136;
+    const degAt = n => startDeg + n * (endDeg - startDeg);
+    const svg = el("svg", { class: "knob-svg", viewBox: `0 0 ${vbW} ${vbH}`, width: size, height: Math.round(size * vbH / vbW), title: "Drag vertically or scroll; double-click to reset" }, container);
+    buildDefBank(svg, uid);
+
+    el("path", { d: arcPath(cx, cy, arcR, startDeg, endDeg), fill: "none", stroke: "rgba(236,222,196,0.16)", "stroke-width": 2.4, "stroke-linecap": "round" }, svg);
+    const valueArc = el("path", { d: "", fill: "none", stroke: accent, "stroke-width": 2.5, "stroke-linecap": "round" }, svg);
+
+    const count = labels.length;
+    const midIdx = Math.floor(count / 2);
+    for (let i = 0; i < count; i++) {
+      const ang = degAt(i / (count - 1));
+      const rad = (ang - 90) * Math.PI / 180;
+      const isMajor = i === 0 || i === count - 1 || i === midIdx;
+      const [x1, y1] = polar(cx, cy, arcR + 2.8, ang);
+      const [x2, y2] = polar(cx, cy, arcR + (isMajor ? 7.8 : 5.4), ang);
+      el("line", {
+        x1, y1, x2, y2,
+        stroke: highlightMid && i === midIdx ? "#f5c96e" : isMajor ? "rgba(244,226,188,0.78)" : "rgba(232,216,184,0.42)",
+        "stroke-width": highlightMid && i === midIdx ? 1.65 : isMajor ? 1.35 : 1.0,
+        "stroke-linecap": "round"
+      }, svg);
+      if (labels[i] !== "") {
+        const lx = cx + 56.5 * Math.cos(rad);
+        const ly = cy + 53.5 * Math.sin(rad);
+        const txt = el("text", {
+          x: lx.toFixed(1), y: ly.toFixed(1),
+          "text-anchor": "middle", "dominant-baseline": "central",
+          "font-size": 8.0, "font-weight": highlightMid && i === midIdx ? "800" : "700",
+          "font-family": "ui-monospace, Menlo, monospace",
+          fill: highlightMid && i === midIdx ? "#f4d084" : "rgba(236,222,196,0.76)"
+        }, svg);
+        txt.textContent = labels[i];
+      }
+    }
+
+    const gKnob = el("g", { filter: `url(#sh_${uid})` }, svg);
+    el("circle", { cx, cy, r: radius + 3.6, fill: "#0e0b09", stroke: "rgba(218,184,118,0.44)", "stroke-width": 0.75 }, gKnob);
+    const fluteG = el("g", {}, gKnob);
+    for (let i = 0; i < 16; i++) {
+      const [fx, fy] = polar(cx, cy, radius + 2.3, i * (360 / 16));
+      el("circle", { cx: fx.toFixed(1), cy: fy.toFixed(1), r: 2.1, fill: "#28211b", stroke: "#0c0907", "stroke-width": 0.35 }, fluteG);
+    }
+    el("circle", { cx, cy, r: radius, fill: `url(#bk_${uid})`, stroke: "rgba(255,244,218,0.2)", "stroke-width": 0.75 }, gKnob);
+    el("circle", { cx, cy, r: radius * 0.56, fill: `url(#br_${uid})`, stroke: "#5c4116", "stroke-width": 0.75 }, gKnob);
+    el("circle", { cx, cy, r: radius * 0.44, fill: "none", stroke: "rgba(255,248,224,0.4)", "stroke-width": 0.5 }, gKnob);
+    el("circle", { cx, cy, r: radius * 0.26, fill: "none", stroke: "rgba(74,52,20,0.26)", "stroke-width": 0.45 }, gKnob);
+
+    const pointerG = el("g", {}, gKnob);
+    el("line", { x1: cx, y1: cy - radius * 0.54, x2: cx, y2: cy - radius - 0.7, stroke: "rgba(0,0,0,0.55)", "stroke-width": 3.5, "stroke-linecap": "round" }, pointerG);
+    el("line", { x1: cx, y1: cy - radius * 0.54, x2: cx, y2: cy - radius - 0.5, stroke: "#fff4d9", "stroke-width": 2.4, "stroke-linecap": "round" }, pointerG);
+    el("line", { x1: cx, y1: cy - 2, x2: cx, y2: cy - radius * 0.45, stroke: "#3a2810", "stroke-width": 1.25, "stroke-linecap": "round" }, pointerG);
+
+    let currentNorm = valueNorm;
+    function update(newNorm, newAccent) {
+      currentNorm = Math.max(0, Math.min(1, newNorm));
+      const ang = degAt(currentNorm);
+      const rot = `rotate(${ang.toFixed(1)} ${cx} ${cy})`;
+      pointerG.setAttribute("transform", rot);
+      fluteG.setAttribute("transform", rot);
+      if (Math.abs(ang - startDeg) < 0.8) valueArc.setAttribute("d", "");
+      else {
+        valueArc.setAttribute("d", arcPath(cx, cy, arcR, startDeg, ang));
+        valueArc.setAttribute("stroke", newAccent || accent);
+      }
+    }
+    update(valueNorm);
+    attachDrag(svg, { getNorm: () => currentNorm, setNorm: onChange, onReset });
+    return { update };
+  }
+
+  function createBatSwitch(container, { uid, onClickZone }) {
+    const svg = el("svg", { class: "bat-svg", viewBox: "0 0 32 40" }, container);
+    const defs = el("defs", {}, svg);
+    const chr = el("linearGradient", { id: `ch_${uid}`, x1: "0%", y1: "0%", x2: "100%", y2: "0%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#5f584f" }, chr);
+    el("stop", { offset: "28%", "stop-color": "#f9f2e4" }, chr);
+    el("stop", { offset: "54%", "stop-color": "#d4c8b4" }, chr);
+    el("stop", { offset: "82%", "stop-color": "#8f8576" }, chr);
+    el("stop", { offset: "100%", "stop-color": "#4b443b" }, chr);
+    const nut = el("radialGradient", { id: `nt_${uid}`, cx: "32%", cy: "26%", r: "74%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#f7e5b4" }, nut);
+    el("stop", { offset: "52%", "stop-color": "#b48d49" }, nut);
+    el("stop", { offset: "100%", "stop-color": "#4a3616" }, nut);
+
+    el("circle", { cx: 16, cy: 20, r: 10.6, fill: "#090706", stroke: "rgba(218,184,118,0.44)", "stroke-width": 0.85 }, svg);
+    el("polygon", { points: "16,10.8 24,15.4 24,24.6 16,29.2 8,24.6 8,15.4", fill: `url(#nt_${uid})`, stroke: "#281c0b", "stroke-width": 0.85 }, svg);
+    el("polyline", { points: "8.6,15.8 16,11.5 23.4,15.8", fill: "none", stroke: "rgba(255,250,232,0.55)", "stroke-width": 0.65 }, svg);
+    el("circle", { cx: 16, cy: 20, r: 5.8, fill: "#14110e", stroke: "#3b2c15", "stroke-width": 0.85 }, svg);
+
+    const shadow = el("line", { x1: 16, y1: 20, x2: 17.8, y2: 7.8, stroke: "rgba(0,0,0,0.68)", "stroke-width": 5.6, "stroke-linecap": "round" }, svg);
+    const lever = el("polygon", { points: "13.3,20 18.7,20 19.8,5.2 12.2,5.2", fill: `url(#ch_${uid})`, stroke: "#2b241d", "stroke-width": 0.65 }, svg);
+    const tip = el("ellipse", { cx: 16, cy: 5.2, rx: 3.7, ry: 2.2, fill: "#f7efe0", stroke: "#5c5346", "stroke-width": 0.55 }, svg);
+
+    function setPos(pos) {
+      if (pos > 0) {
+        shadow.setAttribute("x2", "17.8"); shadow.setAttribute("y2", "7.8");
+        lever.setAttribute("points", "13.3,20 18.7,20 19.8,5.2 12.2,5.2");
+        tip.setAttribute("cx", "16"); tip.setAttribute("cy", "5.2"); tip.setAttribute("ry", "2.2");
+      } else if (pos < 0) {
+        shadow.setAttribute("x2", "17.8"); shadow.setAttribute("y2", "35.6");
+        lever.setAttribute("points", "13.3,20 18.7,20 19.8,34.8 12.2,34.8");
+        tip.setAttribute("cx", "16"); tip.setAttribute("cy", "34.8"); tip.setAttribute("ry", "2.2");
+      } else {
+        shadow.setAttribute("x2", "17.2"); shadow.setAttribute("y2", "22.2");
+        lever.setAttribute("points", "13.3,18.2 18.7,18.2 19.0,21.8 13.0,21.8");
+        tip.setAttribute("cx", "16"); tip.setAttribute("cy", "20"); tip.setAttribute("ry", "3.4");
+      }
+    }
+    svg.addEventListener("click", e => {
+      const r = svg.getBoundingClientRect();
+      onClickZone((e.clientY - r.top) / Math.max(1, r.height));
+    });
+    return { setPos };
+  }
+
+  // Render Dual Vacuum Tubes (V1 / V2) inside brass-caged observation window
+  function renderTubeWindow() {
+    const svg = document.getElementById("tubeWinSvg");
+    svg.innerHTML = "";
+    const active = !state.bypass;
+    const driveBoost = state.overdrive ? Math.min(1, state.drive + 0.28) : state.drive;
+    const heat = active ? Math.min(1, 0.26 + driveBoost * 0.68 + state.voicing * 0.08) : 0.08;
+    const hotColor = !active ? "#5a4636" : (state.bias < 0.35 ? "#f5c86e" : state.bias > 0.65 ? "#d9562e" : "#e89238");
+
+    const defs = el("defs", {}, svg);
+    const tg = el("radialGradient", { id: "ucGlow2", cx: "50%", cy: "54%", r: "56%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fff0c2", "stop-opacity": heat.toFixed(2) }, tg);
+    el("stop", { offset: "46%", "stop-color": hotColor, "stop-opacity": (heat * 0.72).toFixed(2) }, tg);
+    el("stop", { offset: "100%", "stop-color": "#0b0908", "stop-opacity": "0" }, tg);
+
+    const meshP = el("pattern", { id: "ucCage", width: "9", height: "9", patternUnits: "userSpaceOnUse" }, defs);
+    el("circle", { cx: "4.5", cy: "4.5", r: "1.25", fill: "rgba(218,184,118,0.14)" }, meshP);
+    el("rect", { x: 0, y: 0, width: 248, height: 148, fill: "url(#ucCage)" }, svg);
+    // Subtle vertical brass cage wires
+    for (let x = 22; x < 248; x += 22) {
+      el("line", { x1: x, y1: 0, x2: x, y2: 148, stroke: "rgba(218,184,118,0.055)", "stroke-width": 0.9 }, svg);
+    }
+
+    [76, 172].forEach((tx, idx) => {
+      const label = idx === 0 ? "V1" : "V2";
+      // Ambient tungsten bloom
+      el("ellipse", { cx: tx, cy: 70, rx: 46, ry: 54, fill: "url(#ucGlow2)" }, svg);
+      // Ceramic + machined brass socket collar
+      el("rect", { x: tx - 23, y: 103, width: 46, height: 19, rx: 3, fill: "#1b1612", stroke: "rgba(218,184,118,0.38)", "stroke-width": 0.95 }, svg);
+      el("line", { x1: tx - 21, y1: 107.5, x2: tx + 21, y2: 107.5, stroke: "rgba(232,199,128,0.35)", "stroke-width": 0.7 }, svg);
+      const tLbl = el("text", { x: tx, y: 116.5, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "ui-monospace, Menlo, monospace", "font-size": 7.4, "font-weight": 800, fill: "rgba(232,199,128,0.72)", "letter-spacing": "0.14em" }, svg);
+      tLbl.textContent = label;
+      // Glass envelope
+      el("path", { d: `M${tx - 20},103 L${tx - 20},47 C${tx - 20},26 ${tx - 11},21 ${tx},21 C${tx + 11},21 ${tx + 20},26 ${tx + 20},47 L${tx + 20},103 Z`, fill: "rgba(255,245,225,0.048)", stroke: "rgba(232,205,165,0.42)", "stroke-width": 1.2 }, svg);
+      // Silver getter crown flash
+      el("ellipse", { cx: tx, cy: 27.5, rx: 9, ry: 3.8, fill: "rgba(214,204,188,0.16)" }, svg);
+      // Dark anode cage & top/bottom mica discs
+      el("rect", { x: tx - 13, y: 40, width: 26, height: 49, rx: 2, fill: "#14100d", stroke: "rgba(180,155,120,0.48)", "stroke-width": 0.85 }, svg);
+      el("rect", { x: tx - 15.5, y: 39, width: 31, height: 3.2, rx: 1, fill: "#28211b", stroke: "rgba(196,172,130,0.34)", "stroke-width": 0.6 }, svg);
+      el("rect", { x: tx - 15.5, y: 87, width: 31, height: 3.2, rx: 1, fill: "#28211b", stroke: "rgba(196,172,130,0.34)", "stroke-width": 0.6 }, svg);
+      // Dual glowing tungsten heater filaments
+      const sw = 2.4 + (active ? driveBoost * 0.9 : 0);
+      [-5, 5].forEach(dx => {
+        el("line", { x1: tx + dx, y1: 47, x2: tx + dx, y2: 81, stroke: hotColor, "stroke-width": sw, "stroke-linecap": "round", opacity: heat.toFixed(2) }, svg);
+        if (active) el("line", { x1: tx + dx, y1: 49, x2: tx + dx, y2: 79, stroke: "#fff3d0", "stroke-width": 0.8, "stroke-linecap": "round", opacity: (heat * 0.78).toFixed(2) }, svg);
+      });
+      // Vertical glass specular reflections
+      el("line", { x1: tx - 15, y1: 35, x2: tx - 15, y2: 91, stroke: "rgba(255,252,240,0.26)", "stroke-width": 1.6, "stroke-linecap": "round" }, svg);
+      el("line", { x1: tx + 15, y1: 44, x2: tx + 15, y2: 84, stroke: "rgba(255,232,190,0.12)", "stroke-width": 1.0, "stroke-linecap": "round" }, svg);
+    });
+
+    // Recessed live cathode current (mA) bias meter bar inside dual-tube observation bay
+    const ma = computeBiasMa();
+    const maNorm = (ma - 0.12) / (0.95 - 0.12);
+    el("rect", { x: 16, y: 126, width: 216, height: 18, rx: 3, fill: "rgba(9,7,5,0.92)", stroke: "rgba(218,184,118,0.34)", "stroke-width": 0.8 }, svg);
+    const maLbl = el("text", { x: 23, y: 135, "text-anchor": "start", "dominant-baseline": "central", "font-family": "ui-monospace, Menlo, monospace", "font-size": 6.2, "font-weight": 800, fill: "rgba(218,198,162,0.68)", "letter-spacing": "0.1em" }, svg);
+    maLbl.textContent = "BIAS";
+    const barX = 48, barW = 122, barY = 132.5, barH = 5;
+    el("rect", { x: barX, y: barY, width: barW, height: barH, rx: 2, fill: "#1d1813", stroke: "rgba(218,184,118,0.2)", "stroke-width": 0.5 }, svg);
+    const fillCol = state.bypass ? "#5a4e42" : (ma >= 0.72 ? "#e05232" : "#f0bc58");
+    if (maNorm > 0.01) {
+      el("rect", { x: barX, y: barY, width: (barW * maNorm).toFixed(1), height: barH, rx: 2, fill: fillCol, opacity: state.bypass ? "0.45" : "0.95" }, svg);
+    }
+    [0.12, 0.5, 0.95].forEach(tickMa => {
+      const tx = barX + barW * ((tickMa - 0.12) / (0.95 - 0.12));
+      el("line", { x1: tx.toFixed(1), y1: barY - 1.2, x2: tx.toFixed(1), y2: barY + barH + 1.2, stroke: "rgba(239,230,210,0.45)", "stroke-width": 0.6 }, svg);
+    });
+    const maTxt = el("text", { x: 225, y: 135, "text-anchor": "end", "dominant-baseline": "central", "font-family": "ui-monospace, Menlo, monospace", "font-size": 7.6, "font-weight": 800, fill: state.bypass ? "rgba(218,198,162,0.45)" : (ma >= 0.72 ? "#f08568" : "#f5d084") }, svg);
+    maTxt.textContent = `${ma.toFixed(2)} mA`;
+  }
+
+  // Build H2–H5 segmented harmonic bar scope
+  const harmBarsHost = document.getElementById("harmBars");
+  const harmCols = H_NAMES.map(name => {
+    const col = document.createElement("div");
+    col.className = "h-col";
+    const stack = document.createElement("div");
+    stack.className = "h-stack";
+    const segs = Array.from({ length: H_SEGS }, (_, i) => {
+      const s = document.createElement("span");
+      s.className = "h-seg " + (i >= 8 ? "lvl-hot" : i >= 5 ? "lvl-warn" : "lvl-ok");
+      stack.appendChild(s);
+      return s;
+    });
+    const lbl = document.createElement("span");
+    lbl.className = "h-lbl";
+    lbl.textContent = name;
+    col.append(stack, lbl);
+    harmBarsHost.appendChild(col);
+    return segs;
+  });
+
+  function renderHarmonics() {
+    if (state.bypass) {
+      harmCols.forEach(segs => segs.forEach(s => s.classList.remove("is-lit")));
+      const tv = document.getElementById("thdVal");
+      tv.textContent = "THD 0.0%";
+      tv.className = "thd-val";
+      return;
+    }
+    const d = Math.min(1, state.drive + (state.overdrive ? 0.25 : 0));
+    const biasAsym = Math.abs(state.bias - 0.5) * 2; // 0 balanced, 1 starved/overfed
+    // Base voicing harmonic fingerprints [H2, H3, H4, H5]
+    const base = state.voicing === 0
+      ? [0.76, 0.34, 0.22, 0.12]  // Smooth / Triode: warm even H2-dominant
+      : state.voicing === 1
+      ? [0.80, 0.68, 0.46, 0.32]  // Crunch / P1: balanced rich H2+H3
+      : [0.58, 0.88, 0.54, 0.72]; // Raw / P2: aggressive odd H3+H5
+    const presMult = state.presencePos > 0 ? [1.0, 1.08, 1.12, 1.18] : state.presencePos < 0 ? [1.04, 1.12, 1.02, 0.96] : [1, 1, 1, 1];
+    const lpfMult = state.lpfOn ? [1.0, 0.92, 0.74, 0.56] : [1, 1, 1, 1];
+    const levels = base.map((b, idx) => {
+      const evenBoost = idx % 2 === 0 ? 0.82 + biasAsym * 0.42 : 0.78 + (1 - biasAsym * 0.35) * 0.35;
+      return Math.max(0.08, Math.min(1, b * (0.28 + d * 0.88) * evenBoost * presMult[idx] * lpfMult[idx]));
+    });
+    harmCols.forEach((segs, bi) => {
+      const lit = Math.round(levels[bi] * H_SEGS);
+      segs.forEach((s, si) => s.classList.toggle("is-lit", si < lit));
+    });
+    const thd = Math.min(48, (levels[0] * 3.8 + levels[1] * 4.6 + levels[2] * 2.1 + levels[3] * 1.9) * (state.overdrive ? 1.55 : 0.95));
+    const tv = document.getElementById("thdVal");
+    tv.textContent = `THD ${thd.toFixed(1)}%`;
+    tv.className = "thd-val" + (thd >= 12 ? " is-hot" : "");
+  }
+
+  // Build 3-way Voicing selector buttons
+  const voicingGrid = document.getElementById("voicingGrid");
+  const voicingBtns = [0, 1, 2].map(i => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "v-key" + (i === 2 ? " is-raw" : "");
+    b.innerHTML = `<span class="v-led" aria-hidden="true"></span><span class="v-txt"></span>`;
+    b.addEventListener("click", () => { state.voicing = i; syncUI(); });
+    voicingGrid.appendChild(b);
+    return b;
+  });
+
+  // Build Wing Dials
+  const driveKnob = createCalibratedKnob(document.getElementById("hostDrive"), {
+    uid: "ucDrv", valueNorm: state.drive, highlightMid: false,
+    labels: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+    accent: "#d6543a",
+    onChange: n => { state.drive = n; syncUI(); },
+    onReset: () => { state.drive = DEFAULTS.drive; syncUI(); }
+  });
+  const biasKnob = createCalibratedKnob(document.getElementById("hostBias"), {
+    uid: "ucBis", valueNorm: state.bias, highlightMid: true,
+    labels: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+    accent: "#d4a14c",
+    onChange: n => { state.bias = n; syncUI(); },
+    onReset: () => { state.bias = DEFAULTS.bias; syncUI(); }
+  });
+  const outKnob = createCalibratedKnob(document.getElementById("hostOutput"), {
+    uid: "ucOut", valueNorm: state.output, highlightMid: true,
+    labels: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
+    accent: "#d4a14c",
+    onChange: n => { state.output = n; syncUI(); },
+    onReset: () => { state.output = DEFAULTS.output; syncUI(); }
+  });
+  const mixKnob = createCalibratedKnob(document.getElementById("hostMix"), {
+    uid: "ucMix", valueNorm: state.mix, highlightMid: true,
+    labels: ["0", "", "25", "", "50", "", "75", "", "100"],
+    accent: "#ecc47a",
+    onChange: n => { state.mix = n; syncUI(); },
+    onReset: () => { state.mix = DEFAULTS.mix; syncUI(); }
+  });
+
+  // Build Chrome Bat Toggles
+  const batOd = createBatSwitch(document.getElementById("batOdHost"), {
+    uid: "ucOd", onClickZone: () => { state.overdrive = !state.overdrive; syncUI(); }
+  });
+  const batBypass = createBatSwitch(document.getElementById("batBypassHost"), {
+    uid: "ucByp", onClickZone: () => { state.bypass = !state.bypass; syncUI(); }
+  });
+  const batPres = createBatSwitch(document.getElementById("batPresHost"), {
+    uid: "ucPres", onClickZone: relY => { state.presencePos = relY < 0.36 ? 1 : relY > 0.64 ? -1 : 0; syncUI(); }
+  });
+  const batLpf = createBatSwitch(document.getElementById("batLpfHost"), {
+    uid: "ucLpf", onClickZone: () => { state.lpfOn = !state.lpfOn; syncUI(); }
+  });
+
+  document.getElementById("lblOd").addEventListener("click", () => { state.overdrive = !state.overdrive; syncUI(); });
+  document.getElementById("lblPres").addEventListener("click", () => {
+    state.presencePos = state.presencePos === 1 ? 0 : state.presencePos === 0 ? -1 : 1;
+    syncUI();
+  });
+  document.getElementById("lblLpf").addEventListener("click", () => { state.lpfOn = !state.lpfOn; syncUI(); });
+
+  document.querySelectorAll("#displayToggle button").forEach(btn => {
+    btn.addEventListener("click", () => { state.displayMode = btn.dataset.mode === "specs" ? 1 : 0; syncUI(); });
+  });
+
+  function mountMedallionChapter() {
+    const svg = document.getElementById("medallionChapter");
+    el("circle", { cx: 28, cy: 28, r: 23.2, fill: "none", stroke: "rgba(232,199,128,0.34)", "stroke-width": 0.65 }, svg);
+    el("circle", { cx: 28, cy: 28, r: 20.4, fill: "none", stroke: "rgba(218,184,118,0.16)", "stroke-width": 0.45 }, svg);
+    for (let i = 0; i < 24; i++) {
+      const ang = i * 15, major = i % 6 === 0;
+      const [x1, y1] = polar(28, 28, major ? 20.4 : 21.4, ang);
+      const [x2, y2] = polar(28, 28, 23.1, ang);
+      el("line", { x1: x1.toFixed(2), y1: y1.toFixed(2), x2: x2.toFixed(2), y2: y2.toFixed(2), stroke: major ? "rgba(246,220,158,0.68)" : "rgba(232,199,128,0.32)", "stroke-width": major ? 0.9 : 0.55, "stroke-linecap": "round" }, svg);
+    }
+  }
+
+  function syncUI() {
+    const isFeel = state.displayMode === 0;
+    const biasMa = computeBiasMa().toFixed(2);
+    document.getElementById("rackRoot").classList.toggle("is-bypassed", state.bypass);
+    document.querySelectorAll("#displayToggle button").forEach(btn => {
+      const active = (btn.dataset.mode === "feel" && isFeel) || (btn.dataset.mode === "specs" && !isFeel);
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+
+    document.getElementById("plateSub").textContent = "All-Tube Harmonic Saturator";
+    document.getElementById("leftWingTitle").textContent = isFeel ? "Tube Drive" : "Saturation & Bias";
+    document.getElementById("rightWingTitle").textContent = isFeel ? "Output & Blend" : "Output & Mix";
+
+    // Dials
+    driveKnob.update(state.drive, "#d6543a");
+    biasKnob.update(state.bias, "#d4a14c");
+    outKnob.update(state.output, "#d4a14c");
+    mixKnob.update(state.mix, "#ecc47a");
+
+    document.getElementById("capDrive").textContent = "Drive";
+    const rd = document.getElementById("readDrive");
+    rd.textContent = isFeel ? fmtDriveFeel(state.drive) : (state.drive * 10).toFixed(1);
+    rd.className = "dial-sub" + (isFeel ? " is-feel" : "") + (state.drive >= 0.65 ? " is-hot" : "");
+
+    document.getElementById("capBias").textContent = "Bias";
+    const rb = document.getElementById("readBias");
+    rb.textContent = isFeel ? fmtBiasFeel(state.bias) : `${(state.bias * 10).toFixed(1)} · ${biasMa} mA`;
+    rb.className = "dial-sub" + (isFeel ? " is-feel" : "");
+
+    document.getElementById("capOutput").textContent = "Output";
+    const ro = document.getElementById("readOutput");
+    ro.textContent = isFeel ? fmtOutFeel(state.output) : (state.output * 10).toFixed(1);
+    ro.className = "dial-sub" + (isFeel ? " is-feel" : "");
+
+    document.getElementById("capMix").textContent = isFeel ? "Blend" : "Mix";
+    const rm = document.getElementById("readMix");
+    rm.textContent = isFeel ? fmtMixFeel(state.mix) : `${Math.round(state.mix * 100)}%`;
+    rm.className = "dial-sub" + (isFeel ? " is-feel" : "");
+
+    // Wing readout bars
+    const lr = document.getElementById("leftReadout");
+    lr.className = "tower-readout" + (isFeel ? " is-feel" : "");
+    lr.innerHTML = isFeel
+      ? `${fmtDriveFeel(state.drive)} <span class="sep">·</span> ${fmtBiasFeel(state.bias)}`
+      : `${(state.drive * 10).toFixed(1)} <span class="sep">·</span> ${biasMa} mA`;
+
+    const rr = document.getElementById("rightReadout");
+    rr.className = "tower-readout" + (isFeel ? " is-feel" : "");
+    rr.innerHTML = isFeel
+      ? `${fmtOutFeel(state.output)} <span class="sep">·</span> ${fmtMixFeel(state.mix)}`
+      : `${(state.output * 10).toFixed(1)} <span class="sep">·</span> ${Math.round(state.mix * 100)}%`;
+
+    // Switches
+    batOd.setPos(state.overdrive ? 1 : -1);
+    document.getElementById("ledOd").className = "jewel-dot" + (state.overdrive ? " is-hot" : "");
+    const vo = document.getElementById("valOd");
+    vo.textContent = state.overdrive ? (isFeel ? "Hot" : "+10 dB") : (isFeel ? "Normal" : "Std");
+    vo.className = "cit-sw-val" + (state.overdrive ? " is-hot" : "");
+
+    batBypass.setPos(state.bypass ? -1 : 1);
+    document.getElementById("ledBypass").className = "jewel-dot " + (state.bypass ? "is-hot" : "is-active");
+    const vb = document.getElementById("valBypass");
+    vb.textContent = state.bypass ? "Bypassed" : "Active";
+    vb.className = "cit-sw-val" + (state.bypass ? " is-hot" : "");
+
+    // Voicing selector
+    document.getElementById("voicingTitle").textContent = isFeel ? "Voicing" : "Tube Topology";
+    document.getElementById("voicingRead").textContent = isFeel
+      ? `${VOICINGS_FEEL[state.voicing]} · ${VOICINGS_SPECS[state.voicing]}`
+      : `${VOICINGS_SPECS[state.voicing]} · ${PLATE_VOLTS[state.voicing]}`;
+    voicingBtns.forEach((b, i) => {
+      b.classList.toggle("is-active", i === state.voicing);
+      b.classList.toggle("is-specs", !isFeel);
+      b.querySelector(".v-txt").textContent = isFeel ? VOICINGS_FEEL[i] : VOICINGS_SPECS[i];
+    });
+
+    // Independent PRESENCE (3-way) and LPF (2-way) chrome bats
+    batPres.setPos(state.presencePos);
+    document.getElementById("lblPres").className = "fp-lbl" + (state.presencePos !== 0 ? " is-lit" : "");
+    document.getElementById("ledPres").className = "jewel-dot" + (state.presencePos !== 0 ? " is-amber" : "");
+    const vp = document.getElementById("valPres");
+    vp.className = "fp-val" + (isFeel ? " is-feel" : "");
+    vp.textContent = state.presencePos === 1 ? (isFeel ? "Air" : "High") : state.presencePos === -1 ? (isFeel ? "Bite" : "Mid") : (isFeel ? "Flat" : "Off");
+
+    batLpf.setPos(state.lpfOn ? 1 : -1);
+    document.getElementById("lblLpf").className = "fp-lbl" + (state.lpfOn ? " is-lit" : "");
+    document.getElementById("ledLpf").className = "jewel-dot" + (state.lpfOn ? " is-amber" : "");
+    const vl = document.getElementById("valLpf");
+    vl.className = "fp-val" + (isFeel ? " is-feel" : "");
+    vl.textContent = state.lpfOn ? (isFeel ? "Soft" : "In") : (isFeel ? "Open" : "Off");
+
+    // Telemetry plaque & tube status
+    const heatVal = (state.overdrive ? Math.min(1, state.drive + 0.25) : state.drive) * 0.8 + state.voicing * 0.14;
+    const heatTxt = state.bypass ? "STANDBY" : (heatVal < 0.40 ? "WARM GLASS" : heatVal < 0.78 ? "RUNNING HOT" : "GLOWING RED");
+    document.getElementById("tubeStatus").textContent = state.bypass ? "HEATERS · STANDBY" : "HEATERS · ACTIVE";
+    document.getElementById("tubeModeBadge").textContent = `${VOICINGS_SPECS[state.voicing]} · ${PLATE_VOLTS[state.voicing]}`;
+    document.getElementById("telemHead").textContent = isFeel ? "Tube State" : "Plate Supply";
+    document.getElementById("telemVolt").textContent = PLATE_VOLTS[state.voicing];
+    const tv = document.getElementById("telemVal");
+    tv.className = "telem-val" + (isFeel ? "" : " is-specs");
+    tv.textContent = isFeel ? heatTxt : `${VOICINGS_SPECS[state.voicing].toUpperCase()} · ${biasMa} mA`;
+    document.getElementById("telemSub").textContent = state.bypass ? "Dry Path Engaged" : "V1/V2 Matched · 4× OS";
+    document.getElementById("ledHeat").className = "jewel-dot " + (state.bypass ? "" : (heatVal >= 0.65 ? "is-hot" : "is-amber"));
+
+    // Pilot jewel & medallion glow
+    const glowAmt = state.bypass ? 0.14 : (0.35 + heatVal * 0.65);
+    const lens = document.getElementById("pilotLens");
+    lens.style.opacity = state.bypass ? "0.3" : "1";
+    lens.style.boxShadow = state.bypass ? "none" : `0 0 ${Math.round(7 + glowAmt * 13)}px rgba(220, 74, 38, ${(0.4 + glowAmt * 0.55).toFixed(2)})`;
+    document.getElementById("medallionHalo").style.opacity = (state.bypass ? 0.10 : glowAmt).toFixed(2);
+
+    renderTubeWindow();
+    renderHarmonics();
+  }
+
+  let spLogoSeq = 0;
+  function mountSongPilotLogos() {
+    document.querySelectorAll("[data-sp-logo]").forEach(host => {
+      const id = ++spLogoSeq, cr = `spClipR_${id}`, cs = `spClipS_${id}`;
+      const isGold = host.getAttribute("data-sp-logo") === "gold";
+      const goldDef = isGold
+        ? `<linearGradient id="spGold_${id}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff2c6"/><stop offset="48%" stop-color="#e8be6a"/><stop offset="100%" stop-color="#b88936"/></linearGradient>`
+        : "";
+      const fillAttr = isGold ? `url(#spGold_${id})` : "currentColor";
+      host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 18 84 60" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fill="${fillAttr}" style="display:block">`
+        + `<defs>${goldDef}<clipPath id="${cr}"><path d="M 49 20 L 80 20 L 80 63 L 49 63 Z"/></clipPath><clipPath id="${cs}"><path d="M 35 45 L 53 45 L 53 75 L 35 75 Z"/></clipPath></defs>`
+        + `<path d="M 63.15625 50.492188 C 61.394531 51.3125 59.289062 52.25 56.792969 53.328125 C 55.3125 53.96875 54.285156 55.566406 53.628906 57.003906 C 53.226562 57.878906 52.914062 58.785156 52.683594 59.722656 C 53.734375 58.472656 55.808594 57.4375 58.238281 56.359375 C 60.667969 55.28125 63.457031 54.160156 65.9375 52.742188 C 67.753906 51.703125 69.03125 50.5 69.855469 49.308594 C 70.679688 48.121094 71.054688 46.941406 71.070312 45.949219 C 70.785156 46.433594 69.710938 47.199219 67.460938 48.386719 C 66.335938 48.976562 64.914062 49.675781 63.15625 50.492188 Z"/>`
+        + `<path d="M 69.609375 41.582031 C 68.398438 42.226562 66.953125 42.945312 65.222656 43.773438 C 65.023438 43.867188 64.820312 43.964844 64.613281 44.0625 C 62.582031 45.03125 60.1875 46.148438 57.363281 47.453125 C 55.898438 48.128906 54.945312 49.605469 54.359375 50.9375 C 53.996094 51.769531 53.722656 52.632812 53.542969 53.523438 C 53.972656 53.128906 55.15625 52.417969 55.789062 52.078125 C 57.253906 51.285156 58.789062 50.601562 60.304688 49.917969 C 61.546875 49.355469 62.761719 48.816406 63.941406 48.277344 C 65.828125 47.410156 67.597656 46.554688 69.273438 45.605469 C 69.601562 45.421875 69.921875 45.234375 70.230469 45.042969 C 71.875 44.023438 72.988281 42.761719 73.714844 41.511719 C 74.5 40.167969 74.832031 38.835938 74.851562 37.804688 C 74.226562 38.761719 72.941406 39.75 70.554688 41.070312 C 70.257812 41.234375 69.941406 41.40625 69.609375 41.582031 Z"/>`
+        + `<path d="M 66.558594 37.410156 C 64.15625 38.578125 61.308594 39.9375 57.929688 41.578125 C 54.929688 43.03125 54.40625 47.324219 54.40625 47.324219 C 54.835938 47.042969 56.613281 46.117188 57.144531 45.871094 C 60.832031 44.167969 63.859375 42.816406 66.523438 41.5625 C 69.183594 40.308594 71.484375 39.148438 73.71875 37.835938 C 75.613281 36.714844 76.828125 35.207031 77.578125 33.714844 C 78.328125 32.21875 78.609375 30.734375 78.632812 29.664062 C 77.53125 31.292969 75.738281 32.632812 72.527344 34.386719 C 70.921875 35.261719 68.960938 36.242188 66.558594 37.410156 Z"/>`
+        + `<g clip-path="url(#${cr})"><path d="M 78.957031 20.570312 C 79.410156 22.851562 74.839844 26.808594 56.085938 36.40625 C 50.335938 39.347656 49.3125 42.082031 49.378906 47.167969 C 49.4375 51.464844 50.015625 60.851562 50.125 62.449219 C 51.460938 60.792969 52.335938 50.984375 52.703125 47.769531 C 53.070312 44.558594 53.144531 42.210938 57.296875 40.191406 C 68.90625 34.550781 74.105469 31.703125 75.992188 30.257812 C 81.710938 25.871094 78.957031 20.570312 78.957031 20.570312 Z"/></g>`
+        + `<path d="M 35.996094 52.191406 C 37.863281 52.726562 40.085938 53.324219 42.71875 54 C 44.28125 54.402344 45.546875 55.820312 46.421875 57.140625 C 46.953125 57.941406 47.402344 58.789062 47.777344 59.675781 C 46.542969 58.605469 44.332031 57.90625 41.765625 57.21875 C 39.195312 56.53125 36.269531 55.863281 33.597656 54.847656 C 31.640625 54.105469 30.191406 53.117188 29.191406 52.066406 C 28.191406 51.019531 27.636719 49.914062 27.46875 48.9375 C 27.824219 49.371094 29.007812 49.960938 31.414062 50.78125 C 32.617188 51.191406 34.128906 51.65625 35.996094 52.191406 Z"/>`
+        + `<path d="M 28.230469 44.398438 C 29.527344 44.84375 31.066406 45.328125 32.902344 45.875 C 33.117188 45.9375 33.332031 46.003906 33.550781 46.070312 C 35.707031 46.707031 38.246094 47.441406 41.242188 48.285156 C 42.792969 48.722656 43.964844 50.035156 44.75 51.261719 C 45.242188 52.027344 45.644531 52.835938 45.960938 53.6875 C 45.476562 53.363281 44.195312 52.847656 43.519531 52.609375 C 41.949219 52.054688 40.324219 51.617188 38.722656 51.179688 C 37.40625 50.820312 36.121094 50.476562 34.871094 50.125 C 32.875 49.5625 30.992188 48.992188 29.1875 48.320312 C 28.835938 48.1875 28.492188 48.050781 28.152344 47.910156 C 26.371094 47.160156 25.074219 46.085938 24.164062 44.964844 C 23.179688 43.757812 22.644531 42.496094 22.464844 41.484375 C 23.230469 42.328125 24.65625 43.105469 27.214844 44.035156 C 27.535156 44.15625 27.875 44.273438 28.230469 44.398438 Z"/>`
+        + `<path d="M 30.59375 39.800781 C 33.148438 40.578125 36.171875 41.480469 39.765625 42.570312 C 42.957031 43.539062 44.140625 47.699219 44.140625 47.699219 C 43.675781 47.488281 41.773438 46.851562 41.210938 46.691406 C 37.304688 45.582031 34.101562 44.71875 31.277344 43.894531 C 28.449219 43.070312 26 42.285156 23.589844 41.335938 C 21.542969 40.523438 20.105469 39.226562 19.132812 37.863281 C 18.160156 36.503906 17.652344 35.082031 17.460938 34.027344 C 18.800781 35.46875 20.78125 36.511719 24.226562 37.742188 C 25.949219 38.355469 28.039062 39.019531 30.59375 39.800781 Z"/>`
+        + `<path d="M 15.722656 25.097656 C 15.632812 27.417969 20.761719 30.617188 40.785156 37.175781 C 46.917969 39.183594 48.355469 41.726562 49.082031 46.761719 C 49.695312 51.011719 50.585938 60.375 50.726562 61.96875 C 49.152344 60.542969 46.757812 50.992188 45.894531 47.875 C 45.03125 44.757812 44.589844 42.449219 40.175781 41.101562 C 27.828125 37.339844 22.25 35.339844 20.160156 34.203125 C 13.828125 30.761719 15.722656 25.097656 15.722656 25.097656 Z"/>`
+        + `<g clip-path="url(#${cs})"><path d="M 50.878906 67.566406 C 50.675781 70.089844 48.648438 72.652344 45.589844 73.902344 C 41.636719 75.515625 37.457031 74.324219 36.253906 71.242188 C 35.050781 68.160156 37.28125 64.351562 41.234375 62.738281 C 43.660156 61.746094 47.148438 61.890625 49.003906 62.800781 L 51.617188 29.644531 L 53.757812 29.808594 Z"/></g>`
+        + `</svg>`;
+    });
+  }
+
+  const aboutOverlay = document.getElementById("aboutOverlay");
+  const openAbout = () => { aboutOverlay.hidden = false; };
+  const closeAbout = () => { aboutOverlay.hidden = true; };
+  document.getElementById("btnAbout").addEventListener("click", openAbout);
+  document.getElementById("btnCrestAbout").addEventListener("click", openAbout);
+  document.getElementById("btnMedallionAbout").addEventListener("click", openAbout);
+  document.getElementById("btnAboutClose").addEventListener("click", closeAbout);
+  document.getElementById("btnAboutCloseX").addEventListener("click", closeAbout);
+  aboutOverlay.addEventListener("click", e => { if (e.target === aboutOverlay) closeAbout(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !aboutOverlay.hidden) closeAbout(); });
+  if ((document.body.getAttribute("data-initial-about") || "").toLowerCase() === "open" || (window.location.hash || "").toLowerCase() === "#about") openAbout();
+
+  mountMedallionChapter();
+  mountSongPilotLogos();
+  syncUI();
+})();
+</script>
+</body>
+</html>

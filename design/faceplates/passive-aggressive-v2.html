@@ -1,0 +1,2118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Passive Aggressive · PA-4P (Monument Champagne)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #efe5d0;
+    user-select: none;
+  }
+
+  .rack-stage {
+    width: 100%;
+    padding: 12px 10px;
+  }
+
+  .rack {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1.5px solid #5f5445;
+    background: #d5cbb8;
+    box-shadow:
+      0 24px 56px rgba(0, 0, 0, 0.56),
+      0 6px 16px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 252, 244, 0.85);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Heavy brushed satin-champagne rack ears */
+  .ear {
+    position: relative;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 1px,
+        rgba(70, 56, 38, 0.06) 1px,
+        rgba(70, 56, 38, 0.06) 2px
+      ),
+      linear-gradient(90deg, #a89b86 0%, #cfc4b0 42%, #e0d7c5 65%, #b5a892 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 26px 0;
+  }
+  .ear-left {
+    border-right: 1px solid #7d705e;
+    box-shadow: inset -1px 0 0 rgba(255, 252, 244, 0.65);
+  }
+  .ear-right {
+    border-left: 1px solid #7d705e;
+    box-shadow: inset 1px 0 0 rgba(255, 252, 244, 0.65);
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.16) 0px,
+        rgba(255, 255, 255, 0.16) 1px,
+        rgba(70, 56, 38, 0.06) 1px,
+        rgba(70, 56, 38, 0.06) 2px
+      ),
+      linear-gradient(270deg, #a89b86 0%, #cfc4b0 42%, #e0d7c5 65%, #b5a892 100%);
+  }
+  .rack-slot {
+    width: 12px;
+    height: 24px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #1d1a16 0%, #3a342c 65%, #5d5448 100%);
+    border: 1px solid rgba(255, 250, 238, 0.45);
+    box-shadow: inset 0 3px 5px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 250, 238, 0.55);
+  }
+  .hex-screw {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #a29580 0%, #5a5044 52%, #241f19 100%);
+    border: 1px solid #1c1813;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 248, 228, 0.5);
+    position: relative;
+  }
+  .hex-screw::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    background: #14110e;
+    clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  }
+
+  /* Warm satin titanium / champagne main facade */
+  .faceplate {
+    position: relative;
+    padding: 13px 14px 9px;
+    background:
+      radial-gradient(ellipse 85% 48% at 50% -12%, rgba(255, 252, 244, 0.68), transparent 60%),
+      radial-gradient(ellipse 75% 42% at 50% 114%, rgba(78, 63, 44, 0.28), transparent 65%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 1px,
+        rgba(88, 72, 52, 0.045) 1px,
+        rgba(88, 72, 52, 0.045) 2px
+      ),
+      linear-gradient(180deg, #ede6d7 0%, #ddd4c1 46%, #c7bba4 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 252, 246, 0.78),
+      inset 0 -2px 0 rgba(102, 88, 69, 0.45);
+  }
+
+  /* Subtle corner bezel screws on outer champagne plate */
+  .plate-rivet {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #f1e6ca 0%, #9b7d4c 58%, #4d3b1e 100%);
+    border: 0.8px solid rgba(40, 30, 18, 0.65);
+    box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+  }
+  .plate-rivet.tl { top: 5px; left: 6px; }
+  .plate-rivet.tr { top: 5px; right: 6px; }
+  .plate-rivet.bl { bottom: 26px; left: 6px; }
+  .plate-rivet.br { bottom: 26px; right: 6px; }
+
+  /* 5-Column Bilateral Castle Architecture */
+  .monument-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  /* 4 Arched Obsidian-Anodized Band Towers */
+  .band-tower {
+    position: relative;
+    padding: 10px 7px 9px;
+    border-radius: 20px 20px 9px 9px;
+    background:
+      radial-gradient(ellipse 100% 38% at 50% 0%, rgba(212, 178, 114, 0.11), transparent 68%),
+      linear-gradient(180deg, #24201c 0%, #161310 38%, #0e0c0a 100%);
+    border: 1.5px solid #967746;
+    box-shadow:
+      inset 0 2px 12px rgba(0, 0, 0, 0.88),
+      inset 0 0 0 1px rgba(235, 204, 138, 0.15),
+      0 2px 5px rgba(48, 36, 20, 0.35),
+      0 1px 0 rgba(255, 252, 244, 0.62);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    transition: opacity 0.2s ease;
+  }
+  .rack.is-bypassed .band-tower,
+  .rack.is-bypassed .citadel-masters {
+    opacity: 0.72;
+  }
+  .band-tower.is-off .tower-dials {
+    opacity: 0.56;
+  }
+
+  /* Inner engraved hairline arch accent */
+  .band-tower::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 16px 16px 6px 6px;
+    border: 1px solid rgba(218, 184, 118, 0.14);
+    pointer-events: none;
+  }
+
+  /* Tower crown strip */
+  .tower-crown {
+    width: 100%;
+    padding: 0 5px 5px;
+    border-bottom: 1px solid rgba(218, 184, 118, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .tower-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding-right: 12px;
+  }
+  .jewel-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #4e463e 0%, #1d1915 72%, #110e0b 100%);
+    border: 1px solid rgba(218, 184, 118, 0.48);
+    box-shadow: 0 0 0 1px #0c0907, inset 0 1px 1px rgba(255, 248, 224, 0.14);
+    flex-shrink: 0;
+    position: relative;
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .jewel-dot::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 1.5px;
+    width: 2px;
+    height: 1.5px;
+    border-radius: 50%;
+    background: rgba(255, 250, 236, 0.42);
+    pointer-events: none;
+  }
+  .tower-title-row .jewel-dot {
+    transform: translateY(-0.5px);
+  }
+  .jewel-dot.is-boost {
+    background: radial-gradient(circle at 34% 28%, #ffe0d4 0%, #e04226 48%, #701508 100%);
+    box-shadow: 0 0 0 1px #0c0907, 0 0 8px rgba(224, 66, 38, 0.88);
+  }
+  .jewel-dot.is-cut {
+    background: radial-gradient(circle at 34% 28%, #fff3ca 0%, #df9b2e 52%, #6d4309 100%);
+    box-shadow: 0 0 0 1px #0c0907, 0 0 8px rgba(223, 155, 46, 0.84);
+  }
+  .jewel-dot.is-active {
+    background: radial-gradient(circle at 34% 28%, #d8ffea 0%, #34c27f 52%, #0e5936 100%);
+    box-shadow: 0 0 0 1px #0c0907, 0 0 7px rgba(52, 194, 127, 0.82);
+  }
+  .tower-name {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 10.8px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    margin-right: -0.16em;
+    text-transform: uppercase;
+    color: #f4e6c7;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+  .tower-range {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.4px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    color: rgba(218, 186, 124, 0.74);
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  /* Twin Chrome Bat-Handle Toggle Deck */
+  .toggle-pair {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 0 2px;
+  }
+  .bat-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .bat-legend {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 6.4px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    margin-right: -0.11em;
+    text-transform: uppercase;
+    color: rgba(222, 206, 176, 0.54);
+    height: 10px;
+    line-height: 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s ease, text-shadow 0.15s ease;
+  }
+  .bat-legend.is-lit-boost { color: #e87259; text-shadow: 0 0 6px rgba(214, 84, 58, 0.68); }
+  .bat-legend.is-lit-cut { color: #f6c96c; text-shadow: 0 0 6px rgba(232, 168, 56, 0.65); }
+  .bat-legend.is-lit-shape { color: #f4dfac; text-shadow: 0 0 5px rgba(235, 198, 120, 0.55); }
+  .bat-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+  }
+  .band-tower .bat-wrap {
+    position: relative;
+    width: 100%;
+    gap: 0;
+  }
+  .band-tower .bat-side-lbl,
+  .band-tower .shape-bat-icons {
+    position: absolute;
+    left: calc(50% + 14px);
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .bat-side-lbl {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 5.8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-right: -0.08em;
+    color: rgba(222, 206, 176, 0.44);
+    text-transform: uppercase;
+    width: 22px;
+    text-align: center;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .bat-side-lbl.is-lit { color: #edd5a5; }
+  .bat-svg {
+    display: block;
+    width: 28px;
+    height: 36px;
+    cursor: pointer;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+  .cit-bat-wrap {
+    height: 34px;
+    gap: 5px;
+  }
+  .cit-bat-wrap .bat-svg {
+    width: 26px;
+    height: 34px;
+  }
+  .shape-bat-icons {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 32px;
+    width: 20px;
+    align-items: center;
+  }
+  .shape-mini-icon {
+    opacity: 0.34;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+    display: flex;
+    align-items: center;
+  }
+  .shape-mini-icon.is-active { opacity: 1; }
+
+  .tower-dials {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 0.18s ease;
+    flex: 1;
+    justify-content: space-evenly;
+  }
+
+  .dial-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .dial-cap {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 6.4px;
+    font-weight: 800;
+    letter-spacing: 0.17em;
+    margin-right: -0.17em;
+    text-transform: uppercase;
+    color: rgba(218, 198, 162, 0.72);
+    line-height: 1;
+  }
+  .bw-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 2px;
+  }
+  .bw-glyph {
+    width: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.56;
+    flex-shrink: 0;
+  }
+
+  .knob-svg { display: block; cursor: ns-resize; touch-action: none; overflow: visible; }
+  .step-hit { cursor: pointer; }
+
+  /* Recessed brass-framed readout bar at base of each band tower */
+  .tower-readout {
+    width: 100%;
+    height: 22px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #0b0908 0%, #15120f 100%);
+    border: 1px solid rgba(176, 142, 82, 0.44);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.92), inset 0 -1px 0 rgba(255, 244, 214, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 8.2px;
+    font-weight: 700;
+    color: #f2cf88;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .tower-readout.is-feel {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 8.4px;
+    letter-spacing: 0.01em;
+  }
+  .tower-readout.is-muted {
+    color: rgba(190, 178, 158, 0.54);
+  }
+  .tower-readout .sep {
+    color: rgba(218, 184, 118, 0.58);
+    font-weight: 400;
+  }
+
+  /* =========================================================
+     CENTER CITADEL TOWER (Elevated Symmetrical Bridge)
+     ========================================================= */
+  .citadel {
+    position: relative;
+    padding: 10px 12px 9px;
+    border-radius: 22px 22px 9px 9px;
+    background:
+      radial-gradient(ellipse 90% 34% at 50% 0%, rgba(235, 198, 122, 0.16), transparent 65%),
+      radial-gradient(ellipse 80% 42% at 50% 100%, rgba(168, 122, 54, 0.12), transparent 68%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 248, 228, 0.028) 0px,
+        rgba(255, 248, 228, 0.028) 1px,
+        rgba(0, 0, 0, 0.06) 1px,
+        rgba(0, 0, 0, 0.06) 2px
+      ),
+      linear-gradient(180deg, #322a23 0%, #201a16 42%, #13100d 100%);
+    border: 2px solid #b59154;
+    box-shadow:
+      inset 0 2px 14px rgba(0, 0, 0, 0.85),
+      inset 2px 0 0 rgba(240, 212, 150, 0.2),
+      inset -2px 0 0 rgba(240, 212, 150, 0.2),
+      0 6px 18px rgba(32, 24, 14, 0.48),
+      0 1px 0 rgba(255, 252, 244, 0.72);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-width: 0;
+  }
+  /* Machined brass vertical pillar trim inside Citadel flanks */
+  .citadel::before,
+  .citadel::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 12px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(235, 200, 128, 0.55) 0%, rgba(140, 106, 52, 0.28) 50%, rgba(235, 200, 128, 0.45) 100%);
+    pointer-events: none;
+  }
+  .citadel::before { left: 5px; }
+  .citadel::after { right: 5px; }
+
+  /* Crest Crown */
+  .crest-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 3px 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+    width: 100%;
+  }
+  .crest-btn:hover {
+    background: rgba(232, 198, 122, 0.08);
+    border-color: rgba(218, 184, 118, 0.35);
+  }
+  .crest-eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    max-width: 214px;
+  }
+  .eyebrow-rule {
+    flex: 1;
+    max-width: 38px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(218, 184, 118, 0.58) 100%);
+  }
+  .eyebrow-rule.r {
+    background: linear-gradient(270deg, transparent 0%, rgba(218, 184, 118, 0.58) 100%);
+  }
+  .eyebrow-dot {
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: rgba(232, 199, 128, 0.78);
+    flex-shrink: 0;
+    transform: translateY(-0.25px);
+  }
+  .crest-maker {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 6.6px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    margin-right: -0.22em;
+    color: rgba(232, 199, 128, 0.9);
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  .crest-model {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.4px;
+    font-weight: 700;
+    padding: 1.5px 5px;
+    border: 1px solid rgba(218, 184, 118, 0.48);
+    border-radius: 2.5px;
+    background: rgba(218, 184, 118, 0.11);
+    color: #ecd08c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .crest-model span {
+    letter-spacing: 0.16em;
+    margin-right: -0.16em;
+  }
+  .crest-title {
+    margin: 2px 0 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    margin-right: -0.13em;
+    text-transform: uppercase;
+    color: #f6ebd5;
+    line-height: 1.05;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    white-space: nowrap;
+  }
+  .crest-title span {
+    color: #d6543a;
+  }
+  .crest-sub {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 6.8px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;
+    text-transform: uppercase;
+    color: rgba(226, 206, 170, 0.64);
+    line-height: 1.2;
+  }
+
+  /* Centered faceted ruby-amber pilot jewel */
+  .jewel-center-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .jewel-wing {
+    flex: 1;
+    height: 1px;
+    position: relative;
+    background: linear-gradient(90deg, transparent 0%, rgba(218, 184, 118, 0.52) 100%);
+  }
+  .jewel-wing::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: 50%;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 50%;
+    background: #d8b56c;
+    transform: translateY(-50%);
+    box-shadow: 0 0 3px rgba(216, 181, 108, 0.6);
+  }
+  .jewel-wing.r {
+    background: linear-gradient(270deg, transparent 0%, rgba(218, 184, 118, 0.52) 100%);
+  }
+  .jewel-wing.r::after {
+    right: auto;
+    left: -1px;
+  }
+  .pilot-jewel {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(from 320deg, #f3dca4 0deg, #b58c44 90deg, #5e4318 180deg, #aa8440 270deg, #f3dca4 360deg);
+    border: 1px solid #2b1f0e;
+    box-shadow:
+      0 0 0 1.5px #0c0907,
+      0 2px 6px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 250, 228, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pilot-lens {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 64% 72%, rgba(255, 198, 146, 0.42) 0%, transparent 40%),
+      radial-gradient(circle at 36% 32%, #ffe9c8 0%, #dc4a26 42%, #7c180a 78%, #4d0d04 100%);
+    box-shadow: 0 0 12px rgba(220, 74, 38, 0.85), inset 0 0 2px rgba(0, 0, 0, 0.55);
+    transition: opacity 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pilot-lens::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2.5px;
+    width: 6px;
+    height: 3.5px;
+    border-radius: 50%;
+    transform: rotate(-32deg);
+    background: radial-gradient(ellipse at center, rgba(255, 252, 244, 0.92) 0%, rgba(255, 246, 224, 0) 76%);
+    pointer-events: none;
+  }
+
+  /* Recessed brass-bezeled amber phosphor EQ scope */
+  .scope-window {
+    position: relative;
+    width: 100%;
+    height: 70px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #0d0b09 0%, #171310 55%, #0c0a08 100%);
+    border: 1.5px solid #9d7b46;
+    box-shadow:
+      inset 0 2px 12px rgba(0, 0, 0, 0.96),
+      inset 0 0 18px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 248, 226, 0.28);
+    overflow: hidden;
+  }
+  .scope-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(255, 246, 224, 0.065) 0%, transparent 42%);
+    pointer-events: none;
+  }
+  .scope-window svg { display: block; width: 100%; height: 100%; }
+  .scope-ticks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2.5px;
+    height: 9px;
+    pointer-events: none;
+  }
+  .scope-ticks span {
+    position: absolute;
+    bottom: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.2px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgba(239, 230, 210, 0.48);
+    white-space: nowrap;
+  }
+  .scope-status {
+    position: absolute;
+    top: 3px;
+    left: 6px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.4px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(236, 218, 184, 0.68);
+    pointer-events: none;
+  }
+  .scope-badge {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(242, 206, 134, 0.9);
+    pointer-events: none;
+  }
+
+  /* Symmetrical Center Switch Deck (Voicing | Tubes + FEEL/SPECS | Bypass) */
+  .citadel-switches {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 4px;
+    border-top: 1px solid rgba(218, 184, 118, 0.22);
+    border-bottom: 1px solid rgba(218, 184, 118, 0.22);
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 4px;
+  }
+  .cit-sw-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .cit-sw-lbl {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 6.2px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    text-transform: uppercase;
+    color: rgba(226, 206, 170, 0.74);
+    line-height: 1;
+  }
+  .cit-sw-val {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 6.6px;
+    font-weight: 700;
+    color: #f0ca82;
+    white-space: nowrap;
+  }
+  .cit-sw-val.is-byp { color: #e87259; }
+  .cit-center-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .filament-win {
+    width: 54px;
+    height: 22px;
+    border-radius: 4px;
+    background: #0c0a08;
+    border: 1.5px solid #9c7944;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.96), 0 1px 0 rgba(255, 248, 224, 0.24);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .filament-win svg { width: 48px; height: 22px; display: block; }
+
+  /* Machined brass FEEL / SPECS rocker switch */
+  .mode-switch {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px;
+    gap: 2px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #c6a564 0%, #9b7a42 52%, #7d6030 100%);
+    border: 1px solid #352712;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 224, 0.55),
+      inset 0 -1px 0 rgba(44, 31, 12, 0.45),
+      0 2px 5px rgba(0, 0, 0, 0.58);
+  }
+  .mode-switch button {
+    appearance: none;
+    height: 19px;
+    padding: 0 9px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #1d150b;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 7.4px;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-shadow: 0 0.5px 0 rgba(255, 245, 218, 0.32);
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+  .mode-switch button .mode-lbl {
+    display: inline-block;
+    letter-spacing: 0.14em;
+    margin-right: -0.14em;
+    line-height: 1;
+  }
+  .mode-switch button .pip {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 38% 35%, #5c4826 0%, #2a1f10 75%, #1a1208 100%);
+    box-shadow: inset 0 0.6px 1px rgba(0, 0, 0, 0.75), 0 0.5px 0 rgba(255, 244, 212, 0.32);
+  }
+  .mode-switch button.is-active {
+    background: linear-gradient(180deg, #251f19 0%, #14110e 60%, #0e0c0a 100%);
+    border-color: rgba(14, 11, 8, 0.95);
+    color: #f6ebd5;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 214, 0.14),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.65),
+      0 1px 2px rgba(0, 0, 0, 0.45);
+    text-shadow: none;
+  }
+  .mode-switch button[data-mode="feel"].is-active .pip {
+    background: radial-gradient(circle at 35% 30%, #ffd8cc 0%, #e45538 52%, #8e1f0d 100%);
+    box-shadow: 0 0 6px rgba(228, 85, 56, 0.9);
+  }
+  .mode-switch button[data-mode="specs"].is-active .pip {
+    background: radial-gradient(circle at 35% 30%, #fff5d4 0%, #ecc47a 52%, #8c5e18 100%);
+    box-shadow: 0 0 6px rgba(236, 196, 122, 0.9);
+  }
+
+  /* Symmetric 2x2 Master Dials at Citadel Base with dead-center SongPilot crest medallion */
+  .citadel-masters {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 28px;
+    padding: 2px 0;
+    transition: opacity 0.2s ease;
+  }
+  .citadel-masters::before,
+  .citadel-masters::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .citadel-masters::before {
+    left: 50%;
+    top: 4px;
+    bottom: 6px;
+    width: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, transparent 0%, rgba(218, 184, 118, 0.2) 28%, rgba(218, 184, 118, 0.2) 72%, transparent 100%);
+  }
+  .citadel-masters::after {
+    top: 50%;
+    left: 8px;
+    right: 8px;
+    height: 1px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, transparent 0%, rgba(218, 184, 118, 0.2) 28%, rgba(218, 184, 118, 0.2) 72%, transparent 100%);
+  }
+  .master-cell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .master-dial-stage {
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .center-medallion {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    appearance: none;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background:
+      radial-gradient(circle at 50% 45%, #1d1712 0%, #100c09 68%, #080705 100%) padding-box,
+      conic-gradient(from 315deg, #f7e4b2 0deg, #b89146 82deg, #624618 168deg, #d7b266 250deg, #f7e4b2 360deg) border-box;
+    box-shadow:
+      0 5px 14px rgba(0, 0, 0, 0.88),
+      0 0 0 2.5px #0b0807,
+      0 0 0 3.5px rgba(196, 158, 88, 0.34),
+      inset 0 1px 2px rgba(255, 248, 224, 0.34),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: box-shadow 0.18s ease, transform 0.16s ease;
+  }
+  .center-medallion:hover {
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.9),
+      0 0 14px rgba(232, 186, 98, 0.36),
+      0 0 0 2.5px #0b0807,
+      0 0 0 3.5px rgba(236, 198, 122, 0.62),
+      inset 0 1px 2px rgba(255, 250, 228, 0.45),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.92);
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+  .center-medallion::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse 68% 36% at 36% 18%, rgba(255, 250, 236, 0.22) 0%, rgba(255, 248, 228, 0.06) 55%, transparent 100%),
+      linear-gradient(142deg, rgba(255, 248, 228, 0.12) 0%, transparent 44%);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .medallion-halo {
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 52%, rgba(238, 152, 68, 0.42) 0%, rgba(196, 86, 36, 0.18) 48%, transparent 75%);
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .medallion-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .medallion-logo {
+    position: relative;
+    z-index: 3;
+    width: 31px;
+    height: 22px;
+    color: #f3d286;
+    filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.92));
+    display: block;
+    transition: filter 0.18s ease;
+  }
+  .center-medallion:hover .medallion-logo {
+    filter: drop-shadow(0 0 6px rgba(245, 200, 108, 0.6));
+  }
+  .master-read {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7.4px;
+    font-weight: 700;
+    color: #f0ca82;
+    height: 13px;
+    line-height: 13px;
+    white-space: nowrap;
+  }
+  .master-read.is-feel {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+    font-size: 7.6px;
+  }
+  .master-read.is-muted { color: rgba(200, 186, 162, 0.45); }
+
+  /* Quiet bottom micro-bezel */
+  .micro-bezel {
+    margin-top: 7px;
+    padding: 4px 3px 0;
+    border-top: 1px solid rgba(52, 42, 30, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(58, 48, 38, 0.78);
+    text-transform: uppercase;
+  }
+  .brand-mark-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 2px 5px 2px 4px;
+    margin: -2px -4px -2px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: rgba(28, 24, 20, 0.86);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .brand-mark-btn:hover {
+    color: #1c1814;
+    border-color: rgba(139, 92, 28, 0.45);
+    background: rgba(139, 92, 28, 0.08);
+  }
+  .brand-mark-btn .sp-mark-svg { width: 18px; height: 13px; color: #8f2d1f; display: block; flex-shrink: 0; }
+  .brand-mark-btn .pilot { color: #8f2d1f; }
+  .brand-mark-btn .dot { width: 2.5px; height: 2.5px; border-radius: 50%; background: rgba(139, 92, 28, 0.65); transform: translateY(-0.25px); flex-shrink: 0; }
+  .brand-mark-btn .url { text-transform: lowercase; letter-spacing: 0.05em; color: rgba(28, 24, 20, 0.6); font-weight: 600; }
+  .brand-mark-btn .about-chip {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 5.8px;
+    font-weight: 800;
+    padding: 1.5px 4px;
+    border-radius: 2px;
+    border: 1px solid rgba(139, 92, 28, 0.44);
+    color: #7c5117;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .brand-mark-btn .about-chip span {
+    letter-spacing: 0.12em;
+    margin-right: -0.12em;
+  }
+
+  /* Contained About modal */
+  .about-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(18, 14, 10, 0.68);
+    backdrop-filter: blur(4px);
+  }
+  .about-overlay[hidden] { display: none; }
+  .about-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #e7dfd0 0%, #d2c7b3 100%);
+    border: 1.5px solid #8a6c3c;
+    box-shadow: 0 22px 48px rgba(10, 8, 6, 0.65), inset 0 1px 0 rgba(255, 252, 244, 0.85);
+    padding: 18px 20px 16px;
+    color: #1c1a18;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .about-close-x {
+    position: absolute; top: 10px; right: 11px;
+    appearance: none; width: 24px; height: 24px; border-radius: 3px;
+    background: linear-gradient(180deg, #ede5d4 0%, #c8bca4 100%); border: 1px solid #6e604b;
+    color: #2b241d; font-size: 14px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .about-brand-head { display: flex; align-items: center; gap: 10px; }
+  .about-logo-svg { width: 38px; height: 27px; color: #9f3122; display: block; flex-shrink: 0; }
+  .about-wordmark { font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: #1c1a18; line-height: 1.05; }
+  .about-wordmark span { color: #9f3122; }
+  .about-brand-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 7.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #544d44; margin-top: 2px; }
+  .about-plate { border-top: 1px solid rgba(58, 48, 36, 0.28); border-bottom: 1px solid rgba(58, 48, 36, 0.28); padding: 10px 0; display: flex; flex-direction: column; gap: 3px; }
+  .about-model-line { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #1c1a18; }
+  .about-model-line span { color: #9f3122; }
+  .about-spec-line { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.5px; font-weight: 600; color: #4f473e; letter-spacing: 0.05em; }
+  .about-copy { margin: 0; font-size: 11px; line-height: 1.48; color: #2c2620; }
+  .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .about-link-primary {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 3px;
+    background: linear-gradient(180deg, #2d2621 0%, #1a1613 100%); border: 1px solid #120f0d;
+    color: #f4e6c7; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.5px; font-weight: 800;
+    letter-spacing: 0.06em; text-decoration: none;
+  }
+  .about-link-secondary {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 3px;
+    background: linear-gradient(180deg, #eee7d9 0%, #d4cab7 100%); border: 1px solid #786d5b;
+    color: #1c1a18; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9px; font-weight: 700;
+    letter-spacing: 0.03em; text-decoration: none;
+  }
+  .about-foot { display: flex; align-items: center; justify-content: space-between; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 7.5px; font-weight: 600; letter-spacing: 0.1em; color: #544d44; text-transform: uppercase; }
+  .about-close-btn {
+    appearance: none; padding: 4px 10px; border-radius: 3px;
+    background: linear-gradient(180deg, #ede5d4 0%, #c8bca4 100%); border: 1px solid #6e604b;
+    color: #1c1a18; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 8.5px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+  }
+</style>
+</head>
+<body data-initial-mode="feel">
+  <div class="rack-stage">
+    <div class="rack" id="rackRoot" role="region" aria-label="Passive Aggressive four-band parallel passive tube mastering equalizer, Monument Champagne">
+      <div class="ear ear-left" aria-hidden="true">
+        <div class="rack-slot"></div>
+        <div class="hex-screw"></div>
+        <div class="hex-screw"></div>
+        <div class="rack-slot"></div>
+      </div>
+
+      <div class="faceplate">
+        <span class="plate-rivet tl" aria-hidden="true"></span>
+        <span class="plate-rivet tr" aria-hidden="true"></span>
+        <span class="plate-rivet bl" aria-hidden="true"></span>
+        <span class="plate-rivet br" aria-hidden="true"></span>
+
+        <div class="monument-grid" id="monumentGrid">
+          <!-- Band 0 (Weight / Low) -->
+          <section class="band-tower" id="bandTower0" aria-label="Band 1"></section>
+          <!-- Band 1 (Body / Low-Mid) -->
+          <section class="band-tower" id="bandTower1" aria-label="Band 2"></section>
+
+          <!-- Center Citadel Tower -->
+          <section class="citadel" aria-label="Master bridge, live curve, voicing, and filters">
+            <button type="button" class="crest-btn" id="btnCrestAbout" title="About Passive Aggressive & SongPilot">
+              <div class="crest-eyebrow">
+                <span class="eyebrow-rule"></span>
+                <span class="crest-maker">SongPilot</span>
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                <span class="crest-model"><span>PA-4P</span></span>
+                <span class="eyebrow-rule r"></span>
+              </div>
+              <h1 class="crest-title">PASSIVE <span>AGGRESSIVE</span></h1>
+              <div class="crest-sub" id="plateSub">Parallel Tube EQ</div>
+            </button>
+
+            <div class="jewel-center-row" aria-hidden="true">
+              <span class="jewel-wing"></span>
+              <div class="pilot-jewel" title="Tube power pilot jewel">
+                <div class="pilot-lens" id="pilotLens"></div>
+              </div>
+              <span class="jewel-wing r"></span>
+            </div>
+
+            <div class="scope-window" aria-label="Live calibrated EQ frequency response curve">
+              <svg id="eqCurveSvg" viewBox="0 0 320 70" preserveAspectRatio="none"></svg>
+              <div class="scope-ticks" aria-hidden="true">
+                <span style="left: 13.26%; transform: translateX(3px);">50</span>
+                <span style="left: 33.33%; transform: translateX(3px);">200</span>
+                <span style="left: 56.63%; transform: translateX(3px);">1k</span>
+                <span style="left: 79.93%; transform: translateX(3px);">5k</span>
+                <span style="left: 95.83%; transform: translateX(calc(-100% - 3px));">15k</span>
+              </div>
+              <div class="scope-status" id="scopeStatus">PARALLEL · ACTIVE</div>
+              <div class="scope-badge" id="scopeRange">±20 dB</div>
+            </div>
+
+            <div class="citadel-switches">
+              <div class="cit-sw-col">
+                <span class="cit-sw-lbl" id="lblVoicing">Range</span>
+                <div class="bat-wrap cit-bat-wrap">
+                  <span class="jewel-dot is-boost" id="ledVoicing"></span>
+                  <div id="batVoicingHost"></div>
+                </div>
+                <span class="cit-sw-val" id="valVoicing">Mixing</span>
+              </div>
+
+              <div class="cit-center-stack">
+                <div class="filament-win" aria-hidden="true" title="Twin triode filaments track Tube Warmth / Tube Drive">
+                  <svg viewBox="0 0 48 22">
+                    <defs>
+                      <radialGradient id="tubGlowM" cx="50%" cy="54%" r="55%">
+                        <stop offset="0%" stop-color="#ffe1b0" stop-opacity="0.96"/>
+                        <stop offset="48%" stop-color="#d25828" stop-opacity="0.56"/>
+                        <stop offset="100%" stop-color="#0c0a08" stop-opacity="0"/>
+                      </radialGradient>
+                    </defs>
+                    <g id="tubeHalo">
+                      <ellipse cx="14.5" cy="11.5" rx="9" ry="8.5" fill="url(#tubGlowM)"/>
+                      <ellipse cx="33.5" cy="11.5" rx="9" ry="8.5" fill="url(#tubGlowM)"/>
+                    </g>
+                    <g stroke="rgba(196,172,130,0.52)" stroke-width="0.9" fill="rgba(255,245,220,0.04)">
+                      <rect x="9.5" y="2.5" width="10" height="17" rx="4.5"/>
+                      <rect x="28.5" y="2.5" width="10" height="17" rx="4.5"/>
+                    </g>
+                    <g fill="rgba(42,34,26,0.9)" stroke="rgba(180,152,108,0.42)" stroke-width="0.45">
+                      <rect x="10.8" y="5.2" width="7.4" height="1.4" rx="0.6"/>
+                      <rect x="10.8" y="15.4" width="7.4" height="1.4" rx="0.6"/>
+                      <rect x="29.8" y="5.2" width="7.4" height="1.4" rx="0.6"/>
+                      <rect x="29.8" y="15.4" width="7.4" height="1.4" rx="0.6"/>
+                    </g>
+                    <g id="tubeFilaments" stroke="#f9b963" stroke-width="1.5" stroke-linecap="round">
+                      <line x1="14.5" y1="7.4" x2="14.5" y2="14.6"/>
+                      <line x1="33.5" y1="7.4" x2="33.5" y2="14.6"/>
+                    </g>
+                    <g stroke="rgba(255,250,236,0.28)" stroke-width="0.8" stroke-linecap="round">
+                      <line x1="11.4" y1="5.5" x2="11.4" y2="15"/>
+                      <line x1="30.4" y1="5.5" x2="30.4" y2="15"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="mode-switch" id="displayToggle" role="group" aria-label="FEEL or SPECS display mode">
+                  <button type="button" data-mode="feel" class="is-active"><span class="pip" aria-hidden="true"></span><span class="mode-lbl">FEEL</span></button>
+                  <button type="button" data-mode="specs"><span class="pip" aria-hidden="true"></span><span class="mode-lbl">SPECS</span></button>
+                </div>
+              </div>
+
+              <div class="cit-sw-col">
+                <span class="cit-sw-lbl">Bypass</span>
+                <div class="bat-wrap cit-bat-wrap">
+                  <div id="batBypassHost"></div>
+                  <span class="jewel-dot is-active" id="ledBypass"></span>
+                </div>
+                <span class="cit-sw-val" id="valBypass">Active</span>
+              </div>
+            </div>
+
+            <div class="citadel-masters" id="citadelMasters">
+              <div class="master-cell" id="cellHpf"></div>
+              <div class="master-cell" id="cellLpf"></div>
+              <div class="master-cell" id="cellDrive"></div>
+              <div class="master-cell" id="cellTrim"></div>
+              <button type="button" class="center-medallion" id="btnMedallionAbout" title="About SongPilot & Passive Aggressive" aria-label="SongPilot emblem: open About dialog">
+                <span class="medallion-halo" id="medallionHalo" aria-hidden="true"></span>
+                <svg class="medallion-ring" id="medallionChapter" viewBox="0 0 56 56" aria-hidden="true"></svg>
+                <span class="medallion-logo" data-sp-logo="gold" aria-hidden="true"></span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Band 2 (Bite / High-Mid) -->
+          <section class="band-tower" id="bandTower2" aria-label="Band 3"></section>
+          <!-- Band 3 (Air / High) -->
+          <section class="band-tower" id="bandTower3" aria-label="Band 4"></section>
+        </div>
+
+        <footer class="micro-bezel">
+          <span>Pure-MIT Rust · 4× OS Triode &amp; Inductor Core · Zero Telemetry</span>
+          <button type="button" class="brand-mark-btn" id="btnAbout" title="About Passive Aggressive & SongPilot">
+            <span class="sp-mark-svg" data-sp-logo aria-hidden="true"></span>
+            <span>SONG<span class="pilot">PILOT</span></span>
+            <span class="dot"></span>
+            <span class="url">songpilot.ai</span>
+            <span class="about-chip"><span>ABOUT</span></span>
+          </button>
+        </footer>
+
+        <div class="about-overlay" id="aboutOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+          <div class="about-card">
+            <button type="button" class="about-close-x" id="btnAboutCloseX" aria-label="Close About dialog">
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+            </button>
+            <div class="about-brand-head">
+              <span class="about-logo-svg" data-sp-logo aria-hidden="true"></span>
+              <div>
+                <div class="about-wordmark" id="aboutTitle">Song<span>Pilot</span></div>
+                <div class="about-brand-sub">Audio Plugins · Maker&apos;s Mark</div>
+              </div>
+            </div>
+            <div class="about-plate">
+              <div class="about-model-line">PASSIVE AGGRESSIVE · <span>PA-4P</span></div>
+              <div class="about-spec-line">Four-Band Parallel Passive Tube Mastering Equalizer</div>
+              <div class="about-spec-line">v0.3.2 · CLAP / VST3 / AUv2 · Pure MIT Rust</div>
+            </div>
+            <p class="about-copy">Free &amp; open-source (MIT) studio equalizer: zero account, zero email gate. Flip between human FEEL labels and exact SPECS units anytime.</p>
+            <div class="about-actions">
+              <a class="about-link-primary" href="https://songpilot.ai" target="_blank" rel="noopener">songpilot.ai &#8599;</a>
+              <a class="about-link-secondary" href="https://songpilot.ai/plugins" target="_blank" rel="noopener">More free plugins at songpilot.ai/plugins &#8599;</a>
+            </div>
+            <div class="about-foot">
+              <span>Open-source · Clean-Room Rust · MIT License</span>
+              <button type="button" class="about-close-btn" id="btnAboutClose">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ear ear-right" aria-hidden="true">
+        <div class="rack-slot"></div>
+        <div class="hex-screw"></div>
+        <div class="hex-screw"></div>
+        <div class="rack-slot"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const BAND_FREQS = [
+    [22, 33, 47, 68, 100, 150, 220, 330, 470, 680, 1000],
+    [82, 120, 180, 270, 390, 560, 820, 1200, 1800, 2700, 3900],
+    [220, 330, 470, 680, 1000, 1500, 2200, 3300, 4700, 6800, 10000],
+    [560, 820, 1200, 1800, 2700, 3900, 5600, 8200, 12000, 16000, 27000]
+  ];
+  const BAND_RANGES = ["22 – 1K", "82 – 3K9", "220 – 10K", "560 – 27K"];
+  const HPF_MASTERING = [null, 12, 16, 23, 30, 39];
+  const LPF_MASTERING = [null, 15000, 20000, 27000, 40000, 52000];
+  const HPF_STANDARD = [null, 22, 39, 68, 120, 220];
+  const LPF_STANDARD = [null, 6000, 7500, 9000, 12000, 18000];
+
+  const DEFAULTS = {
+    voicing: 0, bypass: false, tubeDrive: 0.15, outputTrim: 0.0, hpfIdx: 0, lpfIdx: 0,
+    bands: [
+      { mode: 0, shape: 0, freqIdx: 3, gain: 0.0, bw: 0.5 },
+      { mode: 0, shape: 1, freqIdx: 4, gain: 0.0, bw: 0.5 },
+      { mode: 0, shape: 1, freqIdx: 6, gain: 0.0, bw: 0.5 },
+      { mode: 0, shape: 0, freqIdx: 8, gain: 0.0, bw: 0.5 }
+    ]
+  };
+
+  function resolveInitialMode() {
+    const search = window.location.search || "";
+    const hash = (window.location.hash || "").toLowerCase();
+    if (/[?&]mode=specs\b/i.test(search) || hash === "#specs") return 1;
+    if (/[?&]mode=feel\b/i.test(search) || hash === "#feel") return 0;
+    return (document.body.getAttribute("data-initial-mode") || "feel").toLowerCase() === "specs" ? 1 : 0;
+  }
+
+  // Default load state matches Parallel Master Shelf (Standard ±20 dB)
+  const state = {
+    displayMode: resolveInitialMode(),
+    voicing: 1, bypass: false, tubeDrive: 0.15, outputTrim: 0.0, hpfIdx: 0, lpfIdx: 0,
+    bands: [
+      { mode: 1, shape: 0, freqIdx: 3, gain: 0.65, bw: 0.75 },
+      { mode: 2, shape: 1, freqIdx: 2, gain: 0.35, bw: 0.50 },
+      { mode: 0, shape: 1, freqIdx: 6, gain: 0.00, bw: 0.50 },
+      { mode: 1, shape: 0, freqIdx: 8, gain: 0.45, bw: 0.60 }
+    ]
+  };
+
+  const BAND_NAMES_FEEL = ["Weight", "Body", "Bite", "Air"];
+  const BAND_NAMES_SPECS = ["Low", "Low-Mid", "High-Mid", "High"];
+  const maxGainDb = () => state.voicing === 0 ? 11.0 : 20.0;
+  const hpfGrid = () => state.voicing === 0 ? HPF_MASTERING : HPF_STANDARD;
+  const lpfGrid = () => state.voicing === 0 ? LPF_MASTERING : LPF_STANDARD;
+
+  function formatFreqHz(hz) {
+    if (hz >= 1000) {
+      const k = hz / 1000;
+      return Math.abs(k - Math.round(k)) < 0.01 ? `${Math.round(k)} kHz` : `${k.toFixed(1)} kHz`;
+    }
+    return `${Math.round(hz)} Hz`;
+  }
+  function compactFreq(hz) {
+    if (hz === null) return "OFF";
+    if (hz >= 1000) {
+      const k = hz / 1000;
+      return Math.abs(k - Math.round(k)) < 0.01 ? `${Math.round(k)}k` : `${k.toFixed(1)}k`;
+    }
+    return `${Math.round(hz)}`;
+  }
+  function formatMode(m, d) { return d === 0 ? (m === 0 ? "Off" : m === 1 ? "More" : "Less") : (m === 0 ? "Out" : m === 1 ? "Boost" : "Cut"); }
+  function formatShape(s, bandIdx, freqHz, d) {
+    if (d === 0) return s === 0 ? `${bandIdx <= 1 ? "Below" : "Above"} ${formatFreqHz(freqHz)}` : `Around ${formatFreqHz(freqHz)}`;
+    return s === 0 ? "Shelf" : "Bell";
+  }
+  function formatGain(gNorm, isCut, maxDb, d) {
+    const g = Math.max(0, Math.min(1, gNorm));
+    if (d === 0) {
+      if (g < 0.05) return "Flat";
+      if (g < 0.28) return "Touch";
+      if (isCut) return g < 0.52 ? "Trim" : g < 0.78 ? "Scoop" : "Deep";
+      return g < 0.52 ? "Gentle" : g < 0.78 ? "Bold" : "Heavy";
+    }
+    const db = Math.pow(g, CAL.gainTaperExp) * maxDb * (isCut ? -1 : 1);
+    return `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
+  }
+  function formatBw(bwNorm, d) {
+    const bw = Math.max(0, Math.min(1, bwNorm));
+    if (d === 0) return bw < 0.25 ? "Wide" : bw < 0.50 ? "Smooth" : bw < 0.75 ? "Focused" : "Tight";
+    return `${Math.round(bw * 100)}%`;
+  }
+  function formatTubeDrive(dNorm, d) {
+    const x = Math.max(0, Math.min(1, dNorm));
+    if (d === 0) return x < 0.10 ? "Clean" : x < 0.40 ? "Warm" : x < 0.72 ? "Rich" : "Hot";
+    return `${Math.round(x * 100)}%`;
+  }
+  function formatBypass(b) { return b ? "Bypassed" : "Active"; }
+  function formatFilter(hz, isHpf, d) {
+    if (hz === null) return "Off";
+    return d === 0 ? `${isHpf ? "Cut <" : "Soft >"} ${compactFreq(hz)}` : formatFreqHz(hz);
+  }
+  function formatTrim(db, d) {
+    if (d === 0) return Math.abs(db) < 0.15 ? "Even" : (db > 0 ? `+${db.toFixed(1)} dB` : `${db.toFixed(1)} dB`);
+    return `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
+  }
+  function formatVoicing(v, d) { return d === 0 ? (v === 0 ? "Mastering" : "Mixing") : (v === 0 ? "Master ±11" : "Std ±20"); }
+
+  function el(tag, attrs = {}, parent = null) {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function polar(cx, cy, r, deg) {
+    const rad = (deg - 90) * Math.PI / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+  function arcPath(cx, cy, r, startDeg, endDeg) {
+    const [x1, y1] = polar(cx, cy, r, startDeg);
+    const [x2, y2] = polar(cx, cy, r, endDeg);
+    const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+    const sweep = endDeg >= startDeg ? 1 : 0;
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  }
+
+  // Analytical scope constants (synced with PassiveCalibration::default())
+  const CAL = {
+    gainTaperExp: 1.5, bellFreqMult: 1.0, bellQMin: 0.35, bellQMax: 2.2,
+    bellWideGainScale: 0.75, bellGainQExp: 0.5, shelfBwPow: 0.5,
+    lsGainFcExp: 0.25,
+    lsFcWide: 1.4, lsFcNarrow: 0.72, lsSlopeWide: 0.5, lsSlopeNarrow: 0.9,
+    lsGainWide: 1.0, lsGainNarrow: 1.0,
+    lsDipMult: 1.25, lsDipMidMult: 1.2, lsDipQ: 1.0, lsDipRatio: 0.35, lsDipPow: 1.0,
+    lsBumpMult: 4.5, lsBumpMidMult: 3.5, lsBumpQ: 0.9, lsBumpRatio: 0.22, lsBumpPow: 1.0,
+    hsFcWide: 0.8, hsFcNarrow: 1.1, hsSlopeWide: 0.45, hsSlopeNarrow: 0.75,
+    hsGainWide: 1.0, hsGainNarrow: 0.9,
+    hsDipMult: 0.5, hsDipQ: 0.6, hsDipRatio: 0.2,
+    hsBumpMult: 0.5, hsBumpQ: 0.6, hsBumpRatio: 0.15,
+    parallelCoupling: 0.15, hpfMult: 1.0, lpfP1Mult: 1.0, lpfP2Mult: 1.0, lpfP2Q: 1.3066
+  };
+  const FS = 48000;
+  function makePeak(fs, freq, q, gainDb) {
+    const A = Math.pow(10, gainDb / 40);
+    const w0 = 2 * Math.PI * Math.min(Math.max(freq, 5), fs * 0.47) / fs;
+    const cw = Math.cos(w0), sw = Math.sin(w0), alpha = sw / (2 * Math.max(q, 0.05)), a0 = 1 + alpha / A;
+    return { b0: (1 + alpha * A) / a0, b1: (-2 * cw) / a0, b2: (1 - alpha * A) / a0, a1: (-2 * cw) / a0, a2: (1 - alpha / A) / a0 };
+  }
+  function makeLowShelf(fs, freq, slope, gainDb) {
+    const A = Math.pow(10, gainDb / 40);
+    const w0 = 2 * Math.PI * Math.min(Math.max(freq, 5), fs * 0.47) / fs;
+    const cw = Math.cos(w0), sw = Math.sin(w0);
+    const disc = Math.max((A + 1 / A) * (1 / Math.max(slope, 0.1) - 1) + 2, 0);
+    const alpha = (sw / 2) * Math.sqrt(disc), tsa = 2 * Math.sqrt(A) * alpha;
+    const a0 = (A + 1) + (A - 1) * cw + tsa;
+    return { b0: (A * ((A + 1) - (A - 1) * cw + tsa)) / a0, b1: (2 * A * ((A - 1) - (A + 1) * cw)) / a0, b2: (A * ((A + 1) - (A - 1) * cw - tsa)) / a0, a1: (-2 * ((A - 1) + (A + 1) * cw)) / a0, a2: ((A + 1) + (A - 1) * cw - tsa) / a0 };
+  }
+  function makeHighShelf(fs, freq, slope, gainDb) {
+    const A = Math.pow(10, gainDb / 40);
+    const w0 = 2 * Math.PI * Math.min(Math.max(freq, 5), fs * 0.47) / fs;
+    const cw = Math.cos(w0), sw = Math.sin(w0);
+    const disc = Math.max((A + 1 / A) * (1 / Math.max(slope, 0.1) - 1) + 2, 0);
+    const alpha = (sw / 2) * Math.sqrt(disc), tsa = 2 * Math.sqrt(A) * alpha;
+    const a0 = (A + 1) - (A - 1) * cw + tsa;
+    return { b0: (A * ((A + 1) + (A - 1) * cw + tsa)) / a0, b1: (-2 * A * ((A - 1) + (A + 1) * cw)) / a0, b2: (A * ((A + 1) + (A - 1) * cw - tsa)) / a0, a1: (2 * ((A - 1) - (A + 1) * cw)) / a0, a2: ((A + 1) - (A - 1) * cw - tsa) / a0 };
+  }
+  function evalBiquad(c, w) {
+    const c1 = Math.cos(w), s1 = -Math.sin(w), c2 = Math.cos(2 * w), s2 = -Math.sin(2 * w);
+    const nr = c.b0 + c.b1 * c1 + c.b2 * c2, ni = c.b1 * s1 + c.b2 * s2;
+    const dr = 1 + c.a1 * c1 + c.a2 * c2, di = c.a1 * s1 + c.a2 * s2;
+    const den = dr * dr + di * di || 1e-18;
+    return [(nr * dr + ni * di) / den, (ni * dr - nr * di) / den];
+  }
+  function cMul(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+
+  function renderEqCurve() {
+    const svg = document.getElementById("eqCurveSvg");
+    svg.innerHTML = "";
+    const W = 320, H = 70, maxDb = maxGainDb(), ySpan = state.voicing === 0 ? 11 : 13;
+    const fMin = 20, fMax = 20000;
+    const xOf = f => ((Math.log10(f) - Math.log10(fMin)) / (Math.log10(fMax) - Math.log10(fMin))) * W;
+    const yOf = db => H / 2 - (Math.max(-ySpan, Math.min(ySpan, db)) / ySpan) * (H * 0.40);
+
+    const defs = el("defs", {}, svg);
+    const grad = el("linearGradient", { id: "paFillM", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#ecc47a", "stop-opacity": "0.34" }, grad);
+    el("stop", { offset: "50%", "stop-color": "#ecc47a", "stop-opacity": "0.06" }, grad);
+    el("stop", { offset: "100%", "stop-color": "#c95a3d", "stop-opacity": "0.24" }, grad);
+    const glow = el("filter", { id: "paGlowM", x: "-10%", y: "-30%", width: "120%", height: "160%" }, defs);
+    el("feGaussianBlur", { stdDeviation: "1.4", result: "b" }, glow);
+    const merge = el("feMerge", {}, glow);
+    el("feMergeNode", { in: "b" }, merge);
+    el("feMergeNode", { in: "SourceGraphic" }, merge);
+
+    for (const f of [50, 200, 1000, 5000, 15000]) {
+      const x = xOf(f);
+      el("line", { x1: x, y1: 0, x2: x, y2: H, stroke: "rgba(236,196,122,0.12)", "stroke-width": 0.7 }, svg);
+    }
+    for (const refDb of [-6, 6]) {
+      const ry = yOf(refDb);
+      el("line", { x1: 0, y1: ry, x2: W, y2: ry, stroke: "rgba(236,196,122,0.06)", "stroke-width": 0.6 }, svg);
+    }
+    const zeroY = yOf(0);
+    el("line", { x1: 0, y1: zeroY, x2: W, y2: zeroY, stroke: "rgba(239,230,210,0.28)", "stroke-width": 0.8, "stroke-dasharray": "2 3" }, svg);
+
+    const activeBands = [];
+    const yMax = Math.pow(10, maxDb / 20) - 1;
+    const yRef = (Math.pow(10, 20 / 20) - 1) * Math.pow(0.5, CAL.gainTaperExp);
+    state.bands.forEach((b, idx) => {
+      if (b.mode === 0 || b.gain < 1e-4) return;
+      const sign = b.mode === 1 ? 1 : -1, freq = BAND_FREQS[idx][b.freqIdx];
+      const yEff = yMax * Math.pow(b.gain, CAL.gainTaperExp);
+      const gEff = 20 * Math.log10(1 + yEff);
+      const yRatio = Math.min(10, Math.max(0.15, yEff / Math.max(yRef, 1e-4)));
+      if (b.shape === 1) {
+        const gScale = CAL.bellWideGainScale + 2 * (1 - CAL.bellWideGainScale) * b.bw;
+        const qBase = CAL.bellQMin * Math.pow(CAL.bellQMax / Math.max(CAL.bellQMin, 0.05), b.bw);
+        const q = Math.min(4.0, Math.max(0.12, qBase * Math.pow(yRatio, CAL.bellGainQExp)));
+        activeBands.push({ mode: b.mode, isCut: b.mode === 2, filters: [makePeak(FS, freq * CAL.bellFreqMult, q, sign * gEff * gScale)] });
+      } else {
+        const bwC = Math.pow(b.bw, CAL.shelfBwPow);
+        const isLow = idx <= 1;
+        let fMult, dipM, bmpM, dipG, bmpG;
+        if (isLow) {
+          const gShift = Math.min(3.0, Math.max(0.25, Math.pow(yRatio, -CAL.lsGainFcExp)));
+          const fWideEff = CAL.lsFcWide * gShift;
+          fMult = fWideEff * Math.pow(CAL.lsFcNarrow / Math.max(fWideEff, 0.05), bwC);
+          const tMid = Math.min(1, Math.max(0, (b.bw - 0.5) * 2));
+          dipM = CAL.lsDipMidMult * Math.pow(CAL.lsDipMult / Math.max(CAL.lsDipMidMult, 0.05), tMid);
+          bmpM = CAL.lsBumpMidMult * Math.pow(CAL.lsBumpMult / Math.max(CAL.lsBumpMidMult, 0.05), tMid) * gShift;
+          dipG = -sign * gEff * CAL.lsDipRatio * Math.pow(b.bw, CAL.lsDipPow);
+          bmpG = sign * gEff * CAL.lsBumpRatio * Math.pow(b.bw, CAL.lsBumpPow);
+        } else {
+          fMult = CAL.hsFcWide * Math.pow(CAL.hsFcNarrow / Math.max(CAL.hsFcWide, 0.05), bwC);
+          dipM = CAL.hsDipMult;
+          bmpM = CAL.hsBumpMult;
+          dipG = -sign * gEff * CAL.hsDipRatio * bwC;
+          bmpG = sign * gEff * CAL.hsBumpRatio * bwC;
+        }
+        const slope = (isLow ? CAL.lsSlopeWide : CAL.hsSlopeWide) + ((isLow ? CAL.lsSlopeNarrow - CAL.lsSlopeWide : CAL.hsSlopeNarrow - CAL.hsSlopeWide)) * bwC;
+        const gSc = (isLow ? CAL.lsGainWide : CAL.hsGainWide) + ((isLow ? CAL.lsGainNarrow - CAL.lsGainWide : CAL.hsGainNarrow - CAL.hsGainWide)) * bwC;
+        const filters = [isLow ? makeLowShelf(FS, freq * fMult, slope, sign * gEff * gSc) : makeHighShelf(FS, freq * fMult, slope, sign * gEff * gSc)];
+        if (Math.abs(dipG) > 0.02) filters.push(makePeak(FS, freq * dipM, isLow ? CAL.lsDipQ : CAL.hsDipQ, dipG));
+        if (Math.abs(bmpG) > 0.02) filters.push(makePeak(FS, freq * bmpM, isLow ? CAL.lsBumpQ : CAL.hsBumpQ, bmpG));
+        activeBands.push({ mode: b.mode, isCut: b.mode === 2, filters });
+      }
+    });
+
+    const boosts = activeBands.filter(b => !b.isCut);
+    const cuts = activeBands.filter(b => b.isCut);
+    const pwB = boosts.length > 1 ? 1 / (1 + CAL.parallelCoupling * (boosts.length - 1) * 0.15) : 1;
+    const hpf = hpfGrid()[state.hpfIdx], lpf = lpfGrid()[state.lpfIdx];
+    const N = 160, bandPaths = activeBands.map(() => []), compPts = [];
+    for (let i = 0; i < N; i++) {
+      const f = fMin * Math.pow(fMax / fMin, i / (N - 1)), w = 2 * Math.PI * f / FS, x = (i / (N - 1)) * W;
+      let bRe = 0, bIm = 0, hCut = [1, 0];
+      activeBands.forEach((ab, bi) => {
+        let h = [1, 0];
+        for (const flt of ab.filters) h = cMul(h, evalBiquad(flt, w));
+        bandPaths[bi].push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${yOf(20 * Math.log10(Math.max(Math.hypot(h[0], h[1]), 1e-6))).toFixed(1)}`);
+        if (ab.isCut) hCut = cMul(hCut, h);
+        else { bRe += h[0] - 1; bIm += h[1]; }
+      });
+      const hTotal = [hCut[0] + pwB * bRe, hCut[1] + pwB * bIm];
+      let mag = Math.hypot(hTotal[0], hTotal[1]);
+      if (hpf !== null) mag *= 1 / Math.sqrt(1 + Math.pow((hpf * CAL.hpfMult) / f, 2));
+      if (lpf !== null && lpf * CAL.lpfP2Mult < FS * 0.475) mag *= 1 / Math.sqrt(1 + Math.pow(f / lpf, 6));
+      compPts.push([x, yOf(20 * Math.log10(Math.max(mag, 1e-6)))]);
+    }
+
+    if (state.bypass) {
+      el("line", { x1: 0, y1: zeroY, x2: W, y2: zeroY, stroke: "rgba(233, 88, 64, 0.85)", "stroke-width": 1.6, "stroke-dasharray": "5 4" }, svg);
+      document.getElementById("scopeStatus").textContent = "BYPASSED · DRY";
+    } else {
+      bandPaths.forEach((pts, bi) => el("path", { d: pts.join(" "), fill: "none", stroke: activeBands[bi].mode === 1 ? "rgba(236,196,122,0.28)" : "rgba(220,104,76,0.28)", "stroke-width": 0.9 }, svg));
+      const lineD = compPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      el("path", { d: `${lineD} L${W},${zeroY.toFixed(1)} L0,${zeroY.toFixed(1)} Z`, fill: "url(#paFillM)" }, svg);
+      el("path", { d: lineD, fill: "none", stroke: "#f3cf85", "stroke-width": 1.9, filter: "url(#paGlowM)" }, svg);
+      document.getElementById("scopeStatus").textContent = "PARALLEL · ACTIVE";
+    }
+    document.getElementById("scopeRange").textContent = `±${maxDb} dB`;
+  }
+
+  function buildDefBank(svg, uid) {
+    const defs = el("defs", {}, svg);
+    const bakelite = el("radialGradient", { id: `bk_${uid}`, cx: "34%", cy: "24%", r: "74%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#584b3e" }, bakelite);
+    el("stop", { offset: "42%", "stop-color": "#261f19" }, bakelite);
+    el("stop", { offset: "100%", "stop-color": "#0d0a08" }, bakelite);
+    const brass = el("radialGradient", { id: `br_${uid}`, cx: "32%", cy: "26%", r: "72%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#fae8bd" }, brass);
+    el("stop", { offset: "48%", "stop-color": "#c99f50" }, brass);
+    el("stop", { offset: "100%", "stop-color": "#6f511c" }, brass);
+    const sh = el("filter", { id: `sh_${uid}`, x: "-28%", y: "-28%", width: "156%", height: "156%" }, defs);
+    el("feDropShadow", { dx: "0", dy: "3", stdDeviation: "2.5", "flood-color": "#000000", "flood-opacity": "0.72" }, sh);
+  }
+
+  /* Physical SVG Chrome Bat-Handle Toggle Switch (pos: -1 down, 0 center, +1 up) */
+  function createBatSwitch(container, { uid, onClickZone }) {
+    const svg = el("svg", { class: "bat-svg", viewBox: "0 0 32 40" }, container);
+    const defs = el("defs", {}, svg);
+    const chr = el("linearGradient", { id: `ch_${uid}`, x1: "0%", y1: "0%", x2: "100%", y2: "0%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#5f584f" }, chr);
+    el("stop", { offset: "28%", "stop-color": "#f9f2e4" }, chr);
+    el("stop", { offset: "54%", "stop-color": "#d4c8b4" }, chr);
+    el("stop", { offset: "82%", "stop-color": "#8f8576" }, chr);
+    el("stop", { offset: "100%", "stop-color": "#4b443b" }, chr);
+    const nut = el("radialGradient", { id: `nt_${uid}`, cx: "32%", cy: "26%", r: "74%" }, defs);
+    el("stop", { offset: "0%", "stop-color": "#f7e5b4" }, nut);
+    el("stop", { offset: "52%", "stop-color": "#b48d49" }, nut);
+    el("stop", { offset: "100%", "stop-color": "#4a3616" }, nut);
+
+    // Mounting well + chamfered hex bushing nut
+    el("circle", { cx: 16, cy: 20, r: 10.6, fill: "#090706", stroke: "rgba(218,184,118,0.44)", "stroke-width": 0.85 }, svg);
+    el("polygon", { points: "16,10.8 24,15.4 24,24.6 16,29.2 8,24.6 8,15.4", fill: `url(#nt_${uid})`, stroke: "#281c0b", "stroke-width": 0.85 }, svg);
+    el("polyline", { points: "8.6,15.8 16,11.5 23.4,15.8", fill: "none", stroke: "rgba(255,250,232,0.55)", "stroke-width": 0.65 }, svg);
+    el("circle", { cx: 16, cy: 20, r: 5.8, fill: "#14110e", stroke: "#3b2c15", "stroke-width": 0.85 }, svg);
+
+    const shadow = el("line", { x1: 16, y1: 20, x2: 17.6, y2: 7.4, stroke: "rgba(0,0,0,0.68)", "stroke-width": 5.6, "stroke-linecap": "round" }, svg);
+    const lever = el("polygon", { points: "13.3,20 18.7,20 19.7,5.2 12.3,5.2", fill: `url(#ch_${uid})`, stroke: "#2b241d", "stroke-width": 0.65 }, svg);
+    const tip = el("ellipse", { cx: 16, cy: 5.2, rx: 3.7, ry: 2.3, fill: "#f7efe0", stroke: "#5c5346", "stroke-width": 0.55 }, svg);
+
+    function setPos(pos) {
+      if (pos > 0) {
+        shadow.setAttribute("x2", "17.8"); shadow.setAttribute("y2", "7.8");
+        lever.setAttribute("points", "13.3,20 18.7,20 19.8,5.2 12.2,5.2");
+        tip.setAttribute("cx", "16"); tip.setAttribute("cy", "5.2"); tip.setAttribute("ry", "2.2");
+      } else if (pos < 0) {
+        shadow.setAttribute("x2", "17.8"); shadow.setAttribute("y2", "35.6");
+        lever.setAttribute("points", "13.3,20 18.7,20 19.8,34.8 12.2,34.8");
+        tip.setAttribute("cx", "16"); tip.setAttribute("cy", "34.8"); tip.setAttribute("ry", "2.2");
+      } else {
+        shadow.setAttribute("x2", "17.2"); shadow.setAttribute("y2", "22.2");
+        lever.setAttribute("points", "13.3,18.2 18.7,18.2 19.0,21.8 13.0,21.8");
+        tip.setAttribute("cx", "16"); tip.setAttribute("cy", "20"); tip.setAttribute("ry", "3.4");
+      }
+    }
+    svg.addEventListener("click", e => {
+      const r = svg.getBoundingClientRect();
+      const relY = (e.clientY - r.top) / Math.max(1, r.height);
+      onClickZone(relY);
+    });
+    return { setPos };
+  }
+
+  function attachDrag(svgEl, { getNorm, setNorm, onReset, steps = 0, wheelStep = 0.04 }) {
+    let dragging = false, startY = 0, startNorm = 0;
+    svgEl.addEventListener("pointerdown", e => {
+      if (e.target.closest(".step-hit")) return;
+      dragging = true; startY = e.clientY; startNorm = getNorm();
+      svgEl.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    svgEl.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      let next = Math.max(0, Math.min(1, startNorm + (startY - e.clientY) / (steps > 0 ? 150 : 120)));
+      if (steps > 1) next = Math.round(next * (steps - 1)) / (steps - 1);
+      setNorm(next);
+    });
+    svgEl.addEventListener("pointerup", () => { dragging = false; });
+    svgEl.addEventListener("pointercancel", () => { dragging = false; });
+    svgEl.addEventListener("wheel", e => {
+      e.preventDefault();
+      let next = Math.max(0, Math.min(1, getNorm() + ((e.deltaY < 0 ? 1 : -1) * (steps > 1 ? 1 / (steps - 1) : wheelStep))));
+      if (steps > 1) next = Math.round(next * (steps - 1)) / (steps - 1);
+      setNorm(next);
+    }, { passive: false });
+    if (onReset) svgEl.addEventListener("dblclick", e => { e.preventDefault(); onReset(); });
+  }
+
+  function createSteppedDial(container, { uid, size, labels, valueIdx, onChange, onReset, labelRadius = 53 }) {
+    const count = labels.length;
+    const svg = el("svg", { class: "knob-svg", viewBox: "0 0 144 126", width: size, height: Math.round(size * 126 / 144), title: "Drag vertically, scroll, or click a frequency step; double-click resets" }, container);
+    buildDefBank(svg, uid);
+    const cx = 72, cy = 65, startDeg = -138, endDeg = 138;
+    const degAt = i => startDeg + (i / (count - 1)) * (endDeg - startDeg);
+
+    el("path", { d: arcPath(cx, cy, 40.5, startDeg, endDeg), fill: "none", stroke: "rgba(218,184,118,0.22)", "stroke-width": 1.1 }, svg);
+    const tickNodes = [], labelNodes = [];
+    for (let i = 0; i < count; i++) {
+      const ang = degAt(i);
+      const rad = (ang - 90) * Math.PI / 180;
+      const [x1, y1] = polar(cx, cy, 34.5, ang), [x2, y2] = polar(cx, cy, 41, ang);
+      tickNodes.push(el("line", { x1, y1, x2, y2, stroke: "rgba(232,216,184,0.48)", "stroke-width": 1.15, "stroke-linecap": "round" }, svg));
+      const lx = cx + (labelRadius + 4.5) * Math.cos(rad);
+      const ly = cy + (labelRadius + 0.5) * Math.sin(rad);
+      const txt = el("text", {
+        class: "step-hit", x: lx.toFixed(1), y: ly.toFixed(1), "text-anchor": "middle", "dominant-baseline": "central",
+        "font-size": count > 8 ? 8.1 : 8.8, "font-family": "ui-monospace, Menlo, monospace", "font-weight": "700", fill: "rgba(236,222,196,0.78)"
+      }, svg);
+      txt.textContent = labels[i];
+      txt.addEventListener("click", e => { e.stopPropagation(); onChange(i); });
+      labelNodes.push(txt);
+    }
+
+    const gKnob = el("g", { filter: `url(#sh_${uid})` }, svg);
+    el("circle", { cx, cy, r: 28, fill: "#120f0c", stroke: "rgba(212,174,104,0.45)", "stroke-width": 1.0 }, gKnob);
+    // Rotating fluted skirt & pointer nose (behind static overhead-lit dome & brass cap)
+    const pointerG = el("g", {}, gKnob);
+    el("polygon", { points: `${cx - 5.2},${cy - 10} ${cx + 5.2},${cy - 10} ${cx + 2.1},${cy - 32.5} ${cx - 2.1},${cy - 32.5}`, fill: "#231c16", stroke: "#0a0807", "stroke-width": 0.6 }, pointerG);
+    for (let f = 0; f < 12; f++) {
+      const [fx, fy] = polar(cx, cy, 26.2, f * 30);
+      el("circle", { cx: fx.toFixed(1), cy: fy.toFixed(1), r: 2.2, fill: "#191410" }, pointerG);
+    }
+    // Static overhead-lit bakelite dome & spun-brass center cap so 10:30 lighting stays fixed
+    el("circle", { cx, cy, r: 24, fill: `url(#bk_${uid})`, stroke: "rgba(255,244,218,0.18)", "stroke-width": 0.7 }, gKnob);
+    el("circle", { cx, cy, r: 12.5, fill: `url(#br_${uid})`, stroke: "#5c4116", "stroke-width": 0.8 }, gKnob);
+    el("circle", { cx, cy, r: 9.8, fill: "none", stroke: "rgba(255,248,224,0.42)", "stroke-width": 0.5 }, gKnob);
+    el("circle", { cx, cy, r: 6.2, fill: "none", stroke: "rgba(74,52,20,0.28)", "stroke-width": 0.45 }, gKnob);
+    // Rotating ivory indicator needle with subtle dark relief shadow
+    const pointerTopG = el("g", {}, gKnob);
+    el("line", { x1: cx, y1: cy - 13, x2: cx, y2: cy - 30.8, stroke: "rgba(0,0,0,0.55)", "stroke-width": 3.4, "stroke-linecap": "round" }, pointerTopG);
+    el("line", { x1: cx, y1: cy - 13, x2: cx, y2: cy - 30.5, stroke: "#fff2d4", "stroke-width": 2.3, "stroke-linecap": "round" }, pointerTopG);
+    el("line", { x1: cx, y1: cy - 2, x2: cx, y2: cy - 10, stroke: "#3a2810", "stroke-width": 1.25, "stroke-linecap": "round" }, pointerTopG);
+
+    let currentIdx = valueIdx;
+    function update(newIdx, newLabels) {
+      currentIdx = Math.max(0, Math.min(count - 1, newIdx));
+      if (newLabels) for (let i = 0; i < count; i++) labelNodes[i].textContent = newLabels[i];
+      const rot = `rotate(${degAt(currentIdx).toFixed(1)} ${cx} ${cy})`;
+      pointerG.setAttribute("transform", rot);
+      pointerTopG.setAttribute("transform", rot);
+      for (let i = 0; i < count; i++) {
+        const active = i === currentIdx;
+        tickNodes[i].setAttribute("stroke", active ? "#f5c96e" : "rgba(232,216,184,0.4)");
+        tickNodes[i].setAttribute("stroke-width", active ? "2.4" : "1.1");
+        labelNodes[i].setAttribute("fill", active ? "#f5c96e" : "rgba(236,222,196,0.72)");
+      }
+    }
+    update(valueIdx);
+    attachDrag(svg, { getNorm: () => currentIdx / (count - 1), setNorm: n => onChange(Math.round(n * (count - 1))), onReset, steps: count });
+    return { update };
+  }
+
+  function createContinuousKnob(container, { uid, size, radius = 22, valueNorm, centerZero = false, tickCount = 9, accent = "#e05236", tickLabels = null, onChange, onReset }) {
+    const hasLabels = Array.isArray(tickLabels) && tickLabels.length === 3;
+    const vbW = hasLabels ? 102 : 94, vbH = hasLabels ? 86 : 80;
+    const cx = vbW / 2, cy = hasLabels ? 42 : 41;
+    const svg = el("svg", { class: "knob-svg", viewBox: `0 0 ${vbW} ${vbH}`, width: size, height: Math.round(size * vbH / vbW), title: "Drag vertically or scroll; double-click to reset" }, container);
+    buildDefBank(svg, uid);
+
+    const startDeg = -135, endDeg = 135, degAt = n => startDeg + n * (endDeg - startDeg);
+    const arcR = radius + 11.5;
+
+    el("path", { d: arcPath(cx, cy, arcR, startDeg, endDeg), fill: "none", stroke: "rgba(236,222,196,0.16)", "stroke-width": 2.4, "stroke-linecap": "round" }, svg);
+    const valueArc = el("path", { d: "", fill: "none", stroke: accent, "stroke-width": 2.5, "stroke-linecap": "round" }, svg);
+
+    for (let i = 0; i < tickCount; i++) {
+      const ang = degAt(i / (tickCount - 1));
+      const isMajor = i === 0 || i === tickCount - 1 || i === Math.floor(tickCount / 2);
+      const [x1, y1] = polar(cx, cy, arcR + 2.8, ang), [x2, y2] = polar(cx, cy, arcR + (isMajor ? 7.2 : 5.2), ang);
+      el("line", { x1, y1, x2, y2, stroke: centerZero && i === Math.floor(tickCount / 2) ? "#f5c96e" : isMajor ? "rgba(244,226,188,0.78)" : "rgba(232,216,184,0.38)", "stroke-width": isMajor ? 1.45 : 0.95, "stroke-linecap": "round" }, svg);
+    }
+
+    const labelNodes = [];
+    if (hasLabels) {
+      [-135, 0, 135].forEach((ang, idx) => {
+        const [lx, ly] = polar(cx, cy, arcR + 13.5, ang);
+        const t = el("text", { x: lx.toFixed(1), y: (ly + (ang === 0 ? 1 : 3)).toFixed(1), "text-anchor": "middle", "font-size": 7.6, "font-weight": "700", "font-family": "ui-monospace, Menlo, monospace", fill: ang === 0 ? "#f0ca82" : "rgba(236,222,196,0.72)" }, svg);
+        t.textContent = tickLabels[idx];
+        labelNodes.push(t);
+      });
+    }
+
+    const gKnob = el("g", { filter: `url(#sh_${uid})` }, svg);
+    el("circle", { cx, cy, r: radius + 3.4, fill: "#0e0b09", stroke: "rgba(218,184,118,0.42)", "stroke-width": 0.75 }, gKnob);
+    for (let i = 0; i < 16; i++) {
+      const [fx, fy] = polar(cx, cy, radius + 2.2, i * (360 / 16));
+      el("circle", { cx: fx.toFixed(1), cy: fy.toFixed(1), r: 2.0, fill: "#28211b", stroke: "#0c0907", "stroke-width": 0.35 }, gKnob);
+    }
+    el("circle", { cx, cy, r: radius, fill: `url(#bk_${uid})`, stroke: "rgba(255,244,218,0.2)", "stroke-width": 0.75 }, gKnob);
+    el("circle", { cx, cy, r: radius * 0.56, fill: `url(#br_${uid})`, stroke: "#5c4116", "stroke-width": 0.75 }, gKnob);
+    el("circle", { cx, cy, r: radius * 0.44, fill: "none", stroke: "rgba(255,248,224,0.4)", "stroke-width": 0.5 }, gKnob);
+    el("circle", { cx, cy, r: radius * 0.26, fill: "none", stroke: "rgba(74,52,20,0.26)", "stroke-width": 0.45 }, gKnob);
+
+    const pointerG = el("g", {}, gKnob);
+    el("line", { x1: cx, y1: cy - radius * 0.54, x2: cx, y2: cy - radius - 0.7, stroke: "rgba(0,0,0,0.55)", "stroke-width": 3.4, "stroke-linecap": "round" }, pointerG);
+    el("line", { x1: cx, y1: cy - radius * 0.54, x2: cx, y2: cy - radius - 0.5, stroke: "#fff4d9", "stroke-width": 2.4, "stroke-linecap": "round" }, pointerG);
+    el("line", { x1: cx, y1: cy - 2, x2: cx, y2: cy - radius * 0.45, stroke: "#3a2810", "stroke-width": 1.25, "stroke-linecap": "round" }, pointerG);
+
+    let currentNorm = valueNorm;
+    function update(newNorm, newAccent, newLabels) {
+      currentNorm = Math.max(0, Math.min(1, newNorm));
+      if (newLabels && labelNodes.length === 3) for (let i = 0; i < 3; i++) labelNodes[i].textContent = newLabels[i];
+      const ang = degAt(currentNorm);
+      pointerG.setAttribute("transform", `rotate(${ang.toFixed(1)} ${cx} ${cy})`);
+      const a0 = centerZero ? 0 : startDeg;
+      if (Math.abs(ang - a0) < 0.8) valueArc.setAttribute("d", "");
+      else { valueArc.setAttribute("d", arcPath(cx, cy, arcR, Math.min(a0, ang), Math.max(a0, ang))); valueArc.setAttribute("stroke", newAccent || accent); }
+    }
+    update(valueNorm);
+    attachDrag(svg, { getNorm: () => currentNorm, setNorm: onChange, onReset });
+    return { update };
+  }
+
+  // Build 4 Symmetrical Arched Band Towers
+  const bandRefs = [];
+  for (let i = 0; i < 4; i++) {
+    const tower = document.getElementById(`bandTower${i}`);
+
+    const crown = document.createElement("div"); crown.className = "tower-crown";
+    crown.innerHTML = `<div class="tower-title-row"><span class="jewel-dot"></span><span class="tower-name"></span></div><span class="tower-range">${BAND_RANGES[i]}</span>`;
+    tower.appendChild(crown);
+
+    // Twin physical chrome bat-handle toggles
+    const togglePair = document.createElement("div"); togglePair.className = "toggle-pair";
+
+    const modeCell = document.createElement("div"); modeCell.className = "bat-cell";
+    const modeTop = document.createElement("span"); modeTop.className = "bat-legend";
+    const modeWrap = document.createElement("div"); modeWrap.className = "bat-wrap";
+    const modeBatHost = document.createElement("div");
+    const modeMid = document.createElement("span"); modeMid.className = "bat-side-lbl";
+    modeWrap.append(modeBatHost, modeMid);
+    const modeBot = document.createElement("span"); modeBot.className = "bat-legend";
+    modeCell.append(modeTop, modeWrap, modeBot);
+    const modeBat = createBatSwitch(modeBatHost, {
+      uid: `bm_${i}`,
+      onClickZone: relY => { state.bands[i].mode = relY < 0.36 ? 1 : relY > 0.64 ? 2 : 0; syncUI(); }
+    });
+    modeTop.addEventListener("click", () => { state.bands[i].mode = 1; syncUI(); });
+    modeMid.addEventListener("click", () => { state.bands[i].mode = 0; syncUI(); });
+    modeBot.addEventListener("click", () => { state.bands[i].mode = 2; syncUI(); });
+
+    const shapeCell = document.createElement("div"); shapeCell.className = "bat-cell";
+    const shapeTop = document.createElement("span"); shapeTop.className = "bat-legend";
+    const shapeWrap = document.createElement("div"); shapeWrap.className = "bat-wrap";
+    const shapeBatHost = document.createElement("div");
+    const shapeIcons = document.createElement("div"); shapeIcons.className = "shape-bat-icons";
+    const shelfIcon = document.createElement("span"); shelfIcon.className = "shape-mini-icon";
+    shelfIcon.innerHTML = `<svg width="18" height="10" viewBox="0 0 26 12"><path d="${i <= 1 ? 'M1,2 L8,2 C13,2 14,9 20,9 L25,9' : 'M1,9 L6,9 C12,9 13,2 18,2 L25,2'}" fill="none" stroke="#f3cf85" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const bellIcon = document.createElement("span"); bellIcon.className = "shape-mini-icon";
+    bellIcon.innerHTML = `<svg width="18" height="10" viewBox="0 0 26 12"><path d="M1,10 L6,10 C9,10 10,2 13,2 C16,2 17,10 20,10 L25,10" fill="none" stroke="#f3cf85" stroke-width="2" stroke-linecap="round"/></svg>`;
+    shapeIcons.append(shelfIcon, bellIcon);
+    shapeWrap.append(shapeBatHost, shapeIcons);
+    const shapeBot = document.createElement("span"); shapeBot.className = "bat-legend";
+    shapeCell.append(shapeTop, shapeWrap, shapeBot);
+    const shapeBat = createBatSwitch(shapeBatHost, {
+      uid: `bs_${i}`,
+      onClickZone: relY => { state.bands[i].shape = relY < 0.5 ? 0 : 1; syncUI(); }
+    });
+    shapeTop.addEventListener("click", () => { state.bands[i].shape = 0; syncUI(); });
+    shelfIcon.addEventListener("click", () => { state.bands[i].shape = 0; syncUI(); });
+    shapeBot.addEventListener("click", () => { state.bands[i].shape = 1; syncUI(); });
+    bellIcon.addEventListener("click", () => { state.bands[i].shape = 1; syncUI(); });
+
+    togglePair.append(modeCell, shapeCell);
+    tower.appendChild(togglePair);
+
+    // Dials stack
+    const dials = document.createElement("div"); dials.className = "tower-dials";
+
+    const gainGroup = document.createElement("div"); gainGroup.className = "dial-group";
+    const gainCap = document.createElement("span"); gainCap.className = "dial-cap";
+    const gainHost = document.createElement("div");
+    gainGroup.append(gainCap, gainHost);
+    const gainKnob = createContinuousKnob(gainHost, {
+      uid: `gk_${i}`, size: 96, radius: 22, valueNorm: state.bands[i].gain, tickCount: 9,
+      tickLabels: ["0", "·", "20"],
+      onChange: n => { state.bands[i].gain = n; syncUI(); },
+      onReset: () => { state.bands[i].gain = DEFAULTS.bands[i].gain; syncUI(); }
+    });
+
+    const bwGroup = document.createElement("div"); bwGroup.className = "dial-group";
+    const bwCap = document.createElement("span"); bwCap.className = "dial-cap";
+    const bwRow = document.createElement("div"); bwRow.className = "bw-row";
+    const bwL = document.createElement("div"); bwL.className = "bw-glyph";
+    bwL.innerHTML = `<svg width="16" height="10" viewBox="0 0 20 12"><path d="M1,10 C3,2 17,2 19,10" fill="none" stroke="#e9d3a6" stroke-width="1.6" stroke-linecap="round"/></svg><svg width="16" height="10" viewBox="0 0 20 12"><path d="M1,2 L6,2 C10,2 11,10 19,10" fill="none" stroke="#e9d3a6" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    const bwHost = document.createElement("div");
+    const bwR = document.createElement("div"); bwR.className = "bw-glyph";
+    bwR.innerHTML = `<svg width="16" height="10" viewBox="0 0 20 12"><path d="M1,10 L6,10 C8,10 9,2 10,2 C11,2 12,10 14,10 L19,10" fill="none" stroke="#e9d3a6" stroke-width="1.6" stroke-linecap="round"/></svg><svg width="16" height="10" viewBox="0 0 20 12"><path d="M1,2 L4,2 C6,2 7,11 10,11 C13,11 13,7 19,8" fill="none" stroke="#e9d3a6" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    bwRow.append(bwL, bwHost, bwR);
+    bwGroup.append(bwCap, bwRow);
+    const bwKnob = createContinuousKnob(bwHost, {
+      uid: `bk_${i}`, size: 70, radius: 19, valueNorm: state.bands[i].bw, tickCount: 7, accent: "#d4a14c",
+      onChange: n => { state.bands[i].bw = n; syncUI(); },
+      onReset: () => { state.bands[i].bw = DEFAULTS.bands[i].bw; syncUI(); }
+    });
+
+    const freqGroup = document.createElement("div"); freqGroup.className = "dial-group";
+    const freqCap = document.createElement("span"); freqCap.className = "dial-cap";
+    const freqHost = document.createElement("div");
+    freqGroup.append(freqCap, freqHost);
+    const freqDial = createSteppedDial(freqHost, {
+      uid: `fd_${i}`, size: 126, labelRadius: 53, labels: BAND_FREQS[i].map(compactFreq), valueIdx: state.bands[i].freqIdx,
+      onChange: idx => { state.bands[i].freqIdx = idx; syncUI(); },
+      onReset: () => { state.bands[i].freqIdx = DEFAULTS.bands[i].freqIdx; syncUI(); }
+    });
+
+    dials.append(gainGroup, bwGroup, freqGroup);
+    tower.appendChild(dials);
+
+    const readout = document.createElement("div"); readout.className = "tower-readout";
+    tower.appendChild(readout);
+
+    bandRefs.push({
+      tower, led: crown.querySelector(".jewel-dot"), name: crown.querySelector(".tower-name"),
+      modeTop, modeMid, modeBot, modeBat,
+      shapeTop, shapeBot, shelfIcon, bellIcon, shapeBat,
+      gainCap, gainKnob, bwCap, bwKnob, freqCap, freqDial, readout
+    });
+  }
+
+  // Center Citadel Switches
+  const batVoicing = createBatSwitch(document.getElementById("batVoicingHost"), {
+    uid: "cv", onClickZone: () => { state.voicing = state.voicing === 0 ? 1 : 0; syncUI(); }
+  });
+  const batBypass = createBatSwitch(document.getElementById("batBypassHost"), {
+    uid: "cb", onClickZone: () => { state.bypass = !state.bypass; syncUI(); }
+  });
+
+  // Center Citadel 2x2 Master Controls
+  const cellHpf = document.getElementById("cellHpf");
+  const hpfCap = document.createElement("span"); hpfCap.className = "dial-cap";
+  const hpfHost = document.createElement("div"); hpfHost.className = "master-dial-stage";
+  const hpfRead = document.createElement("span"); hpfRead.className = "master-read";
+  cellHpf.append(hpfCap, hpfHost, hpfRead);
+  const hpfDial = createSteppedDial(hpfHost, {
+    uid: "hpfM", size: 94, labels: hpfGrid().map(compactFreq), valueIdx: state.hpfIdx, labelRadius: 50,
+    onChange: idx => { state.hpfIdx = idx; syncUI(); },
+    onReset: () => { state.hpfIdx = DEFAULTS.hpfIdx; syncUI(); }
+  });
+
+  const cellLpf = document.getElementById("cellLpf");
+  const lpfCap = document.createElement("span"); lpfCap.className = "dial-cap";
+  const lpfHost = document.createElement("div"); lpfHost.className = "master-dial-stage";
+  const lpfRead = document.createElement("span"); lpfRead.className = "master-read";
+  cellLpf.append(lpfCap, lpfHost, lpfRead);
+  const lpfDial = createSteppedDial(lpfHost, {
+    uid: "lpfM", size: 94, labels: lpfGrid().map(compactFreq), valueIdx: state.lpfIdx, labelRadius: 50,
+    onChange: idx => { state.lpfIdx = idx; syncUI(); },
+    onReset: () => { state.lpfIdx = DEFAULTS.lpfIdx; syncUI(); }
+  });
+
+  const cellDrive = document.getElementById("cellDrive");
+  const driveCap = document.createElement("span"); driveCap.className = "dial-cap";
+  const driveHost = document.createElement("div"); driveHost.className = "master-dial-stage";
+  const driveRead = document.createElement("span"); driveRead.className = "master-read";
+  cellDrive.append(driveCap, driveHost, driveRead);
+  const driveKnob = createContinuousKnob(driveHost, {
+    uid: "drvM", size: 80, radius: 19, valueNorm: state.tubeDrive, tickCount: 7, accent: "#e05236",
+    tickLabels: ["0", "", "100"],
+    onChange: n => { state.tubeDrive = n; syncUI(); },
+    onReset: () => { state.tubeDrive = DEFAULTS.tubeDrive; syncUI(); }
+  });
+
+  const cellTrim = document.getElementById("cellTrim");
+  const trimCap = document.createElement("span"); trimCap.className = "dial-cap";
+  const trimHost = document.createElement("div"); trimHost.className = "master-dial-stage";
+  const trimRead = document.createElement("span"); trimRead.className = "master-read";
+  cellTrim.append(trimCap, trimHost, trimRead);
+  const trimKnob = createContinuousKnob(trimHost, {
+    uid: "trmM", size: 80, radius: 19, valueNorm: (state.outputTrim + 12) / 24, centerZero: true, tickCount: 7, accent: "#d4a14c",
+    tickLabels: ["-12", "", "+12"],
+    onChange: n => { const db = n * 24 - 12; state.outputTrim = Math.abs(db) < 0.2 ? 0 : Math.round(db * 10) / 10; syncUI(); },
+    onReset: () => { state.outputTrim = DEFAULTS.outputTrim; syncUI(); }
+  });
+
+  // Engraved 24-tick watchmaker chapter ring inside the center medallion
+  function mountMedallionChapter() {
+    const svg = document.getElementById("medallionChapter");
+    if (!svg) return;
+    el("circle", { cx: 28, cy: 28, r: 23.2, fill: "none", stroke: "rgba(232,199,128,0.34)", "stroke-width": 0.65 }, svg);
+    el("circle", { cx: 28, cy: 28, r: 20.4, fill: "none", stroke: "rgba(218,184,118,0.16)", "stroke-width": 0.45 }, svg);
+    for (let i = 0; i < 24; i++) {
+      const ang = i * 15;
+      const major = i % 6 === 0;
+      const [x1, y1] = polar(28, 28, major ? 20.4 : 21.4, ang);
+      const [x2, y2] = polar(28, 28, 23.1, ang);
+      el("line", {
+        x1: x1.toFixed(2), y1: y1.toFixed(2), x2: x2.toFixed(2), y2: y2.toFixed(2),
+        stroke: major ? "rgba(246,220,158,0.68)" : "rgba(232,199,128,0.32)",
+        "stroke-width": major ? 0.9 : 0.55, "stroke-linecap": "round"
+      }, svg);
+    }
+  }
+
+  document.querySelectorAll("#displayToggle button").forEach(btn => {
+    btn.addEventListener("click", () => { state.displayMode = btn.dataset.mode === "specs" ? 1 : 0; syncUI(); });
+  });
+
+  function syncUI() {
+    const d = state.displayMode, isFeel = d === 0, maxDb = maxGainDb();
+    document.getElementById("rackRoot").classList.toggle("is-bypassed", state.bypass);
+    document.querySelectorAll("#displayToggle button").forEach(btn => {
+      const active = (btn.dataset.mode === "feel" && isFeel) || (btn.dataset.mode === "specs" && !isFeel);
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    document.getElementById("plateSub").textContent = isFeel ? "Parallel Tube EQ" : "Parallel Mastering EQ";
+
+    for (let i = 0; i < 4; i++) {
+      const b = state.bands[i], ref = bandRefs[i], isOff = b.mode === 0, isCut = b.mode === 2;
+      const freqHz = BAND_FREQS[i][b.freqIdx];
+      ref.tower.classList.toggle("is-off", isOff);
+      ref.tower.setAttribute("aria-label", `${isFeel ? BAND_NAMES_FEEL[i] : BAND_NAMES_SPECS[i]} band`);
+      ref.led.className = "jewel-dot" + (b.mode === 1 ? " is-boost" : b.mode === 2 ? " is-cut" : "");
+      ref.name.textContent = isFeel ? BAND_NAMES_FEEL[i] : BAND_NAMES_SPECS[i];
+
+      ref.modeTop.textContent = formatMode(1, d);
+      ref.modeMid.textContent = formatMode(0, d);
+      ref.modeBot.textContent = formatMode(2, d);
+      ref.modeTop.className = "bat-legend" + (b.mode === 1 ? " is-lit-boost" : "");
+      ref.modeMid.className = "bat-side-lbl" + (b.mode === 0 ? " is-lit" : "");
+      ref.modeBot.className = "bat-legend" + (b.mode === 2 ? " is-lit-cut" : "");
+      ref.modeBat.setPos(b.mode === 1 ? 1 : b.mode === 2 ? -1 : 0);
+
+      ref.shapeTop.textContent = isFeel ? (i <= 1 ? "Below" : "Above") : "Shelf";
+      ref.shapeBot.textContent = isFeel ? "Around" : "Bell";
+      ref.shapeTop.className = "bat-legend" + (b.shape === 0 ? " is-lit-shape" : "");
+      ref.shapeBot.className = "bat-legend" + (b.shape === 1 ? " is-lit-shape" : "");
+      ref.shelfIcon.classList.toggle("is-active", b.shape === 0);
+      ref.bellIcon.classList.toggle("is-active", b.shape === 1);
+      ref.shapeBat.setPos(b.shape === 0 ? 1 : -1);
+
+      ref.gainCap.textContent = isFeel ? "Amount" : "Gain";
+      ref.gainKnob.update(
+        b.gain,
+        isCut ? "#df9b2e" : "#e05236",
+        isFeel ? ["Flat", "", isCut ? "Deep" : "Heavy"] : ["0", "", String(maxDb)]
+      );
+      ref.bwCap.textContent = isFeel ? "Width" : "Bandwidth";
+      ref.bwKnob.update(b.bw);
+      ref.freqCap.textContent = isFeel ? "Focus" : "Frequency";
+      ref.freqDial.update(b.freqIdx);
+
+      ref.readout.className = "tower-readout" + (isFeel ? " is-feel" : "") + (isOff ? " is-muted" : "");
+      if (isOff) {
+        ref.readout.innerHTML = isFeel ? "Off" : "OUT";
+      } else if (isFeel) {
+        ref.readout.innerHTML = `${formatGain(b.gain, isCut, maxDb, 0)} <span class="sep">·</span> ${formatBw(b.bw, 0)}`;
+      } else {
+        ref.readout.innerHTML = `${formatGain(b.gain, isCut, maxDb, 1)} <span class="sep">·</span> ${formatFreqHz(freqHz)}`;
+      }
+    }
+
+    // Center Citadel switches & master controls
+    document.getElementById("lblVoicing").textContent = isFeel ? "Range" : "Voicing";
+    document.getElementById("valVoicing").textContent = formatVoicing(state.voicing, d);
+    document.getElementById("ledVoicing").className = "jewel-dot " + (state.voicing === 0 ? "is-boost" : "is-cut");
+    batVoicing.setPos(state.voicing === 0 ? 1 : -1);
+
+    const bypVal = document.getElementById("valBypass");
+    bypVal.textContent = formatBypass(state.bypass);
+    bypVal.className = "cit-sw-val" + (state.bypass ? " is-byp" : "");
+    document.getElementById("ledBypass").className = "jewel-dot " + (state.bypass ? "is-boost" : "is-active");
+    batBypass.setPos(state.bypass ? -1 : 1);
+
+    const hg = hpfGrid(), lg = lpfGrid();
+    hpfCap.textContent = isFeel ? "Low Cut" : "HPF";
+    hpfDial.update(state.hpfIdx, hg.map(compactFreq));
+    hpfRead.textContent = formatFilter(hg[state.hpfIdx], true, d);
+    hpfRead.className = "master-read" + (isFeel ? " is-feel" : "") + (hg[state.hpfIdx] === null ? " is-muted" : "");
+
+    lpfCap.textContent = isFeel ? "High Soften" : "LPF";
+    lpfDial.update(state.lpfIdx, lg.map(compactFreq));
+    lpfRead.textContent = formatFilter(lg[state.lpfIdx], false, d);
+    lpfRead.className = "master-read" + (isFeel ? " is-feel" : "") + (lg[state.lpfIdx] === null ? " is-muted" : "");
+
+    driveCap.textContent = isFeel ? "Tube Warmth" : "Tube Drive";
+    driveKnob.update(state.tubeDrive, "#e05236", isFeel ? ["Clean", "", "Hot"] : ["0", "", "100"]);
+    driveRead.textContent = formatTubeDrive(state.tubeDrive, d);
+    driveRead.className = "master-read" + (isFeel ? " is-feel" : "");
+
+    trimCap.textContent = isFeel ? "Output" : "Output Trim";
+    trimKnob.update((state.outputTrim + 12) / 24, "#d4a14c", ["-12", "", "+12"]);
+    trimRead.textContent = formatTrim(state.outputTrim, d);
+    trimRead.className = "master-read" + (isFeel ? " is-feel" : "");
+
+    const glowAmt = state.bypass ? 0.14 : (0.35 + state.tubeDrive * 0.65);
+    const lens = document.getElementById("pilotLens");
+    lens.style.opacity = state.bypass ? "0.3" : "1";
+    lens.style.boxShadow = state.bypass ? "none" : `0 0 ${Math.round(7 + glowAmt * 12)}px rgba(220, 74, 38, ${(0.4 + glowAmt * 0.55).toFixed(2)})`;
+    document.getElementById("tubeHalo").style.opacity = (state.bypass ? 0.12 : glowAmt).toFixed(2);
+    document.getElementById("medallionHalo").style.opacity = (state.bypass ? 0.10 : glowAmt).toFixed(2);
+    document.getElementById("tubeFilaments").style.opacity = (state.bypass ? 0.25 : (0.45 + state.tubeDrive * 0.55)).toFixed(2);
+
+    renderEqCurve();
+  }
+
+  let spLogoSeq = 0;
+  function mountSongPilotLogos() {
+    document.querySelectorAll("[data-sp-logo]").forEach(host => {
+      const id = ++spLogoSeq, cr = `spClipR_${id}`, cs = `spClipS_${id}`;
+      const isGold = host.getAttribute("data-sp-logo") === "gold";
+      const goldDef = isGold
+        ? `<linearGradient id="spGold_${id}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fff2c6"/><stop offset="48%" stop-color="#e8be6a"/><stop offset="100%" stop-color="#b88936"/></linearGradient>`
+        : "";
+      const fillAttr = isGold ? `url(#spGold_${id})` : "currentColor";
+      host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 18 84 60" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" fill="${fillAttr}" style="display:block">`
+        + `<defs>${goldDef}<clipPath id="${cr}"><path d="M 49 20 L 80 20 L 80 63 L 49 63 Z"/></clipPath><clipPath id="${cs}"><path d="M 35 45 L 53 45 L 53 75 L 35 75 Z"/></clipPath></defs>`
+        + `<path d="M 63.15625 50.492188 C 61.394531 51.3125 59.289062 52.25 56.792969 53.328125 C 55.3125 53.96875 54.285156 55.566406 53.628906 57.003906 C 53.226562 57.878906 52.914062 58.785156 52.683594 59.722656 C 53.734375 58.472656 55.808594 57.4375 58.238281 56.359375 C 60.667969 55.28125 63.457031 54.160156 65.9375 52.742188 C 67.753906 51.703125 69.03125 50.5 69.855469 49.308594 C 70.679688 48.121094 71.054688 46.941406 71.070312 45.949219 C 70.785156 46.433594 69.710938 47.199219 67.460938 48.386719 C 66.335938 48.976562 64.914062 49.675781 63.15625 50.492188 Z"/>`
+        + `<path d="M 69.609375 41.582031 C 68.398438 42.226562 66.953125 42.945312 65.222656 43.773438 C 65.023438 43.867188 64.820312 43.964844 64.613281 44.0625 C 62.582031 45.03125 60.1875 46.148438 57.363281 47.453125 C 55.898438 48.128906 54.945312 49.605469 54.359375 50.9375 C 53.996094 51.769531 53.722656 52.632812 53.542969 53.523438 C 53.972656 53.128906 55.15625 52.417969 55.789062 52.078125 C 57.253906 51.285156 58.789062 50.601562 60.304688 49.917969 C 61.546875 49.355469 62.761719 48.816406 63.941406 48.277344 C 65.828125 47.410156 67.597656 46.554688 69.273438 45.605469 C 69.601562 45.421875 69.921875 45.234375 70.230469 45.042969 C 71.875 44.023438 72.988281 42.761719 73.714844 41.511719 C 74.5 40.167969 74.832031 38.835938 74.851562 37.804688 C 74.226562 38.761719 72.941406 39.75 70.554688 41.070312 C 70.257812 41.234375 69.941406 41.40625 69.609375 41.582031 Z"/>`
+        + `<path d="M 66.558594 37.410156 C 64.15625 38.578125 61.308594 39.9375 57.929688 41.578125 C 54.929688 43.03125 54.40625 47.324219 54.40625 47.324219 C 54.835938 47.042969 56.613281 46.117188 57.144531 45.871094 C 60.832031 44.167969 63.859375 42.816406 66.523438 41.5625 C 69.183594 40.308594 71.484375 39.148438 73.71875 37.835938 C 75.613281 36.714844 76.828125 35.207031 77.578125 33.714844 C 78.328125 32.21875 78.609375 30.734375 78.632812 29.664062 C 77.53125 31.292969 75.738281 32.632812 72.527344 34.386719 C 70.921875 35.261719 68.960938 36.242188 66.558594 37.410156 Z"/>`
+        + `<g clip-path="url(#${cr})"><path d="M 78.957031 20.570312 C 79.410156 22.851562 74.839844 26.808594 56.085938 36.40625 C 50.335938 39.347656 49.3125 42.082031 49.378906 47.167969 C 49.4375 51.464844 50.015625 60.851562 50.125 62.449219 C 51.460938 60.792969 52.335938 50.984375 52.703125 47.769531 C 53.070312 44.558594 53.144531 42.210938 57.296875 40.191406 C 68.90625 34.550781 74.105469 31.703125 75.992188 30.257812 C 81.710938 25.871094 78.957031 20.570312 78.957031 20.570312 Z"/></g>`
+        + `<path d="M 35.996094 52.191406 C 37.863281 52.726562 40.085938 53.324219 42.71875 54 C 44.28125 54.402344 45.546875 55.820312 46.421875 57.140625 C 46.953125 57.941406 47.402344 58.789062 47.777344 59.675781 C 46.542969 58.605469 44.332031 57.90625 41.765625 57.21875 C 39.195312 56.53125 36.269531 55.863281 33.597656 54.847656 C 31.640625 54.105469 30.191406 53.117188 29.191406 52.066406 C 28.191406 51.019531 27.636719 49.914062 27.46875 48.9375 C 27.824219 49.371094 29.007812 49.960938 31.414062 50.78125 C 32.617188 51.191406 34.128906 51.65625 35.996094 52.191406 Z"/>`
+        + `<path d="M 28.230469 44.398438 C 29.527344 44.84375 31.066406 45.328125 32.902344 45.875 C 33.117188 45.9375 33.332031 46.003906 33.550781 46.070312 C 35.707031 46.707031 38.246094 47.441406 41.242188 48.285156 C 42.792969 48.722656 43.964844 50.035156 44.75 51.261719 C 45.242188 52.027344 45.644531 52.835938 45.960938 53.6875 C 45.476562 53.363281 44.195312 52.847656 43.519531 52.609375 C 41.949219 52.054688 40.324219 51.617188 38.722656 51.179688 C 37.40625 50.820312 36.121094 50.476562 34.871094 50.125 C 32.875 49.5625 30.992188 48.992188 29.1875 48.320312 C 28.835938 48.1875 28.492188 48.050781 28.152344 47.910156 C 26.371094 47.160156 25.074219 46.085938 24.164062 44.964844 C 23.179688 43.757812 22.644531 42.496094 22.464844 41.484375 C 23.230469 42.328125 24.65625 43.105469 27.214844 44.035156 C 27.535156 44.15625 27.875 44.273438 28.230469 44.398438 Z"/>`
+        + `<path d="M 30.59375 39.800781 C 33.148438 40.578125 36.171875 41.480469 39.765625 42.570312 C 42.957031 43.539062 44.140625 47.699219 44.140625 47.699219 C 43.675781 47.488281 41.773438 46.851562 41.210938 46.691406 C 37.304688 45.582031 34.101562 44.71875 31.277344 43.894531 C 28.449219 43.070312 26 42.285156 23.589844 41.335938 C 21.542969 40.523438 20.105469 39.226562 19.132812 37.863281 C 18.160156 36.503906 17.652344 35.082031 17.460938 34.027344 C 18.800781 35.46875 20.78125 36.511719 24.226562 37.742188 C 25.949219 38.355469 28.039062 39.019531 30.59375 39.800781 Z"/>`
+        + `<path d="M 15.722656 25.097656 C 15.632812 27.417969 20.761719 30.617188 40.785156 37.175781 C 46.917969 39.183594 48.355469 41.726562 49.082031 46.761719 C 49.695312 51.011719 50.585938 60.375 50.726562 61.96875 C 49.152344 60.542969 46.757812 50.992188 45.894531 47.875 C 45.03125 44.757812 44.589844 42.449219 40.175781 41.101562 C 27.828125 37.339844 22.25 35.339844 20.160156 34.203125 C 13.828125 30.761719 15.722656 25.097656 15.722656 25.097656 Z"/>`
+        + `<g clip-path="url(#${cs})"><path d="M 50.878906 67.566406 C 50.675781 70.089844 48.648438 72.652344 45.589844 73.902344 C 41.636719 75.515625 37.457031 74.324219 36.253906 71.242188 C 35.050781 68.160156 37.28125 64.351562 41.234375 62.738281 C 43.660156 61.746094 47.148438 61.890625 49.003906 62.800781 L 51.617188 29.644531 L 53.757812 29.808594 Z"/></g>`
+        + `</svg>`;
+    });
+  }
+
+  const aboutOverlay = document.getElementById("aboutOverlay");
+  const openAbout = () => { aboutOverlay.hidden = false; };
+  const closeAbout = () => { aboutOverlay.hidden = true; };
+  document.getElementById("btnAbout").addEventListener("click", openAbout);
+  document.getElementById("btnCrestAbout").addEventListener("click", openAbout);
+  document.getElementById("btnMedallionAbout").addEventListener("click", openAbout);
+  document.getElementById("btnAboutClose").addEventListener("click", closeAbout);
+  document.getElementById("btnAboutCloseX").addEventListener("click", closeAbout);
+  aboutOverlay.addEventListener("click", e => { if (e.target === aboutOverlay) closeAbout(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !aboutOverlay.hidden) closeAbout(); });
+  if ((document.body.getAttribute("data-initial-about") || "").toLowerCase() === "open" || (window.location.hash || "").toLowerCase() === "#about") openAbout();
+
+  mountMedallionChapter();
+  mountSongPilotLogos();
+  syncUI();
+})();
+</script>
+</body>
+</html>

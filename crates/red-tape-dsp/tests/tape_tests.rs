@@ -1,0 +1,70 @@
+use red_tape_dsp::{RedTapeDsp, TapeParams};
+use std::f64::consts::PI;
+
+fn sine(sr: f64, freq: f64, amp: f64, len: usize) -> (Vec<f32>, Vec<f32>) {
+    let l: Vec<f32> = (0..len).map(|i| (amp * (2.0 * PI * freq * i as f64 / sr).sin()) as f32).collect();
+    let r = l.clone();
+    (l, r)
+}
+
+fn rms(x: &[f32]) -> f64 {
+    (x.iter().map(|&s| (s as f64) * (s as f64)).sum::<f64>() / x.len() as f64).sqrt()
+}
+
+fn harm_db(sig: &[f32], sr: f64, f0: f64, order: usize) -> f64 {
+    let n = sig.len();
+    let goertzel = |f: f64| -> f64 {
+        let (mut re, mut im) = (0.0_f64, 0.0_f64);
+        for (i, &s) in sig.iter().enumerate() {
+            let w = 0.5 * (1.0 - (2.0 * PI * i as f64 / n as f64).cos());
+            let ph = 2.0 * PI * f * i as f64 / sr;
+            re += (s as f64) * w * ph.cos();
+            im -= (s as f64) * w * ph.sin();
+        }
+        (re * re + im * im).sqrt()
+    };
+    20.0 * (goertzel(f0 * order as f64).max(1e-12) / goertzel(f0).max(1e-12)).log10()
+}
+
+#[test]
+fn bypass_is_bit_transparent() {
+    let sr = 48_000.0;
+    let (dl, dr) = sine(sr, 440.0, 0.3, 4096);
+    let (mut l, mut r) = (dl.clone(), dr.clone());
+    let mut dsp = RedTapeDsp::new(sr);
+    dsp.set_params(TapeParams { gain_db: 18.0, bias_db: -4.0, bypass: true, ..Default::default() });
+    dsp.snap_smoothers();
+    dsp.process_stereo(&mut l, &mut r);
+    for i in 0..l.len() {
+        assert!((l[i] - dl[i]).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn gain_and_underbias_raise_tape_harmonics() {
+    let sr = 48_000.0;
+    let run = |gain_db: f64, bias_db: f64| {
+        let (mut l, mut r) = sine(sr, 1000.0, 0.25, 24_000);
+        let mut dsp = RedTapeDsp::new(sr);
+        dsp.set_params(TapeParams { gain_db, bias_db, ..Default::default() });
+        dsp.snap_smoothers();
+        dsp.process_stereo(&mut l, &mut r);
+        harm_db(&l[8000..], sr, 1000.0, 3)
+    };
+    assert!(run(12.0, 0.0) > run(-6.0, 0.0) + 6.0);
+    assert!(run(8.0, -3.5) > run(8.0, 5.0) + 3.0);
+}
+
+#[test]
+fn hf_knob_lifts_top_end() {
+    let sr = 48_000.0;
+    let run = |hf_db: f64| {
+        let (mut l, mut r) = sine(sr, 12_000.0, 0.1, 16_000);
+        let mut dsp = RedTapeDsp::new(sr);
+        dsp.set_params(TapeParams { hf_db, ..Default::default() });
+        dsp.snap_smoothers();
+        dsp.process_stereo(&mut l, &mut r);
+        rms(&l[4000..])
+    };
+    assert!(run(8.0) > run(0.0) * 1.4);
+}

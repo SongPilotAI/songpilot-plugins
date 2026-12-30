@@ -1,0 +1,17 @@
+[package]
+name = "channel-nine-dsp"
+description = "Channel Nine classic class-A console equalizer DSP core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+sp-dsp = { path = "../sp-dsp" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[[bin]]
+name = "cn-render"
+path = "src/bin/cn_render.rs"

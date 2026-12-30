@@ -1,0 +1,24 @@
+[package]
+name = "glue-factory"
+description = "Glue Factory stereo VCA bus compressor (CLAP/VST3/AUv2)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+glue-factory-dsp = { path = "../glue-factory-dsp" }
+sp-gui = { path = "../sp-gui" }
+clack-plugin = "0.2.0"
+clack-extensions = { version = "0.2.0", features = ["clack-plugin", "audio-ports",
+    "gui", "latency", "params", "state", "tail"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+clap-wrapper = { version = "0.18.0", default-features = false, features = ["vst3", "parallel"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+clap-wrapper = { version = "0.18.0", default-features = false, features = ["vst3", "auv2", "parallel"] }

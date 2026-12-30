@@ -1,0 +1,546 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+      - uses: Swatinem/rust-cache@v2
+      - name: License audit & tests
+        run: |
+          python3 scripts/check_licenses.py
+          cargo test --workspace
+      - name: Build release
+        run: cargo build --release --workspace
+      - name: Package plugins and SongPilot Audio Manager (Linux / Omarchy)
+        env:
+          ARCH: amd64
+          RELEASE: "1"
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          export VERSION
+          ./packaging/linux/bundle.sh --out-dir dist/linux --version "$VERSION" \
+            --tarball "dist/songpilot-plugins-${VERSION}-linux-x86_64.tar.gz"
+          curl -fsSL "https://github.com/goreleaser/nfpm/releases/download/v2.41.3/nfpm_2.41.3_Linux_x86_64.tar.gz" | tar -xz -C /tmp nfpm
+          /tmp/nfpm package -f packaging/nfpm.yaml -p deb -t dist/
+          /tmp/nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
+          /tmp/nfpm package -f packaging/nfpm.yaml -p archlinux -t dist/
+
+          # SongPilot Audio Manager tarball + .deb/.rpm/.pkg.tar.zst
+          MSTAGE="dist/manager-linux"
+          mkdir -p "$MSTAGE"
+          cp target/release/songpilot-audio-manager "$MSTAGE/"
+          cp packaging/linux/install-manager.sh "$MSTAGE/"
+          cp LICENSE "$MSTAGE/"
+          chmod 0755 "$MSTAGE/songpilot-audio-manager" "$MSTAGE/install-manager.sh"
+          tar -C "$MSTAGE" -czf "dist/songpilot-audio-manager-${VERSION}-linux-x86_64.tar.gz" .
+          /tmp/nfpm package -f packaging/nfpm-manager.yaml -p deb -t dist/
+          /tmp/nfpm package -f packaging/nfpm-manager.yaml -p rpm -t dist/
+          /tmp/nfpm package -f packaging/nfpm-manager.yaml -p archlinux -t dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-assets
+          path: |
+            dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.zst
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Import Apple signing certificate (optional)
+        env:
+          APPLE_DEVELOPER_ID_CERT_B64: ${{ secrets.APPLE_DEVELOPER_ID_CERT_B64 }}
+          APPLE_DEVELOPER_ID_CERT_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_CERT_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          if [ -z "${APPLE_DEVELOPER_ID_CERT_B64:-}" ] || [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "Apple Developer ID secrets not configured; falling back to ad-hoc signing."
+            exit 0
+          fi
+          CERT_PATH="$RUNNER_TEMP/sp-dev-id.p12"
+          KC_PATH="$RUNNER_TEMP/build-signing.keychain-db"
+          KC_PASS="$(uuidgen)"
+          echo "$APPLE_DEVELOPER_ID_CERT_B64" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KC_PASS" "$KC_PATH"
+          security set-keychain-settings -lut 21600 "$KC_PATH"
+          security unlock-keychain -p "$KC_PASS" "$KC_PATH"
+          security import "$CERT_PATH" -P "$APPLE_DEVELOPER_ID_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KC_PASS" "$KC_PATH"
+          security list-keychain -d user -s "$KC_PATH" login.keychain-db
+          echo "MACOS_SIGNING_READY=1" >> "$GITHUB_ENV"
+      - name: Build Universal macOS plugins + AUv2 + Audio Manager
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          cargo build --release --workspace --target aarch64-apple-darwin
+          cargo build --release --workspace --target x86_64-apple-darwin
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          if [ "${MACOS_SIGNING_READY:-}" = "1" ] && [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            SIGN_ARGS=(--force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY")
+          else
+            SIGN_ARGS=(--force --deep --sign -)
+          fi
+          MAJOR=$(echo "$VERSION" | cut -d. -f1)
+          MINOR=$(echo "$VERSION" | cut -d. -f2)
+          PATCH=$(echo "$VERSION" | cut -d. -f3 | cut -d- -f1)
+          AU_VER=$((MAJOR * 65536 + MINOR * 256 + PATCH))
+          STAGE="dist/macos"
+          mkdir -p "$STAGE/clap" "$STAGE/vst3" "$STAGE/au"
+          for entry in \
+            "libpassive_aggressive.dylib:PassiveAggressive:paeq:Passive Aggressive" \
+            "libpanic_attack.dylib:PanicAttack:pkdy:Panic Attack" \
+            "libuncultured.dylib:Uncultured:uc2t:Uncultured" \
+            "libred_tape.dylib:RedTape:rtmb:Red Tape" \
+            "libdead_weight.dylib:DeadWeight:dw3l:Dead Weight" \
+            "libheavy_cream.dylib:HeavyCream:hc2m:Heavy Cream" \
+            "libglue_factory.dylib:GlueFactory:gfbv:Glue Factory" \
+            "libshort_fuse.dylib:ShortFuse:sffl:Short Fuse" \
+            "liblow_blow.dylib:LowBlow:lbpe:Low Blow" \
+            "libblue_collar.dylib:BlueCollar:bcol:Blue Collar" \
+            "libchannel_nine.dylib:ChannelNine:cn3c:Channel Nine"
+          do
+            DYLIB=$(echo "$entry" | cut -d: -f1)
+            NAME=$(echo "$entry" | cut -d: -f2)
+            SUBTYPE=$(echo "$entry" | cut -d: -f3)
+            DISPLAY=$(echo "$entry" | cut -d: -f4)
+            mkdir -p "$STAGE/tmp"
+            lipo -create \
+              "target/aarch64-apple-darwin/release/$DYLIB" \
+              "target/x86_64-apple-darwin/release/$DYLIB" \
+              -output "$STAGE/tmp/$NAME"
+            # CLAP bundle
+            mkdir -p "$STAGE/clap/${NAME}.clap/Contents/MacOS"
+            cp "$STAGE/tmp/$NAME" "$STAGE/clap/${NAME}.clap/Contents/MacOS/${NAME}"
+            printf 'BNDL????' > "$STAGE/clap/${NAME}.clap/Contents/PkgInfo"
+            cat > "$STAGE/clap/${NAME}.clap/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>${NAME}</string>
+            <key>CFBundleIdentifier</key><string>ai.songpilot.${SUBTYPE}.clap</string>
+            <key>CFBundleName</key><string>${DISPLAY}</string>
+            <key>CFBundlePackageType</key><string>BNDL</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+          </dict></plist>
+          EOF
+            # VST3 bundle
+            mkdir -p "$STAGE/vst3/${NAME}.vst3/Contents/MacOS"
+            cp "$STAGE/tmp/$NAME" "$STAGE/vst3/${NAME}.vst3/Contents/MacOS/${NAME}"
+            printf 'BNDL????' > "$STAGE/vst3/${NAME}.vst3/Contents/PkgInfo"
+            cat > "$STAGE/vst3/${NAME}.vst3/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>${NAME}</string>
+            <key>CFBundleIdentifier</key><string>ai.songpilot.${SUBTYPE}.vst3</string>
+            <key>CFBundleName</key><string>${DISPLAY}</string>
+            <key>CFBundlePackageType</key><string>BNDL</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+          </dict></plist>
+          EOF
+            # AUv2 bundle (.component) for Logic Pro and GarageBand
+            mkdir -p "$STAGE/au/${NAME}.component/Contents/MacOS"
+            cp "$STAGE/tmp/$NAME" "$STAGE/au/${NAME}.component/Contents/MacOS/${NAME}"
+            printf 'BNDL????' > "$STAGE/au/${NAME}.component/Contents/PkgInfo"
+            cat > "$STAGE/au/${NAME}.component/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>${NAME}</string>
+            <key>CFBundleIdentifier</key><string>ai.songpilot.${SUBTYPE}.au</string>
+            <key>CFBundleName</key><string>${DISPLAY}</string>
+            <key>CFBundlePackageType</key><string>BNDL</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>AudioComponents</key>
+            <array>
+              <dict>
+                <key>name</key><string>SongPilot: ${DISPLAY}</string>
+                <key>description</key><string>${DISPLAY}</string>
+                <key>factoryFunction</key><string>GetPluginFactoryAUV2</string>
+                <key>manufacturer</key><string>SgPl</string>
+                <key>subtype</key><string>${SUBTYPE}</string>
+                <key>type</key><string>aufx</string>
+                <key>version</key><integer>${AU_VER}</integer>
+                <key>sandboxSafe</key><true/>
+              </dict>
+            </array>
+          </dict></plist>
+          EOF
+            codesign "${SIGN_ARGS[@]}" "$STAGE/clap/${NAME}.clap"
+            codesign "${SIGN_ARGS[@]}" "$STAGE/vst3/${NAME}.vst3"
+            codesign "${SIGN_ARGS[@]}" "$STAGE/au/${NAME}.component"
+            if [ "${MACOS_SIGNING_READY:-}" = "1" ]; then
+              codesign --verify --deep --strict --verbose=2 "$STAGE/clap/${NAME}.clap"
+              codesign --verify --deep --strict --verbose=2 "$STAGE/vst3/${NAME}.vst3"
+              codesign --verify --deep --strict --verbose=2 "$STAGE/au/${NAME}.component"
+            fi
+          done
+          rm -rf "$STAGE/tmp"
+
+          # SongPilot Audio Manager universal .app bundle
+          MSTAGE="dist/manager-macos"
+          APP="$MSTAGE/SongPilot Audio Manager.app"
+          mkdir -p "$APP/Contents/MacOS"
+          lipo -create \
+            "target/aarch64-apple-darwin/release/songpilot-audio-manager" \
+            "target/x86_64-apple-darwin/release/songpilot-audio-manager" \
+            -output "$APP/Contents/MacOS/songpilot-audio-manager"
+          chmod 0755 "$APP/Contents/MacOS/songpilot-audio-manager"
+          printf 'APPL????' > "$APP/Contents/PkgInfo"
+          cat > "$APP/Contents/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleExecutable</key><string>songpilot-audio-manager</string>
+            <key>CFBundleIdentifier</key><string>ai.songpilot.audio-manager</string>
+            <key>CFBundleName</key><string>SongPilot Audio Manager</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+            <key>CFBundleVersion</key><string>${VERSION}</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+          </dict></plist>
+          EOF
+          codesign "${SIGN_ARGS[@]}" "$APP"
+          if [ "${MACOS_SIGNING_READY:-}" = "1" ]; then
+            codesign --verify --deep --strict --verbose=2 "$APP"
+          fi
+          cp LICENSE "$MSTAGE/"
+          ditto -c -k --sequesterRsrc "$MSTAGE" "dist/songpilot-audio-manager-${VERSION}-macos-universal.zip"
+      - name: Validate AUv2 bundles with Apple auval
+        run: |
+          mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
+          cp -R dist/macos/au/*.component "$HOME/Library/Audio/Plug-Ins/Components/"
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          sleep 2
+          for SUBTYPE in paeq pkdy uc2t rtmb dw3l hc2m gfbv sffl lbpe bcol cn3c; do
+            echo "=== auval aufx ${SUBTYPE} SgPl ==="
+            auval -v aufx "${SUBTYPE}" SgPl
+          done
+      - name: Zip Universal macOS plugin suite
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          cp LICENSE README.md dist/macos/
+          ditto -c -k --sequesterRsrc dist/macos "dist/songpilot-plugins-${VERSION}-macos-universal.zip"
+      - name: Notarize and staple macOS release archives (optional)
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          if [ "${MACOS_SIGNING_READY:-}" != "1" ] || [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_TEAM_ID:-}" ] || [ -z "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]; then
+            echo "macOS notarization credentials not configured; skipping notarization."
+            exit 0
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          MGR_ZIP="dist/songpilot-audio-manager-${VERSION}-macos-universal.zip"
+          PLG_ZIP="dist/songpilot-plugins-${VERSION}-macos-universal.zip"
+
+          notarize_and_verify() {
+            local archive="$1"
+            local out_json="$RUNNER_TEMP/notary-$(basename "$archive").json"
+            xcrun notarytool submit "$archive" \
+              --apple-id "$APPLE_ID" \
+              --team-id "$APPLE_TEAM_ID" \
+              --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+              --wait \
+              --output-format json > "$out_json"
+            cat "$out_json"
+            python3 - "$out_json" "$APPLE_ID" "$APPLE_TEAM_ID" "$APPLE_APP_SPECIFIC_PASSWORD" <<'PY'
+          import json, subprocess, sys
+          data = json.load(open(sys.argv[1]))
+          status = data.get("status")
+          sub_id = data.get("id")
+          if status != "Accepted":
+              if sub_id:
+                  subprocess.run([
+                      "xcrun", "notarytool", "log", sub_id,
+                      "--apple-id", sys.argv[2],
+                      "--team-id", sys.argv[3],
+                      "--password", sys.argv[4],
+                  ], check=False)
+              raise SystemExit(f"Notarization failed with status={status!r} id={sub_id!r}")
+          print(f"Notarization Accepted: {sub_id}")
+          PY
+          }
+
+          notarize_and_verify "$MGR_ZIP"
+          xcrun stapler staple "dist/manager-macos/SongPilot Audio Manager.app"
+          xcrun stapler validate "dist/manager-macos/SongPilot Audio Manager.app"
+          rm -f "$MGR_ZIP"
+          ditto -c -k --sequesterRsrc dist/manager-macos "$MGR_ZIP"
+
+          notarize_and_verify "$PLG_ZIP"
+          for bundle in dist/macos/clap/*.clap dist/macos/vst3/*.vst3 dist/macos/au/*.component; do
+            xcrun stapler staple "$bundle"
+            xcrun stapler validate "$bundle"
+          done
+          rm -f "$PLG_ZIP"
+          ditto -c -k --sequesterRsrc dist/macos "$PLG_ZIP"
+      - name: Clean up Apple signing keychain
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/build-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/sp-dev-id.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-assets
+          path: dist/*macos-universal.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.1"
+      - uses: Swatinem/rust-cache@v2
+      - name: Build Windows x64 release
+        run: cargo build --release --workspace
+      - name: Stage Windows CLAP, VST3, and Audio Manager
+        id: stage
+        shell: pwsh
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          if (-not $version -or $version -eq "main") { $version = "0.3.2" }
+          $stage = "dist\windows"
+          New-Item -ItemType Directory -Force -Path "$stage\clap", "$stage\vst3" | Out-Null
+          $map = @{
+            "passive_aggressive.dll" = "PassiveAggressive"
+            "panic_attack.dll"       = "PanicAttack"
+            "uncultured.dll"         = "Uncultured"
+            "red_tape.dll"           = "RedTape"
+            "dead_weight.dll"        = "DeadWeight"
+            "heavy_cream.dll"        = "HeavyCream"
+            "glue_factory.dll"       = "GlueFactory"
+            "short_fuse.dll"         = "ShortFuse"
+            "low_blow.dll"           = "LowBlow"
+            "blue_collar.dll"        = "BlueCollar"
+            "channel_nine.dll"       = "ChannelNine"
+          }
+          foreach ($kv in $map.GetEnumerator()) {
+            $src = "target\release\$($kv.Key)"
+            $name = $kv.Value
+            Copy-Item $src "$stage\clap\$name.clap"
+            $vstDir = "$stage\vst3\$name.vst3\Contents\x86_64-win"
+            New-Item -ItemType Directory -Force -Path $vstDir | Out-Null
+            Copy-Item $src "$vstDir\$name.vst3"
+          }
+          $mgrExe = "dist\songpilot-audio-manager-$version-windows-x86_64.exe"
+          Copy-Item "target\release\songpilot-audio-manager.exe" $mgrExe
+
+          $azureReady = (
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SUBSCRIPTION_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SIGNING_ENDPOINT) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SIGNING_ACCOUNT) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SIGNING_PROFILE)
+          )
+          $val = if ($azureReady) { "true" } else { "false" }
+          "azure_ready=$val" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Windows staging complete. azure_ready=$val"
+      - name: Azure login (OIDC)
+        if: steps.stage.outputs.azure_ready == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign Windows binaries with Azure Artifact Signing
+        if: steps.stage.outputs.azure_ready == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          files-folder: dist
+          files-folder-filter: exe,clap,vst3
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Fallback PFX sign, verify signatures, and zip Windows assets
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX_B64: ${{ secrets.WINDOWS_CERT_PFX_B64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          AZURE_READY: ${{ steps.stage.outputs.azure_ready }}
+          PKG_VERSION: ${{ steps.stage.outputs.version }}
+        run: |
+          $version = $env:PKG_VERSION
+          $stage = "dist\windows"
+          $mgrExe = "dist\songpilot-audio-manager-$version-windows-x86_64.exe"
+          $toSign = @(
+            Get-ChildItem "$stage\clap" -File -Filter "*.clap" | Select-Object -ExpandProperty FullName
+            Get-ChildItem "$stage\vst3" -Recurse -File -Filter "*.vst3" | Select-Object -ExpandProperty FullName
+            $mgrExe
+          )
+
+          if ($env:AZURE_READY -eq "true") {
+            foreach ($bin in $toSign) {
+              $sig = Get-AuthenticodeSignature $bin
+              if ($sig.Status -ne "Valid") {
+                throw "Expected Valid Authenticode signature on $bin after Azure Artifact Signing, got $($sig.Status): $($sig.StatusMessage)"
+              }
+            }
+            Write-Host "Verified $($toSign.Count) Azure-signed Windows binaries."
+          } elseif ($env:WINDOWS_CERT_PFX_B64 -and $env:WINDOWS_CERT_PASSWORD) {
+            $pfxPath = Join-Path $env:TEMP "sp-sign.pfx"
+            $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
+              Where-Object { $_.FullName -like "*\x64\*" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+            if (-not $signtool) { throw "signtool.exe not found" }
+            try {
+              [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_B64))
+              foreach ($bin in $toSign) {
+                & $signtool sign /f $pfxPath /p $env:WINDOWS_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $bin
+                if ($LASTEXITCODE -ne 0) { throw "signtool failed for $bin" }
+                $sig = Get-AuthenticodeSignature $bin
+                if ($sig.Status -ne "Valid") {
+                  throw "Expected Valid Authenticode signature on $bin after signtool, got $($sig.Status): $($sig.StatusMessage)"
+                }
+              }
+              Write-Host "Verified $($toSign.Count) PFX-signed Windows binaries."
+            } finally {
+              Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
+            }
+          } else {
+            Write-Host "Windows signing secrets not configured; packaging unsigned binaries."
+          }
+
+          Copy-Item LICENSE, README.md $stage
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\songpilot-plugins-$version-windows-x86_64.zip" -Force
+
+          # SongPilot Audio Manager standalone exe + zip
+          $mStage = "dist\manager-windows"
+          New-Item -ItemType Directory -Force -Path $mStage | Out-Null
+          Copy-Item $mgrExe "$mStage\songpilot-audio-manager.exe"
+          Copy-Item LICENSE $mStage
+          Compress-Archive -Path "$mStage\*" -DestinationPath "dist\songpilot-audio-manager-$version-windows-x86_64.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-assets
+          path: |
+            dist/*windows-x86_64.zip
+            dist/*windows-x86_64.exe
+
+  publish:
+    needs: [build-linux, build-macos, build-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt and manifest.json
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cd release-assets
+          sha256sum * > /tmp/SHA256SUMS
+          cp /tmp/SHA256SUMS SHA256SUMS
+          cp /tmp/SHA256SUMS SHA256SUMS.txt
+          rm -f /tmp/SHA256SUMS
+          cat SHA256SUMS
+          VERSION="$VERSION" python3 - <<'PY'
+          import datetime, json, os
+          from pathlib import Path
+
+          ver = os.environ["VERSION"]
+          base = f"https://github.com/SongPilotAI/songpilot-plugins/releases/download/v{ver}"
+          sums = {}
+          for line in Path("SHA256SUMS.txt").read_text().splitlines():
+              parts = line.split()
+              if len(parts) >= 2:
+                  sums[parts[1].lstrip("*")] = parts[0]
+
+          def asset(name):
+              p = Path(name)
+              if not p.exists() or name not in sums:
+                  return None
+              return {
+                  "filename": name,
+                  "url": f"{base}/{name}",
+                  "sha256": sums[name],
+                  "size_bytes": p.stat().st_size,
+              }
+
+          plugin_assets = {
+              "linux-x86_64": asset(f"songpilot-plugins-{ver}-linux-x86_64.tar.gz"),
+              "linux-arch": asset(f"songpilot-plugins-{ver}-1-x86_64.pkg.tar.zst"),
+              "linux-deb": asset(f"songpilot-plugins_{ver}-1_amd64.deb"),
+              "linux-rpm": asset(f"songpilot-plugins-{ver}-1.x86_64.rpm"),
+              "macos-universal": asset(f"songpilot-plugins-{ver}-macos-universal.zip"),
+              "windows-x86_64": asset(f"songpilot-plugins-{ver}-windows-x86_64.zip"),
+          }
+          manager_assets = {
+              "linux-x86_64": asset(f"songpilot-audio-manager-{ver}-linux-x86_64.tar.gz"),
+              "linux-arch": asset(f"songpilot-audio-manager-{ver}-1-x86_64.pkg.tar.zst"),
+              "linux-deb": asset(f"songpilot-audio-manager_{ver}-1_amd64.deb"),
+              "linux-rpm": asset(f"songpilot-audio-manager-{ver}-1.x86_64.rpm"),
+              "macos-universal": asset(f"songpilot-audio-manager-{ver}-macos-universal.zip"),
+              "windows-x86_64": asset(f"songpilot-audio-manager-{ver}-windows-x86_64.zip"),
+              "windows-x86_64-exe": asset(f"songpilot-audio-manager-{ver}-windows-x86_64.exe"),
+          }
+          manifest = {
+              "version": ver,
+              "released_at": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
+              "release_url": f"https://github.com/SongPilotAI/songpilot-plugins/releases/tag/v{ver}",
+              "plugins": [
+                  {"id": "passive-aggressive", "name": "Passive Aggressive", "bundle": "PassiveAggressive", "category": "Mastering EQ", "code": "PA-4P"},
+                  {"id": "panic-attack", "name": "Panic Attack", "bundle": "PanicAttack", "category": "Compressor", "code": "PK-1N"},
+                  {"id": "uncultured", "name": "Uncultured", "bundle": "Uncultured", "category": "Tube Saturator", "code": "UC-2T"},
+                  {"id": "red-tape", "name": "Red Tape", "bundle": "RedTape", "category": "Tape Saturator", "code": "RT-MB"},
+                  {"id": "dead-weight", "name": "Dead Weight", "bundle": "DeadWeight", "category": "Mastering EQ", "code": "DW-3L"},
+                  {"id": "heavy-cream", "name": "Heavy Cream", "bundle": "HeavyCream", "category": "EQ + Bus Comp", "code": "HC-2M"},
+                  {"id": "glue-factory", "name": "Glue Factory", "bundle": "GlueFactory", "category": "Bus Compressor", "code": "GF-BV"},
+                  {"id": "short-fuse", "name": "Short Fuse", "bundle": "ShortFuse", "category": "FET Limiter", "code": "SF-FL"},
+                  {"id": "low-blow", "name": "Low Blow", "bundle": "LowBlow", "category": "Program EQ", "code": "LB-PE"},
+                  {"id": "blue-collar", "name": "Blue Collar", "bundle": "BlueCollar", "category": "Optical Leveler", "code": "BC-OL"},
+                  {"id": "channel-nine", "name": "Channel Nine", "bundle": "ChannelNine", "category": "Console EQ", "code": "CN-3C"},
+              ],
+              "plugin_assets": {k: v for k, v in plugin_assets.items() if v is not None},
+              "manager_assets": {k: v for k, v in manager_assets.items() if v is not None},
+          }
+          Path("manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+          cat manifest.json
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
