@@ -1,6 +1,8 @@
 # Code Signing & Notarization
 
-The release workflow in `.github/workflows/release.yml` automatically signs and notarizes macOS and Windows release artifacts whenever the corresponding repository secrets are configured in GitHub (`Settings > Secrets and variables > Actions`). When those secrets are absent, CI falls back cleanly to ad-hoc macOS signing and unsigned Windows builds so tagged releases never fail.
+Official SongPilot Audio releases ship unsigned (ad-hoc signed on macOS, not notarized; unsigned on Windows) alongside `SHA256SUMS` and `SHA256SUMS.txt`.
+
+The signing steps in `.github/workflows/release.yml` remain dormant and skip cleanly whenever repository secrets are absent, so tagged releases never fail. They are kept only for forks or future self-hosted builds that choose to supply credentials in GitHub (`Settings > Secrets and variables > Actions`).
 
 Every tagged release publishes both `SHA256SUMS` and `SHA256SUMS.txt` alongside `manifest.json`.
 

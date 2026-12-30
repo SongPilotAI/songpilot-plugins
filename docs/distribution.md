@@ -45,8 +45,8 @@ Workflow: `.github/workflows/release.yml`, triggered on tags matching `v*.*.*`:
    - `clap-validator` on Linux and Apple `auval` on macOS
    - Trademark hygiene grep across `crates/`, `packaging/`, and UI assets
 3. Linux packaging from the release build via `packaging/linux/bundle.sh` + [nFPM](https://nfpm.goreleaser.com/) (`packaging/nfpm.yaml` and `packaging/nfpm-manager.yaml`), emitting `.tar.gz`, `.deb`, `.rpm`, and Arch/Omarchy `.pkg.tar.zst`.
-4. Optional Apple Developer ID signing/notarization and Windows code signing whenever CI secrets are configured (see `docs/code-signing.md`).
-5. Publish versioned archives, `SHA256SUMS.txt`, and `manifest.json` to GitHub Releases.
+4. Official releases ship unsigned (ad-hoc signed on macOS, not notarized; unsigned on Windows). Optional dormant CI signing hooks skip cleanly whenever signing secrets are absent (see `docs/code-signing.md`).
+5. Publish versioned archives, `SHA256SUMS`, `SHA256SUMS.txt`, and `manifest.json` to GitHub Releases.
 
 ## Hardware Calibration Factory Roadmap
 

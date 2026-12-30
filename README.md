@@ -87,11 +87,11 @@ Download **SongPilot Audio Manager** from [songpilot.ai/plugins](https://songpil
   ```bash
   ./packaging/linux/bundle.sh && ./dist/linux/install.sh
   ```
-  Pre-built `.tar.gz`, `.deb`, `.rpm`, and Arch/Omarchy `.pkg.tar.zst` bundles ship on every tagged release alongside `SHA256SUMS.txt`.
-- **macOS Universal (`arm64` + `x86_64`):** `songpilot-plugins-<ver>-macos-universal.zip` (CLAP, VST3, and AUv2 `.component` bundles validated with Apple `auval`; signed via Developer ID when secrets are configured, ad-hoc signed otherwise).
-- **Windows x64:** `songpilot-plugins-<ver>-windows-x86_64.zip` (CLAP + VST3 portable archive).
+  Pre-built `.tar.gz`, `.deb`, `.rpm`, and Arch/Omarchy `.pkg.tar.zst` bundles ship on every tagged release alongside `SHA256SUMS` and `SHA256SUMS.txt`.
+- **macOS Universal (`arm64` + `x86_64`):** `songpilot-plugins-<ver>-macos-universal.zip` (CLAP, VST3, and AUv2 `.component` bundles validated with Apple `auval`; unsigned (ad-hoc signed, not notarized); if macOS prompts, run `xattr -dr com.apple.quarantine` on the extracted folder).
+- **Windows x64:** `songpilot-plugins-<ver>-windows-x86_64.zip` (CLAP + VST3 portable archive; unsigned; if Windows SmartScreen prompts, click More info, then Run anyway).
 
-See [docs/distribution.md](docs/distribution.md) for packaging details and [docs/code-signing.md](docs/code-signing.md) for release signing secrets.
+See [docs/distribution.md](docs/distribution.md) for packaging details and [docs/code-signing.md](docs/code-signing.md) for optional self-hosted CI signing hooks (dormant in official releases, which ship unsigned).
 
 ## License
 
