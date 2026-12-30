@@ -1448,6 +1448,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "songpilot-dsp-cli"
+version = "0.3.1"
+dependencies = [
+ "blue-collar-dsp",
+ "channel-nine-dsp",
+ "dead-weight-dsp",
+ "glue-factory-dsp",
+ "heavy-cream-dsp",
+ "low-blow-dsp",
+ "panic-attack-dsp",
+ "passive-aggressive-dsp",
+ "red-tape-dsp",
+ "serde",
+ "serde_json",
+ "short-fuse-dsp",
+ "uncultured-dsp",
+]
+
+[[package]]
 name = "songpilot-manager"
 version = "0.3.1"
 dependencies = [

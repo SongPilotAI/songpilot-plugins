@@ -1,0 +1,27 @@
+[package]
+name = "songpilot-dsp-cli"
+description = "Headless CLI runner exposing all 11 pure-MIT SongPilot Audio DSP cores"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "songpilot-dsp-cli"
+path = "src/main.rs"
+
+[dependencies]
+blue-collar-dsp = { path = "../blue-collar-dsp" }
+channel-nine-dsp = { path = "../channel-nine-dsp" }
+dead-weight-dsp = { path = "../dead-weight-dsp" }
+glue-factory-dsp = { path = "../glue-factory-dsp" }
+heavy-cream-dsp = { path = "../heavy-cream-dsp" }
+low-blow-dsp = { path = "../low-blow-dsp" }
+panic-attack-dsp = { path = "../panic-attack-dsp" }
+passive-aggressive-dsp = { path = "../passive-aggressive-dsp" }
+red-tape-dsp = { path = "../red-tape-dsp" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+short-fuse-dsp = { path = "../short-fuse-dsp" }
+uncultured-dsp = { path = "../uncultured-dsp" }
