@@ -216,6 +216,9 @@ fn resolve_mode(entry: &CatalogEntry, requested: Option<&str>) -> Result<String,
 fn active_rms(left: &[f32], right: &[f32]) -> Option<f64> {
     let mut peak = 0.0f64;
     for (&l, &r) in left.iter().zip(right.iter()) {
+        if !l.is_finite() || !r.is_finite() {
+            continue;
+        }
         let a = (l.abs() as f64).max(r.abs() as f64);
         if a > peak {
             peak = a;
@@ -228,6 +231,9 @@ fn active_rms(left: &[f32], right: &[f32]) -> Option<f64> {
     let mut sum_sq = 0.0f64;
     let mut count = 0usize;
     for (&l, &r) in left.iter().zip(right.iter()) {
+        if !l.is_finite() || !r.is_finite() {
+            continue;
+        }
         let lv = l as f64;
         let rv = r as f64;
         if lv.abs().max(rv.abs()) >= gate {
@@ -376,43 +382,103 @@ fn scale_buffer(buf: &mut [f32], gain: f64) {
     }
 }
 
+fn sanitize_sample(s: f32) -> f32 {
+    if s.is_finite() { s } else { 0.0 }
+}
+
+fn sanitize_buffer(buf: &mut [f32]) {
+    for s in buf.iter_mut() {
+        *s = sanitize_sample(*s);
+    }
+}
+
 fn rms_match_wet(
     wet_l: &mut [f32],
     wet_r: &mut [f32],
     target_rms: f64,
+    in_scale: f64,
     measure_frames: usize,
 ) {
+    sanitize_buffer(wet_l);
+    sanitize_buffer(wet_r);
     let m = measure_frames.min(wet_l.len()).min(wet_r.len());
-    if let Some(out_rms) = active_rms(&wet_l[..m], &wet_r[..m]) {
-        let gain = (target_rms / out_rms).clamp(0.05, 20.0);
-        scale_buffer(wet_l, gain);
-        scale_buffer(wet_r, gain);
-    }
+    let gain = if let Some(out_rms) = active_rms(&wet_l[..m], &wet_r[..m]) {
+        (target_rms / out_rms).clamp(0.05, 20.0) / in_scale
+    } else {
+        1.0 / in_scale
+    };
+    scale_buffer(wet_l, gain);
+    scale_buffer(wet_r, gain);
 }
 
-fn blend_and_sanitize(dry_l: &[f32], dry_r: &[f32], wet_l: &mut [f32], wet_r: &mut [f32], mix: f64) {
+fn blend_and_sanitize_in_place(
+    dst_l: &mut [f32],
+    dst_r: &mut [f32],
+    wet_l: &[f32],
+    wet_r: &[f32],
+    mix: f64,
+) {
     let wm = mix as f32;
     let dm = (1.0 - mix) as f32;
-    for i in 0..wet_l.len() {
-        let l = dry_l[i] * dm + wet_l[i] * wm;
-        let r = dry_r[i] * dm + wet_r[i] * wm;
-        wet_l[i] = if l.is_finite() { l } else { 0.0 };
-        wet_r[i] = if r.is_finite() { r } else { 0.0 };
+    let n = dst_l.len().min(dst_r.len()).min(wet_l.len()).min(wet_r.len());
+    for i in 0..n {
+        let dl = sanitize_sample(dst_l[i]);
+        let dr = sanitize_sample(dst_r[i]);
+        let wl = sanitize_sample(wet_l[i]);
+        let wr = sanitize_sample(wet_r[i]);
+        let l = dl * dm + wl * wm;
+        let r = dr * dm + wr * wm;
+        dst_l[i] = sanitize_sample(l);
+        dst_r[i] = sanitize_sample(r);
     }
 }
 
-fn run_blocks<F>(wet_l: &mut [f32], wet_r: &mut [f32], mut proc_block: F) -> f64
+fn run_blocks<F>(
+    wet_l: &mut [f32],
+    wet_r: &mut [f32],
+    measure_frames: usize,
+    mut proc_block: F,
+) -> f64
 where
     F: FnMut(&mut [f32], &mut [f32]) -> Option<f64>,
 {
     let n = wet_l.len().min(wet_r.len());
+    let m = measure_frames.min(n);
+    let mut peak = 0.0f64;
+    for i in 0..m {
+        let l = wet_l[i];
+        let r = wet_r[i];
+        if !l.is_finite() || !r.is_finite() {
+            continue;
+        }
+        let a = (l.abs() as f64).max(r.abs() as f64);
+        if a > peak {
+            peak = a;
+        }
+    }
+    let gate = peak * 0.01;
     let mut pos = 0usize;
     let mut gr_sum = 0.0f64;
     let mut gr_count = 0usize;
     while pos < n {
         let end = (pos + BLOCK_SIZE).min(n);
+        let meas_end = end.min(m);
+        let mut active = false;
+        if peak >= 1e-6 && pos < meas_end {
+            for i in pos..meas_end {
+                let l = wet_l[i];
+                let r = wet_r[i];
+                if !l.is_finite() || !r.is_finite() {
+                    continue;
+                }
+                if (l.abs() as f64).max(r.abs() as f64) >= gate {
+                    active = true;
+                    break;
+                }
+            }
+        }
         if let Some(gr) = proc_block(&mut wet_l[pos..end], &mut wet_r[pos..end]) {
-            if gr.is_finite() {
+            if active && gr.is_finite() {
                 gr_sum += gr.abs();
                 gr_count += 1;
             }
@@ -504,10 +570,10 @@ fn apply_step(
 
     let target_rms = 10.0f64.powf(TARGET_RMS_DB / 20.0);
     let in_scale = target_rms / in_rms;
-    let dry_l = left.to_vec();
-    let dry_r = right.to_vec();
     let mut wet_l = left.to_vec();
     let mut wet_r = right.to_vec();
+    sanitize_buffer(&mut wet_l);
+    sanitize_buffer(&mut wet_r);
     scale_buffer(&mut wet_l, in_scale);
     scale_buffer(&mut wet_r, in_scale);
     let sr_f = sr as f64;
@@ -539,11 +605,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            let measured = run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            let measured = run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 Some(dsp.last_gr_db())
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (Some(round2(measured)), Some(round2(target_gr)), Some(round2(param)))
         }
         "short_fuse" => {
@@ -584,11 +650,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            let measured = run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            let measured = run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 Some(dsp.last_gr_db())
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (Some(round2(measured)), Some(round2(target_gr)), Some(round2(param)))
         }
         "glue_factory" => {
@@ -628,11 +694,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            let measured = run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            let measured = run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 Some(dsp.last_gr_db())
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (Some(round2(measured)), Some(round2(target_gr)), Some(round2(param)))
         }
         "panic_attack" => {
@@ -681,11 +747,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            let measured = run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            let measured = run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 Some(dsp.gain_reduction_db())
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (Some(round2(measured)), Some(round2(target_gr)), Some(round2(param)))
         }
         "heavy_cream" => {
@@ -736,11 +802,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            let measured = run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            let measured = run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 Some(dsp.last_gr_db())
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (Some(round2(measured)), Some(round2(target_gr)), Some(round2(param)))
         }
         "uncultured" => {
@@ -764,11 +830,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 None
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (None, None, Some(round2(drive)))
         }
         "red_tape" => {
@@ -788,11 +854,11 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 None
             });
-            rms_match_wet(&mut wet_l, &mut wet_r, in_rms, m);
+            rms_match_wet(&mut wet_l, &mut wet_r, target_rms, in_scale, m);
             (None, None, Some(round2(gain_db)))
         }
         "passive_aggressive" => {
@@ -848,7 +914,7 @@ fn apply_step(
                     make_band(high_db, BandShape::Shelf, 7),  // 8200 Hz
                 ],
             });
-            run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 None
             });
@@ -876,7 +942,7 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 None
             });
@@ -924,7 +990,7 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 None
             });
@@ -950,7 +1016,7 @@ fn apply_step(
                 mix: 1.0,
                 bypass: false,
             });
-            run_blocks(&mut wet_l, &mut wet_r, |bl, br| {
+            run_blocks(&mut wet_l, &mut wet_r, m, |bl, br| {
                 dsp.process_stereo(bl, br);
                 None
             });
@@ -961,9 +1027,7 @@ fn apply_step(
         other => return Err(format!("unhandled unit: {other}")),
     };
 
-    blend_and_sanitize(&dry_l, &dry_r, &mut wet_l, &mut wet_r, step.mix);
-    left.copy_from_slice(&wet_l);
-    right.copy_from_slice(&wet_r);
+    blend_and_sanitize_in_place(left, right, &wet_l, &wet_r, step.mix);
 
     Ok(StepTelemetry {
         unit: step.unit.clone(),
@@ -990,23 +1054,23 @@ fn read_planar_f32(path: &Path, channels: usize) -> Result<(Vec<f32>, Vec<f32>),
     let mut left = Vec::with_capacity(frames);
     for i in 0..frames {
         let off = i * 4;
-        left.push(f32::from_le_bytes([
+        left.push(sanitize_sample(f32::from_le_bytes([
             bytes[off],
             bytes[off + 1],
             bytes[off + 2],
             bytes[off + 3],
-        ]));
+        ])));
     }
     let right = if channels == 2 {
         let mut r = Vec::with_capacity(frames);
         for i in 0..frames {
             let off = (frames + i) * 4;
-            r.push(f32::from_le_bytes([
+            r.push(sanitize_sample(f32::from_le_bytes([
                 bytes[off],
                 bytes[off + 1],
                 bytes[off + 2],
                 bytes[off + 3],
-            ]));
+            ])));
         }
         r
     } else {
@@ -1241,7 +1305,7 @@ mod tests {
             let diff_db = 20.0 * (out_rms / in_rms).log10();
             println!("{unit}: gr={gr:.2} target={target:.2} param={:?} rms_drift={diff_db:.2}dB", tel.calibrated_param);
             assert!(
-                (gr - target).abs() <= 1.25 || gr > 0.5,
+                (gr - target).abs() <= 1.25,
                 "{unit}: gr={gr} target={target}"
             );
             assert!(
@@ -1355,5 +1419,178 @@ mod tests {
             ..bad_mode
         };
         assert!(apply_step(&mut l, &mut r, sr, n, &bad_amount).is_err());
+    }
+
+    #[test]
+    fn dynamics_non_default_modes_and_half_mix_converge_and_preserve_rms() {
+        let sr = 44100;
+        let (dry_l, dry_r) = synth_music(sr, 3.0);
+        let in_rms = active_rms(&dry_l, &dry_r).unwrap();
+        let cases = [
+            ("blue_collar", "limit", 0.5, 1.0),
+            ("short_fuse", "all", 0.5, 0.5),
+            ("glue_factory", "clamp", 0.5, 1.0),
+            ("panic_attack", "nuke", 0.5, 0.5),
+            ("heavy_cream", "punch", 0.5, 1.0),
+        ];
+        for (unit, mode, amount, mix) in cases {
+            let mut l = dry_l.clone();
+            let mut r = dry_r.clone();
+            let step = ChainStep {
+                unit: unit.to_string(),
+                mode: Some(mode.to_string()),
+                amount,
+                low_db: None,
+                mid_db: None,
+                high_db: None,
+                mix,
+            };
+            let tel = apply_step(&mut l, &mut r, sr, dry_l.len(), &step).expect("apply ok");
+            let gr = tel.gr_db.expect("gr telemetry");
+            let target = tel.target_gr_db.expect("target gr telemetry");
+            let out_rms = active_rms(&l, &r).unwrap();
+            let diff_db = 20.0 * (out_rms / in_rms).log10();
+            println!(
+                "{unit}/{mode} mix={mix}: gr={gr:.2} target={target:.2} param={:?} rms_drift={diff_db:.2}dB",
+                tel.calibrated_param
+            );
+            assert!(
+                (gr - target).abs() <= 1.25,
+                "{unit}/{mode}: gr={gr} target={target}"
+            );
+            assert!(
+                diff_db.abs() < 1.0,
+                "{unit}/{mode}: rms drift {diff_db:.2} dB"
+            );
+        }
+    }
+
+    #[test]
+    fn quiet_and_hot_stems_preserve_rms_and_stay_finite() {
+        let sr = 44100;
+        let (base_l, base_r) = synth_music(sr, 2.5);
+        let base_rms = active_rms(&base_l, &base_r).unwrap();
+        let levels = [(-60.0f64, "quiet"), (-2.0f64, "hot")];
+        let cases = [
+            ("panic_attack", Some("nuke"), 0.9),
+            ("short_fuse", Some("all"), 0.9),
+            ("blue_collar", Some("compress"), 0.6),
+            ("red_tape", Some("balanced"), 0.7),
+        ];
+        for (target_db, label) in levels {
+            let scale = 10.0f64.powf(target_db / 20.0) / base_rms;
+            let mut src_l = base_l.clone();
+            let mut src_r = base_r.clone();
+            scale_buffer(&mut src_l, scale);
+            scale_buffer(&mut src_r, scale);
+            let in_rms = active_rms(&src_l, &src_r).unwrap();
+            for (unit, mode, amount) in cases {
+                let mut l = src_l.clone();
+                let mut r = src_r.clone();
+                let step = ChainStep {
+                    unit: unit.to_string(),
+                    mode: mode.map(str::to_string),
+                    amount,
+                    low_db: None,
+                    mid_db: None,
+                    high_db: None,
+                    mix: 1.0,
+                };
+                let tel = apply_step(&mut l, &mut r, sr, src_l.len(), &step).expect("apply ok");
+                assert!(
+                    l.iter().chain(r.iter()).all(|s| s.is_finite()),
+                    "{unit} ({label}): non-finite output"
+                );
+                let out_rms = active_rms(&l, &r).unwrap();
+                let diff_db = 20.0 * (out_rms / in_rms).log10();
+                println!(
+                    "{unit} ({label} {target_db:.0} dBFS): gr={:?} target={:?} rms_drift={diff_db:.2}dB",
+                    tel.gr_db, tel.target_gr_db
+                );
+                assert!(
+                    diff_db.abs() < 1.0,
+                    "{unit} ({label}): rms drift {diff_db:.2} dB"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn sparse_stem_gr_telemetry_ignores_silence_and_tail() {
+        let sr = 44100;
+        let intro = vec![0.0f32; sr as usize * 3 / 2];
+        let tail = vec![0.0f32; sr as usize * 2];
+        let (music_l, music_r) = synth_music(sr, 2.0);
+        let measure_frames = intro.len() + music_l.len();
+
+        let mut l = Vec::with_capacity(measure_frames + tail.len());
+        l.extend_from_slice(&intro);
+        l.extend_from_slice(&music_l);
+        l.extend_from_slice(&tail);
+
+        let mut r = Vec::with_capacity(measure_frames + tail.len());
+        r.extend_from_slice(&intro);
+        r.extend_from_slice(&music_r);
+        r.extend_from_slice(&tail);
+
+        let step = ChainStep {
+            unit: "glue_factory".to_string(),
+            mode: Some("classic".to_string()),
+            amount: 0.6,
+            low_db: None,
+            mid_db: None,
+            high_db: None,
+            mix: 1.0,
+        };
+        let tel = apply_step(&mut l, &mut r, sr, measure_frames, &step).expect("sparse ok");
+        let gr = tel.gr_db.expect("gr telemetry");
+        let target = tel.target_gr_db.expect("target gr telemetry");
+        println!("sparse glue_factory: gr={gr:.2} target={target:.2}");
+        assert!(
+            (gr - target).abs() <= 1.25,
+            "sparse glue_factory: gr={gr} target={target}"
+        );
+    }
+
+    #[test]
+    fn nan_and_inf_samples_are_sanitized_and_skipped() {
+        let sr = 44100;
+        let (mut l, mut r) = synth_music(sr, 1.0);
+        let clean_rms = active_rms(&l, &r).unwrap();
+        l[10] = f32::NAN;
+        r[20] = f32::INFINITY;
+        l[500] = f32::NEG_INFINITY;
+
+        let rms_with_bad = active_rms(&l, &r).expect("active_rms skips non-finite");
+        let rms_err_db = (20.0 * (rms_with_bad / clean_rms).log10()).abs();
+        assert!(rms_err_db < 0.1, "unexpected rms shift: {rms_err_db:.3} dB");
+
+        let tmp = std::env::temp_dir().join(format!(
+            "songpilot-dsp-cli-sanitize-{}.f32",
+            std::process::id()
+        ));
+        write_planar_f32(&tmp, &l, &r, 2).expect("write ok");
+        let (rl, rr) = read_planar_f32(&tmp, 2).expect("read ok");
+        let _ = fs::remove_file(&tmp);
+        assert_eq!(rl[10], 0.0);
+        assert_eq!(rr[20], 0.0);
+        assert_eq!(rl[500], 0.0);
+        assert!(rl.iter().chain(rr.iter()).all(|s| s.is_finite()));
+
+        let step = ChainStep {
+            unit: "blue_collar".to_string(),
+            mode: Some("compress".to_string()),
+            amount: 0.5,
+            low_db: None,
+            mid_db: None,
+            high_db: None,
+            mix: 0.8,
+        };
+        let n = l.len();
+        apply_step(&mut l, &mut r, sr, n, &step).expect("apply ok with non-finite input");
+        assert!(l.iter().chain(r.iter()).all(|s| s.is_finite()));
+        let out_rms = active_rms(&l, &r).unwrap();
+        let diff_db = 20.0 * (out_rms / clean_rms).log10();
+        assert!(diff_db.abs() < 1.0, "rms drift {diff_db:.2} dB");
     }
 }
