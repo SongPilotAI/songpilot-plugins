@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   build-linux:
@@ -69,12 +70,15 @@ jobs:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
       - name: Import Apple signing certificate (optional)
-        if: env.APPLE_DEVELOPER_ID_CERT_B64 != '' && env.APPLE_SIGNING_IDENTITY != ''
         env:
           APPLE_DEVELOPER_ID_CERT_B64: ${{ secrets.APPLE_DEVELOPER_ID_CERT_B64 }}
           APPLE_DEVELOPER_ID_CERT_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_CERT_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: |
+          if [ -z "${APPLE_DEVELOPER_ID_CERT_B64:-}" ] || [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "Apple Developer ID secrets not configured; falling back to ad-hoc signing."
+            exit 0
+          fi
           CERT_PATH="$RUNNER_TEMP/sp-dev-id.p12"
           KC_PATH="$RUNNER_TEMP/build-signing.keychain-db"
           KC_PASS="$(uuidgen)"
@@ -191,6 +195,11 @@ jobs:
             codesign "${SIGN_ARGS[@]}" "$STAGE/clap/${NAME}.clap"
             codesign "${SIGN_ARGS[@]}" "$STAGE/vst3/${NAME}.vst3"
             codesign "${SIGN_ARGS[@]}" "$STAGE/au/${NAME}.component"
+            if [ "${MACOS_SIGNING_READY:-}" = "1" ]; then
+              codesign --verify --deep --strict --verbose=2 "$STAGE/clap/${NAME}.clap"
+              codesign --verify --deep --strict --verbose=2 "$STAGE/vst3/${NAME}.vst3"
+              codesign --verify --deep --strict --verbose=2 "$STAGE/au/${NAME}.component"
+            fi
           done
           rm -rf "$STAGE/tmp"
 
@@ -218,8 +227,11 @@ jobs:
           </dict></plist>
           EOF
           codesign "${SIGN_ARGS[@]}" "$APP"
+          if [ "${MACOS_SIGNING_READY:-}" = "1" ]; then
+            codesign --verify --deep --strict --verbose=2 "$APP"
+          fi
           cp LICENSE "$MSTAGE/"
-          (cd "$MSTAGE" && zip -r "../songpilot-audio-manager-${VERSION}-macos-universal.zip" .)
+          ditto -c -k --sequesterRsrc "$MSTAGE" "dist/songpilot-audio-manager-${VERSION}-macos-universal.zip"
       - name: Validate AUv2 bundles with Apple auval
         run: |
           mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
@@ -235,23 +247,63 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.1"; fi
           cp LICENSE README.md dist/macos/
-          (cd dist/macos && zip -r "../songpilot-plugins-${VERSION}-macos-universal.zip" .)
+          ditto -c -k --sequesterRsrc dist/macos "dist/songpilot-plugins-${VERSION}-macos-universal.zip"
       - name: Notarize and staple macOS release archives (optional)
-        if: env.MACOS_SIGNING_READY == '1' && env.APPLE_ID != '' && env.APPLE_TEAM_ID != '' && env.APPLE_APP_SPECIFIC_PASSWORD != ''
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
         run: |
+          if [ "${MACOS_SIGNING_READY:-}" != "1" ] || [ -z "${APPLE_ID:-}" ] || [ -z "${APPLE_TEAM_ID:-}" ] || [ -z "${APPLE_APP_SPECIFIC_PASSWORD:-}" ]; then
+            echo "macOS notarization credentials not configured; skipping notarization."
+            exit 0
+          fi
           VERSION="${GITHUB_REF_NAME#v}"
           if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.1"; fi
           MGR_ZIP="dist/songpilot-audio-manager-${VERSION}-macos-universal.zip"
           PLG_ZIP="dist/songpilot-plugins-${VERSION}-macos-universal.zip"
-          xcrun notarytool submit "$MGR_ZIP" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --wait
+
+          notarize_and_verify() {
+            local archive="$1"
+            local out_json="$RUNNER_TEMP/notary-$(basename "$archive").json"
+            xcrun notarytool submit "$archive" \
+              --apple-id "$APPLE_ID" \
+              --team-id "$APPLE_TEAM_ID" \
+              --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+              --wait \
+              --output-format json > "$out_json"
+            cat "$out_json"
+            python3 - "$out_json" "$APPLE_ID" "$APPLE_TEAM_ID" "$APPLE_APP_SPECIFIC_PASSWORD" <<'PY'
+          import json, subprocess, sys
+          data = json.load(open(sys.argv[1]))
+          status = data.get("status")
+          sub_id = data.get("id")
+          if status != "Accepted":
+              if sub_id:
+                  subprocess.run([
+                      "xcrun", "notarytool", "log", sub_id,
+                      "--apple-id", sys.argv[2],
+                      "--team-id", sys.argv[3],
+                      "--password", sys.argv[4],
+                  ], check=False)
+              raise SystemExit(f"Notarization failed with status={status!r} id={sub_id!r}")
+          print(f"Notarization Accepted: {sub_id}")
+          PY
+          }
+
+          notarize_and_verify "$MGR_ZIP"
           xcrun stapler staple "dist/manager-macos/SongPilot Audio Manager.app"
+          xcrun stapler validate "dist/manager-macos/SongPilot Audio Manager.app"
           rm -f "$MGR_ZIP"
-          (cd dist/manager-macos && zip -r "../songpilot-audio-manager-${VERSION}-macos-universal.zip" .)
-          xcrun notarytool submit "$PLG_ZIP" --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --wait
+          ditto -c -k --sequesterRsrc dist/manager-macos "$MGR_ZIP"
+
+          notarize_and_verify "$PLG_ZIP"
+          for bundle in dist/macos/clap/*.clap dist/macos/vst3/*.vst3 dist/macos/au/*.component; do
+            xcrun stapler staple "$bundle"
+            xcrun stapler validate "$bundle"
+          done
+          rm -f "$PLG_ZIP"
+          ditto -c -k --sequesterRsrc dist/macos "$PLG_ZIP"
       - name: Clean up Apple signing keychain
         if: always()
         run: |
@@ -272,11 +324,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build Windows x64 release
         run: cargo build --release --workspace
-      - name: Bundle Windows CLAP + VST3 zip and SongPilot Audio Manager
+      - name: Stage Windows CLAP, VST3, and Audio Manager
+        id: stage
         shell: pwsh
         env:
-          WINDOWS_CERT_PFX_B64: ${{ secrets.WINDOWS_CERT_PFX_B64 }}
-          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
         run: |
           $version = "${{ github.ref_name }}".TrimStart("v")
           if (-not $version -or $version -eq "main") { $version = "0.3.1" }
@@ -305,26 +362,87 @@ jobs:
           }
           $mgrExe = "dist\songpilot-audio-manager-$version-windows-x86_64.exe"
           Copy-Item "target\release\songpilot-audio-manager.exe" $mgrExe
-          if ($env:WINDOWS_CERT_PFX_B64 -and $env:WINDOWS_CERT_PASSWORD) {
+
+          $azureReady = (
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SUBSCRIPTION_ID) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SIGNING_ENDPOINT) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SIGNING_ACCOUNT) -and
+            -not [string]::IsNullOrWhiteSpace($env:AZURE_SIGNING_PROFILE)
+          )
+          $val = if ($azureReady) { "true" } else { "false" }
+          "azure_ready=$val" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Windows staging complete. azure_ready=$val"
+      - name: Azure login (OIDC)
+        if: steps.stage.outputs.azure_ready == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Sign Windows binaries with Azure Artifact Signing
+        if: steps.stage.outputs.azure_ready == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          files-folder: dist
+          files-folder-filter: exe,clap,vst3
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+      - name: Fallback PFX sign, verify signatures, and zip Windows assets
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX_B64: ${{ secrets.WINDOWS_CERT_PFX_B64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          AZURE_READY: ${{ steps.stage.outputs.azure_ready }}
+          PKG_VERSION: ${{ steps.stage.outputs.version }}
+        run: |
+          $version = $env:PKG_VERSION
+          $stage = "dist\windows"
+          $mgrExe = "dist\songpilot-audio-manager-$version-windows-x86_64.exe"
+          $toSign = @(
+            Get-ChildItem "$stage\clap" -File -Filter "*.clap" | Select-Object -ExpandProperty FullName
+            Get-ChildItem "$stage\vst3" -Recurse -File -Filter "*.vst3" | Select-Object -ExpandProperty FullName
+            $mgrExe
+          )
+
+          if ($env:AZURE_READY -eq "true") {
+            foreach ($bin in $toSign) {
+              $sig = Get-AuthenticodeSignature $bin
+              if ($sig.Status -ne "Valid") {
+                throw "Expected Valid Authenticode signature on $bin after Azure Artifact Signing, got $($sig.Status): $($sig.StatusMessage)"
+              }
+            }
+            Write-Host "Verified $($toSign.Count) Azure-signed Windows binaries."
+          } elseif ($env:WINDOWS_CERT_PFX_B64 -and $env:WINDOWS_CERT_PASSWORD) {
             $pfxPath = Join-Path $env:TEMP "sp-sign.pfx"
             $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
               Where-Object { $_.FullName -like "*\x64\*" } | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
             if (-not $signtool) { throw "signtool.exe not found" }
             try {
               [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_B64))
-              $toSign = @(
-                Get-ChildItem "$stage\clap\*.clap" | Select-Object -ExpandProperty FullName
-                Get-ChildItem "$stage\vst3" -Recurse -Filter "*.vst3" | Select-Object -ExpandProperty FullName
-                $mgrExe
-              )
               foreach ($bin in $toSign) {
                 & $signtool sign /f $pfxPath /p $env:WINDOWS_CERT_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $bin
                 if ($LASTEXITCODE -ne 0) { throw "signtool failed for $bin" }
+                $sig = Get-AuthenticodeSignature $bin
+                if ($sig.Status -ne "Valid") {
+                  throw "Expected Valid Authenticode signature on $bin after signtool, got $($sig.Status): $($sig.StatusMessage)"
+                }
               }
+              Write-Host "Verified $($toSign.Count) PFX-signed Windows binaries."
             } finally {
               Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
             }
+          } else {
+            Write-Host "Windows signing secrets not configured; packaging unsigned binaries."
           }
+
           Copy-Item LICENSE, README.md $stage
           Compress-Archive -Path "$stage\*" -DestinationPath "dist\songpilot-plugins-$version-windows-x86_64.zip" -Force
 
@@ -354,8 +472,11 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           cd release-assets
-          sha256sum * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          sha256sum * > /tmp/SHA256SUMS
+          cp /tmp/SHA256SUMS SHA256SUMS
+          cp /tmp/SHA256SUMS SHA256SUMS.txt
+          rm -f /tmp/SHA256SUMS
+          cat SHA256SUMS
           VERSION="$VERSION" python3 - <<'PY'
           import datetime, json, os
           from pathlib import Path
