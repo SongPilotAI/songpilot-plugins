@@ -1,7 +1,7 @@
 # Maintainer: SongPilotAI <hello@songpilot.ai>
 # Prebuilt Arch Linux / Omarchy AUR package (no Rust toolchain required).
 pkgname=songpilot-plugins-bin
-pkgver=0.3.2
+pkgver=0.3.3
 pkgrel=1
 pkgdesc='Free open-source pure-MIT Rust audio plugins (CLAP & VST3, prebuilt binary)'
 arch=('x86_64')

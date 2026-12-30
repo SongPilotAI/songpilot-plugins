@@ -1,7 +1,7 @@
 # Maintainer: SongPilotAI <hello@songpilot.ai>
 # Arch Linux / Omarchy source package for songpilot-plugins.
 pkgname=songpilot-plugins
-pkgver=0.3.2
+pkgver=0.3.3
 pkgrel=1
 pkgdesc='Free open-source pure-MIT Rust audio plugins (CLAP & VST3): 11 analog-style studio processors'
 arch=('x86_64' 'aarch64')

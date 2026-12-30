@@ -78,6 +78,7 @@
     }
     .plugin .st { font-family: ui-monospace, monospace; font-size: 11px; color: var(--muted); }
     .plugin .st.on { color: var(--ok); }
+    .plugin .st.up { color: var(--brass-hi); }
     label.chip {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 6px 10px; border-radius: 8px;
@@ -192,16 +193,25 @@
 
     function render(st) {
       $("platformLabel").textContent = st.platformLabel + " · 11 Studio Plugins";
-      $("mgrVer").textContent = st.managerVersion || "0.3.2";
+      $("mgrVer").textContent = st.managerVersion || "0.3.3";
 
       const installed = st.installedVersion;
       const latest = st.latestVersion;
+      const present = new Set(st.installedPlugins || []);
       const dot = $("verDot");
       dot.className = "dot";
       if (st.updateAvailable && latest) {
         dot.classList.add("up");
-        $("verText").textContent = `${installed || "None"} -> ${latest} available`;
-        $("installBtn").textContent = `Update to v${latest}`;
+        if (installed) {
+          $("verText").textContent = `v${installed} -> v${latest} available`;
+          $("installBtn").textContent = `Update to v${latest}`;
+        } else if (present.size > 0) {
+          $("verText").textContent = `Outdated -> v${latest} available`;
+          $("installBtn").textContent = `Update to v${latest}`;
+        } else {
+          $("verText").textContent = `Not installed (v${latest} ready)`;
+          $("installBtn").textContent = `Install v${latest}`;
+        }
       } else if (installed) {
         dot.classList.add("ok");
         $("verText").textContent = `Installed v${installed}`;
@@ -232,12 +242,22 @@
 
       const grid = $("pluginGrid");
       grid.innerHTML = "";
-      const present = new Set(st.installedPlugins || []);
       (st.allPlugins || []).forEach((name) => {
         const pretty = name.replace(/([a-z])([A-Z])/g, "$1 $2");
         const el = document.createElement("div");
         el.className = "plugin";
-        el.innerHTML = `<span>${pretty}</span><span class="st ${present.has(name) ? "on" : ""}">${present.has(name) ? "Installed" : "Ready"}</span>`;
+        let cls = "";
+        let label = "Ready";
+        if (present.has(name)) {
+          if (st.updateAvailable) {
+            cls = "up";
+            label = "Update";
+          } else {
+            cls = "on";
+            label = "Installed";
+          }
+        }
+        el.innerHTML = `<span>${pretty}</span><span class="st ${cls}">${label}</span>`;
         grid.appendChild(el);
       });
 
@@ -258,9 +278,15 @@
       el.className = isErr ? "msg err" : "msg";
     }
 
-    $("installBtn").addEventListener("click", async () => {
+    async function runInstall(isAuto, latestVersion, hasExisting) {
       $("installBtn").disabled = true;
-      setMsg("installMsg", "Downloading, verifying SHA-256, and installing...");
+      if (isAuto) {
+        const verb = hasExisting ? "Updating" : "Installing";
+        const ver = latestVersion ? ` to v${latestVersion}` : "";
+        setMsg("installMsg", `${verb} all 11 plugins${ver} (SHA-256 verified)...`);
+      } else {
+        setMsg("installMsg", "Downloading, verifying SHA-256, and installing...");
+      }
       try {
         const r = await api("/api/install", { formats: selectedFormats(), scope: $("scopeSelect").value });
         if (r.ok) {
@@ -273,7 +299,9 @@
         setMsg("installMsg", "Install request failed.", true);
       }
       $("installBtn").disabled = false;
-    });
+    }
+
+    $("installBtn").addEventListener("click", () => runInstall(false));
 
     $("checkBtn").addEventListener("click", async () => {
       $("checkBtn").disabled = true;
@@ -333,7 +361,13 @@
       const st = await api("/api/status");
       render(st);
       const upd = await api("/api/check-updates", {});
-      if (upd.ok) render(upd.status);
+      if (upd.ok) {
+        render(upd.status);
+        if (upd.status.updateAvailable && !upd.status.remoteError && upd.status.autoUpdate !== false) {
+          const hasExisting = (upd.status.installedPlugins || []).length > 0;
+          await runInstall(true, upd.status.latestVersion, hasExisting);
+        }
+      }
     })();
   </script>
 </body>

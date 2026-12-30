@@ -31,7 +31,7 @@ jobs:
           RELEASE: "1"
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.3"; fi
           export VERSION
           ./packaging/linux/bundle.sh --out-dir dist/linux --version "$VERSION" \
             --tarball "dist/songpilot-plugins-${VERSION}-linux-x86_64.tar.gz"
@@ -97,7 +97,7 @@ jobs:
           cargo build --release --workspace --target aarch64-apple-darwin
           cargo build --release --workspace --target x86_64-apple-darwin
           VERSION="${GITHUB_REF_NAME#v}"
-          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.3"; fi
           if [ "${MACOS_SIGNING_READY:-}" = "1" ] && [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
             SIGN_ARGS=(--force --deep --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY")
           else
@@ -245,7 +245,7 @@ jobs:
       - name: Zip Universal macOS plugin suite
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.3"; fi
           cp LICENSE README.md dist/macos/
           ditto -c -k --sequesterRsrc dist/macos "dist/songpilot-plugins-${VERSION}-macos-universal.zip"
       - name: Notarize and staple macOS release archives (optional)
@@ -259,7 +259,7 @@ jobs:
             exit 0
           fi
           VERSION="${GITHUB_REF_NAME#v}"
-          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.2"; fi
+          if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then VERSION="0.3.3"; fi
           MGR_ZIP="dist/songpilot-audio-manager-${VERSION}-macos-universal.zip"
           PLG_ZIP="dist/songpilot-plugins-${VERSION}-macos-universal.zip"
 
@@ -336,7 +336,7 @@ jobs:
           AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
         run: |
           $version = "${{ github.ref_name }}".TrimStart("v")
-          if (-not $version -or $version -eq "main") { $version = "0.3.2" }
+          if (-not $version -or $version -eq "main") { $version = "0.3.3" }
           $stage = "dist\windows"
           New-Item -ItemType Directory -Force -Path "$stage\clap", "$stage\vst3" | Out-Null
           $map = @{

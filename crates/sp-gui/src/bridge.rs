@@ -8,6 +8,7 @@ use clack_plugin::events::event_types::{
 };
 use clack_plugin::events::io::OutputEvents;
 use clack_plugin::events::Pckn;
+use clack_plugin::host::HostSharedHandle;
 use clack_plugin::utils::ClapId;
 
 use crate::layout::PluginGuiSpec;
@@ -50,6 +51,16 @@ pub enum GuiParamEvent {
     End(u32),
 }
 
+struct HostFlushHook {
+    host: *const clap_sys::host::clap_host,
+    request_flush: unsafe extern "C" fn(*const clap_sys::host::clap_host),
+}
+
+// SAFETY: Per the CLAP specification, `clap_host_params::request_flush` is safe to invoke from
+// non-audio threads while the plugin instance is alive. `ClapGuiState::drop` clears this hook
+// before teardown completes.
+unsafe impl Send for HostFlushHook {}
+
 /// Lock-free meter atomics + bounded GUI automation queue drained on audio/flush.
 pub struct GuiBridge {
     in_rms_l: AtomicU32,
@@ -61,6 +72,7 @@ pub struct GuiBridge {
     peak_r: AtomicU32,
     dirty: AtomicBool,
     queue: Mutex<Vec<GuiParamEvent>>,
+    host_flush: Mutex<Option<HostFlushHook>>,
 }
 
 impl Default for GuiBridge {
@@ -81,6 +93,34 @@ impl GuiBridge {
             peak_r: AtomicU32::new(0.0_f32.to_bits()),
             dirty: AtomicBool::new(false),
             queue: Mutex::new(Vec::with_capacity(64)),
+            host_flush: Mutex::new(None),
+        }
+    }
+
+    pub fn attach_host(&self, host: HostSharedHandle<'_>) {
+        let raw_host = host.as_raw() as *const clap_sys::host::clap_host;
+        // SAFETY: `host` is a valid CLAP host handle for the lifetime of the plugin instance.
+        let hook = unsafe {
+            (*raw_host).get_extension.and_then(|get_ext| {
+                let ptr = get_ext(raw_host, clap_sys::ext::params::CLAP_EXT_PARAMS.as_ptr());
+                if ptr.is_null() {
+                    return None;
+                }
+                let params = ptr.cast::<clap_sys::ext::params::clap_host_params>();
+                (*params).request_flush.map(|request_flush| HostFlushHook {
+                    host: raw_host,
+                    request_flush,
+                })
+            })
+        };
+        if let Ok(mut slot) = self.host_flush.lock() {
+            *slot = hook;
+        }
+    }
+
+    pub fn detach_host(&self) {
+        if let Ok(mut slot) = self.host_flush.lock() {
+            *slot = None;
         }
     }
 
@@ -144,12 +184,29 @@ impl GuiBridge {
     }
 
     pub fn push_event(&self, ev: GuiParamEvent) {
-        if let Ok(mut q) = self.queue.lock() {
+        let should_flush = {
+            let mut q = match self.queue.lock() {
+                Ok(q) => q,
+                Err(_) => return,
+            };
+            let was_empty = q.is_empty();
             if q.len() < 512 {
                 q.push(ev);
             }
-        }
+            was_empty || matches!(ev, GuiParamEvent::End(_))
+        };
         self.dirty.store(true, Ordering::Release);
+        if should_flush {
+            // Never hold `self.queue` while calling `request_flush`, since a host may call
+            // `flush()` synchronously inside it. Hold `self.host_flush` so `detach_host()` waits
+            // for any in-flight host call to return before teardown.
+            if let Ok(slot) = self.host_flush.lock() {
+                if let Some(hook) = slot.as_ref() {
+                    // SAFETY: Hook was obtained from a live host and is cleared before teardown.
+                    unsafe { (hook.request_flush)(hook.host) };
+                }
+            }
+        }
     }
 
     pub fn mark_dirty(&self) {

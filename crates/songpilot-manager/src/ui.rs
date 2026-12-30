@@ -24,7 +24,7 @@ pub fn generate_session_token() -> String {
     to_hex(&bytes)
 }
 
-pub fn run_ui(open_browser: bool, requested_port: Option<u16>) -> Result<(), String> {
+pub fn run_ui(open_browser: bool, requested_port: Option<u16>, auto_update: bool) -> Result<(), String> {
     let port = requested_port.unwrap_or(0);
     let listener = TcpListener::bind(("127.0.0.1", port))
         .map_err(|e| format!("Failed binding local UI server: {e}"))?;
@@ -45,7 +45,7 @@ pub fn run_ui(open_browser: bool, requested_port: Option<u16>) -> Result<(), Str
             break;
         }
         if let Ok(stream) = incoming {
-            let _ = handle_connection(stream, &token, None, &quit);
+            let _ = handle_connection_with_options(stream, &token, None, &quit, auto_update);
         }
         if quit.load(Ordering::SeqCst) {
             break;
@@ -56,10 +56,20 @@ pub fn run_ui(open_browser: bool, requested_port: Option<u16>) -> Result<(), Str
 
 /// Processes a single HTTP request (exposed for integration testing).
 pub fn handle_connection(
+    stream: TcpStream,
+    token: &str,
+    manifest_override: Option<&str>,
+    quit: &AtomicBool,
+) -> Result<(), String> {
+    handle_connection_with_options(stream, token, manifest_override, quit, true)
+}
+
+pub fn handle_connection_with_options(
     mut stream: TcpStream,
     token: &str,
     manifest_override: Option<&str>,
     quit: &AtomicBool,
+    auto_update: bool,
 ) -> Result<(), String> {
     let mut reader = BufReader::new(
         stream
@@ -102,8 +112,16 @@ pub fn handle_connection(
         let _ = reader.read_exact(&mut body);
     }
 
-    let (status, content_type, resp_body) =
-        route(method, path, req_token.as_deref(), token, &body, manifest_override, quit);
+    let (status, content_type, resp_body) = route(
+        method,
+        path,
+        req_token.as_deref(),
+        token,
+        &body,
+        manifest_override,
+        quit,
+        auto_update,
+    );
 
     let header = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
@@ -134,9 +152,15 @@ fn json_bytes(v: serde_json::Value) -> Vec<u8> {
     serde_json::to_vec(&v).unwrap_or_else(|_| b"{}".to_vec())
 }
 
-fn status_json(platform: Platform, manifest_override: Option<&str>, check_remote: bool) -> serde_json::Value {
+fn status_json(
+    platform: Platform,
+    manifest_override: Option<&str>,
+    check_remote: bool,
+    auto_update: bool,
+) -> serde_json::Value {
     let mut state = ManagerState::load(platform);
     let installed_plugins = state.scan_installed(platform);
+    let effective_version = state.effective_installed_version(platform);
     state.installed_plugins = installed_plugins.clone();
     let sched = scheduler::status(platform);
 
@@ -147,7 +171,8 @@ fn status_json(platform: Platform, manifest_override: Option<&str>, check_remote
     if check_remote {
         match fetch_manifest(manifest_override) {
             Ok(m) => {
-                update_available = is_newer(&m.version, state.installed_version.as_deref());
+                update_available = is_newer(&m.version, effective_version.as_deref())
+                    || installed_plugins.len() < PLUGIN_NAMES.len();
                 latest_version = Some(m.version);
                 state.last_checked_at = Some(now_unix_string());
                 let _ = state.save(platform);
@@ -161,7 +186,7 @@ fn status_json(platform: Platform, manifest_override: Option<&str>, check_remote
         "platformLabel": platform.label(),
         "supportedFormats": platform.supported_formats(),
         "managerVersion": env!("CARGO_PKG_VERSION"),
-        "installedVersion": state.installed_version,
+        "installedVersion": effective_version,
         "installedPlugins": installed_plugins,
         "allPlugins": PLUGIN_NAMES,
         "formats": state.formats,
@@ -169,6 +194,7 @@ fn status_json(platform: Platform, manifest_override: Option<&str>, check_remote
         "customPrefix": state.custom_prefix,
         "latestVersion": latest_version,
         "updateAvailable": update_available,
+        "autoUpdate": auto_update,
         "lastCheckedAt": state.last_checked_at,
         "notificationsEnabled": sched.enabled,
         "notificationsDetail": sched.detail,
@@ -186,6 +212,7 @@ fn route(
     body: &[u8],
     manifest_override: Option<&str>,
     quit: &AtomicBool,
+    auto_update: bool,
 ) -> (&'static str, &'static str, Vec<u8>) {
     let platform = Platform::current();
 
@@ -198,7 +225,7 @@ fn route(
         return (
             "200 OK",
             "application/json",
-            json_bytes(status_json(platform, manifest_override, false)),
+            json_bytes(status_json(platform, manifest_override, false, auto_update)),
         );
     }
 
@@ -213,7 +240,7 @@ fn route(
 
         return match path {
             "/api/check-updates" => {
-                let data = status_json(platform, manifest_override, true);
+                let data = status_json(platform, manifest_override, true, auto_update);
                 if let Some(ver) = data.get("latestVersion").and_then(|v| v.as_str()) {
                     let update = data.get("updateAvailable").and_then(|v| v.as_bool()).unwrap_or(false);
                     if update {
@@ -249,7 +276,7 @@ fn route(
                             "version": report.version,
                             "formats": report.formats,
                             "targetDirs": report.target_dirs,
-                            "status": status_json(platform, manifest_override, false),
+                            "status": status_json(platform, manifest_override, false, auto_update),
                         })),
                     ),
                     Err(e) => (
@@ -278,7 +305,7 @@ fn route(
                         json_bytes(serde_json::json!({
                             "ok": true,
                             "removedCount": removed.len(),
-                            "status": status_json(platform, manifest_override, false),
+                            "status": status_json(platform, manifest_override, false, auto_update),
                         })),
                     ),
                     Err(e) => (
@@ -310,7 +337,7 @@ fn route(
                             "ok": true,
                             "enabled": s.enabled,
                             "detail": s.detail,
-                            "status": status_json(platform, manifest_override, false),
+                            "status": status_json(platform, manifest_override, false, auto_update),
                         })),
                     ),
                     Err(e) => (

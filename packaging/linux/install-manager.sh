@@ -5,24 +5,28 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 MODE="user"
 UNINSTALL=0
+INSTALL_PLUGINS=1
 
 usage() {
     cat <<'EOF'
 Usage: install-manager.sh [options]
 
-Installs SongPilot Audio Manager and enables daily update notifications.
+Installs SongPilot Audio Manager, enables daily update notifications, and
+installs or updates all 11 SongPilot audio plugins.
 By default installs to ~/.local/bin/songpilot-audio-manager (no sudo required).
 
 Options:
-  --system       Install system-wide to /usr/local/bin and /usr/share/applications
-  --uninstall    Remove SongPilot Audio Manager and disable update notifications
-  -h, --help     Show this help message
+  --system         Install system-wide to /usr/local/bin and /usr/share/applications
+  --manager-only   Install only SongPilot Audio Manager without installing plugins
+  --uninstall      Remove SongPilot Audio Manager and disable update notifications
+  -h, --help       Show this help message
 EOF
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --system) MODE="system"; shift ;;
+        --manager-only) INSTALL_PLUGINS=0; shift ;;
         --uninstall) UNINSTALL=1; shift ;;
         -h|--help) usage; exit 0 ;;
         *) echo "install-manager.sh: unknown argument: $1" >&2; usage >&2; exit 1 ;;
@@ -73,5 +77,14 @@ EOF
 
 echo "Installed SongPilot Audio Manager to $BIN_PATH"
 echo "Launcher entry created at $DESKTOP_PATH"
+
+if [ "$INSTALL_PLUGINS" -eq 1 ]; then
+    echo "Installing or updating all 11 SongPilot audio plugins..."
+    if [ "$MODE" = "system" ]; then
+        "$BIN_PATH" install --system
+    else
+        "$BIN_PATH" install
+    fi
+fi
+
 echo "Launch it with: songpilot-audio-manager ui"
-echo "Or install all 11 plugins now: songpilot-audio-manager install"

@@ -4,9 +4,10 @@ use std::num::NonZeroIsize;
 use std::ptr::NonNull;
 use std::sync::Arc;
 
-use baseview::dpi::LogicalSize;
+use baseview::dpi::NativeSize;
 use baseview::{Window, WindowSettings};
 use clack_extensions::gui::{GuiApiType, GuiConfiguration, GuiSize};
+use clack_plugin::host::HostSharedHandle;
 use clack_plugin::plugin::PluginError;
 use raw_window_handle::{
     AppKitWindowHandle, HasWindowHandle, RawWindowHandle, Win32WindowHandle, WindowHandle,
@@ -14,7 +15,7 @@ use raw_window_handle::{
 };
 
 use crate::bridge::PluginModel;
-use crate::window::MonumentWindowHandler;
+use crate::window::{MonumentWindowHandler, WindowLifecycle};
 
 struct RawParent(RawWindowHandle);
 
@@ -28,8 +29,10 @@ impl HasWindowHandle for RawParent {
 pub struct ClapGuiState {
     model: Arc<dyn PluginModel>,
     window: Option<Window>,
+    lifecycle: Arc<WindowLifecycle>,
     scale: f64,
     created: bool,
+    shown: bool,
 }
 
 impl ClapGuiState {
@@ -37,9 +40,16 @@ impl ClapGuiState {
         Self {
             model,
             window: None,
+            lifecycle: Arc::new(WindowLifecycle::new()),
             scale: 1.0,
             created: false,
+            shown: false,
         }
+    }
+
+    pub fn with_host(model: Arc<dyn PluginModel>, host: HostSharedHandle<'_>) -> Self {
+        model.bridge().attach_host(host);
+        Self::new(model)
     }
 
     pub fn is_api_supported(&self, cfg: GuiConfiguration) -> bool {
@@ -72,13 +82,31 @@ impl ClapGuiState {
     }
 
     pub fn destroy(&mut self) {
-        self.window.take();
+        self.shown = false;
+        self.lifecycle.set_visible(false);
+        if let Some(win) = self.window.take() {
+            let _ = win.hide();
+            self.lifecycle.request_close();
+            #[cfg(all(unix, not(target_os = "macos")))]
+            {
+                let _ = win.request_poll();
+                let deadline = std::time::Instant::now() + std::time::Duration::from_millis(250);
+                while win.is_open() && std::time::Instant::now() < deadline {
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+            }
+            drop(win);
+        }
         self.created = false;
     }
 
     pub fn set_scale(&mut self, scale: f64) -> Result<(), PluginError> {
         if scale.is_finite() && scale > 0.25 {
             self.scale = scale;
+            #[cfg(not(target_os = "macos"))]
+            if let (Some(win), Some(sz)) = (self.window.as_ref(), self.get_size()) {
+                let _ = win.resize(NativeSize::new(sz.width, sz.height));
+            }
         }
         Ok(())
     }
@@ -100,10 +128,7 @@ impl ClapGuiState {
 
     pub fn set_size(&mut self, size: GuiSize) -> Result<(), PluginError> {
         if let Some(win) = self.window.as_ref() {
-            let _ = win.resize(LogicalSize::new(
-                (size.width as f64) / self.scale.max(0.25),
-                (size.height as f64) / self.scale.max(0.25),
-            ));
+            let _ = win.resize(NativeSize::new(size.width, size.height));
         }
         Ok(())
     }
@@ -118,34 +143,64 @@ impl ClapGuiState {
 
         if let Some(win) = self.window.as_ref() {
             let _ = win.set_parent(&RawParent(raw));
+            if let Some(sz) = self.get_size() {
+                let _ = win.resize(NativeSize::new(sz.width, sz.height));
+            }
             return Ok(());
         }
 
+        let lifecycle = Arc::new(WindowLifecycle::new());
+        lifecycle.set_visible(self.shown);
+        self.lifecycle = Arc::clone(&lifecycle);
+
+        let GuiSize { width, height } = self.get_size().unwrap_or(GuiSize {
+            width: spec.width,
+            height: spec.height,
+        });
+
         let settings = WindowSettings::new()
             .with_title(spec.name)
-            .with_size(LogicalSize::new(spec.width as f64, spec.height as f64))
+            .with_size(NativeSize::new(width, height))
             .with_parent(&RawParent(raw))
             .with_resizable(false)
             .with_fallback_scale_factor(self.scale);
 
-        let win = Window::create(settings, move |ctx| Ok(MonumentWindowHandler::new(model, ctx)))
-            .map_err(|_| PluginError::Message("Failed creating native plugin GUI window"))?;
+        let win = Window::create(settings, move |ctx| {
+            Ok(MonumentWindowHandler::new(model, ctx, lifecycle))
+        })
+        .map_err(|_| PluginError::Message("Failed creating native plugin GUI window"))?;
+        if self.shown {
+            let _ = win.show();
+            let _ = win.request_poll();
+        }
         self.window = Some(win);
         Ok(())
     }
 
     pub fn show(&mut self) -> Result<(), PluginError> {
+        self.shown = true;
+        self.lifecycle.set_visible(true);
         if let Some(win) = self.window.as_ref() {
             let _ = win.show();
+            let _ = win.request_poll();
         }
         Ok(())
     }
 
     pub fn hide(&mut self) -> Result<(), PluginError> {
+        self.shown = false;
+        self.lifecycle.set_visible(false);
         if let Some(win) = self.window.as_ref() {
             let _ = win.hide();
         }
         Ok(())
+    }
+}
+
+impl Drop for ClapGuiState {
+    fn drop(&mut self) {
+        self.destroy();
+        self.model.bridge().detach_host();
     }
 }
 

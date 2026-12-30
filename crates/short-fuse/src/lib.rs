@@ -120,7 +120,7 @@ impl DefaultPluginFactory for ShortFusePlugin {
         Ok(ShortFuseMainThread {
             host,
             shared,
-            gui: RefCell::new(ClapGuiState::new(model)),
+            gui: RefCell::new(ClapGuiState::with_host(model, host.shared())),
             last_feel: Cell::new(shared.params.display_mode() == DisplayMode::Feel),
         })
     }

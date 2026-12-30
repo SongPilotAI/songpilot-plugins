@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::num::NonZeroU32;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -25,13 +26,56 @@ struct DragState {
     stepped: bool,
 }
 
+pub(crate) struct WindowLifecycle {
+    visible: AtomicBool,
+    closing: AtomicBool,
+}
+
+impl WindowLifecycle {
+    pub(crate) fn new() -> Self {
+        Self {
+            visible: AtomicBool::new(false),
+            closing: AtomicBool::new(false),
+        }
+    }
+
+    pub(crate) fn is_visible(&self) -> bool {
+        self.visible.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn set_visible(&self, visible: bool) {
+        self.visible.store(visible, Ordering::Release);
+    }
+
+    pub(crate) fn is_closing(&self) -> bool {
+        self.closing.load(Ordering::Acquire)
+    }
+
+    pub(crate) fn request_close(&self) {
+        self.closing.store(true, Ordering::Release);
+    }
+}
+
+pub(crate) fn compute_render_scale(
+    physical_w: u32,
+    physical_h: u32,
+    spec_w: u32,
+    spec_h: u32,
+) -> f64 {
+    let sx = physical_w as f64 / spec_w.max(1) as f64;
+    let sy = physical_h as f64 / spec_h.max(1) as f64;
+    sx.min(sy).max(0.5)
+}
+
 struct HandlerInner {
     model: Arc<dyn PluginModel>,
     ctx: WindowContext,
+    lifecycle: Arc<WindowLifecycle>,
     _timer: Option<TimerHandle>,
     pixmap: Option<Pixmap>,
     sb_ctx: Option<softbuffer::Context<baseview::PlatformHandle>>,
     sb_surface: Option<softbuffer::Surface<baseview::PlatformHandle, baseview::PlatformHandle>>,
+    last_surface_size: (u32, u32),
     cursor_x: f64,
     cursor_y: f64,
     modifiers: Modifiers,
@@ -46,16 +90,22 @@ pub struct MonumentWindowHandler {
 }
 
 impl MonumentWindowHandler {
-    pub fn new(model: Arc<dyn PluginModel>, ctx: WindowContext) -> Self {
+    pub(crate) fn new(
+        model: Arc<dyn PluginModel>,
+        ctx: WindowContext,
+        lifecycle: Arc<WindowLifecycle>,
+    ) -> Self {
         let timer = ctx.create_timer(Duration::from_millis(33)).ok();
         Self {
             inner: RefCell::new(HandlerInner {
                 model,
                 ctx,
+                lifecycle,
                 _timer: timer,
                 pixmap: None,
                 sb_ctx: None,
                 sb_surface: None,
+                last_surface_size: (0, 0),
                 cursor_x: 0.0,
                 cursor_y: 0.0,
                 modifiers: Modifiers::empty(),
@@ -87,9 +137,12 @@ impl MonumentWindowHandler {
                 }
             }
         }
-        if let Some(surface) = inner.sb_surface.as_mut() {
-            if let (Some(nw), Some(nh)) = (NonZeroU32::new(pw), NonZeroU32::new(ph)) {
-                let _ = surface.resize(nw, nh);
+        if inner.last_surface_size != (pw, ph) {
+            if let Some(surface) = inner.sb_surface.as_mut() {
+                if let (Some(nw), Some(nh)) = (NonZeroU32::new(pw), NonZeroU32::new(ph)) {
+                    let _ = surface.resize(nw, nh);
+                    inner.last_surface_size = (pw, ph);
+                }
             }
         }
     }
@@ -99,6 +152,9 @@ impl WindowHandler for MonumentWindowHandler {
     fn draw(&self) -> Result<(), baseview::HandlerError> {
         let mut inner_guard = self.inner.borrow_mut();
         let inner = &mut *inner_guard;
+        if inner.lifecycle.is_closing() || !inner.lifecycle.is_visible() {
+            return Ok(());
+        }
         let size = inner.ctx.size();
         let pw = size.physical.width;
         let ph = size.physical.height;
@@ -107,9 +163,7 @@ impl WindowHandler for MonumentWindowHandler {
         }
 
         let spec = inner.model.spec();
-        let scale = (pw as f32 / spec.width.max(1) as f32)
-            .min(ph as f32 / spec.height.max(1) as f32)
-            .max(0.5);
+        let scale = compute_render_scale(pw, ph, spec.width, spec.height) as f32;
 
         let need_alloc = match &inner.pixmap {
             Some(pm) => pm.width() != pw || pm.height() != ph,
@@ -143,6 +197,15 @@ impl WindowHandler for MonumentWindowHandler {
 
     fn poll(&self) {
         let mut inner = self.inner.borrow_mut();
+        if inner.lifecycle.is_closing() {
+            inner.sb_surface = None;
+            inner.sb_ctx = None;
+            inner.ctx.request_close();
+            return;
+        }
+        if !inner.lifecycle.is_visible() {
+            return;
+        }
         let dirty = inner.model.bridge().take_dirty();
         let m = inner.model.meters();
         let mkey = (
@@ -170,7 +233,19 @@ impl WindowHandler for MonumentWindowHandler {
 
     fn on_event(&self, event: Event) -> EventStatus {
         let mut inner = self.inner.borrow_mut();
-        let scale = inner.ctx.scale_factor().max(0.5);
+        if matches!(event, Event::Mouse(_))
+            && (!inner.lifecycle.is_visible() || inner.lifecycle.is_closing())
+        {
+            return EventStatus::Ignored;
+        }
+        let size = inner.ctx.size();
+        let spec = inner.model.spec();
+        let scale = compute_render_scale(
+            size.physical.width,
+            size.physical.height,
+            spec.width,
+            spec.height,
+        );
         match event {
             Event::Mouse(MouseEvent::CursorMoved { position, modifiers }) => {
                 inner.cursor_x = position.x / scale;
@@ -315,5 +390,77 @@ impl WindowHandler for MonumentWindowHandler {
             }
             _ => EventStatus::Ignored,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::plugins_ui::PANIC_ATTACK_SPEC;
+
+    #[test]
+    fn compute_render_scale_matches_physical_canvas() {
+        assert!((compute_render_scale(980, 500, 980, 500) - 1.0).abs() < 1e-9);
+        assert!((compute_render_scale(1960, 1000, 980, 500) - 2.0).abs() < 1e-9);
+        assert!((compute_render_scale(1470, 750, 980, 500) - 1.5).abs() < 1e-9);
+        assert!((compute_render_scale(1960, 1200, 980, 500) - 2.0).abs() < 1e-9);
+        assert!((compute_render_scale(1000, 1000, 980, 500) - (1000.0 / 980.0)).abs() < 1e-9);
+        assert!((compute_render_scale(100, 50, 980, 500) - 0.5).abs() < 1e-9);
+    }
+
+    #[test]
+    fn hit_test_uses_render_scale_at_1x_and_2x() {
+        let spec = &PANIC_ATTACK_SPEC;
+        let expected_widgets: &[(f64, f64, Option<u32>, &str)] = &[
+            (90.0, 384.0, Some(7), "SUB SAFE toggle"),
+            (174.0, 384.0, Some(8), "6K EDGE toggle"),
+            (258.0, 384.0, Some(9), "TRIM LOW toggle"),
+            (750.0, 384.0, Some(11), "CRUSH toggle"),
+            (862.0, 384.0, Some(1), "POWER toggle"),
+            (490.0, 316.0, Some(2), "PANIC LADDER step bank"),
+            (806.0, 276.0, Some(10), "COLOR step bank"),
+            (106.0, 164.0, Some(3), "PUSH knob"),
+        ];
+
+        for &(pw, ph) in &[(spec.width, spec.height), (spec.width * 2, spec.height * 2)] {
+            let scale = compute_render_scale(pw, ph, spec.width, spec.height);
+            for &(lx, ly, expected_id, label) in expected_widgets {
+                let px = lx * scale;
+                let py = ly * scale;
+                let hit = spec.hit_test((px / scale) as f32, (py / scale) as f32);
+                let got_id = hit.and_then(|(_, w)| match w {
+                    WidgetSpec::BatToggle { param_id, .. }
+                    | WidgetSpec::StepBank { param_id, .. }
+                    | WidgetSpec::Knob { param_id, .. } => Some(param_id),
+                    _ => None,
+                });
+                assert_eq!(got_id, expected_id, "{label} failed at {pw}x{ph}");
+            }
+
+            let rx = 490.0 * scale;
+            let ry = 108.0 * scale;
+            let rocker = spec.hit_test((rx / scale) as f32, (ry / scale) as f32);
+            assert!(
+                matches!(rocker, Some((_, WidgetSpec::FeelSpecsRocker { .. }))),
+                "FeelSpecsRocker failed at {pw}x{ph}"
+            );
+        }
+
+        // Regression: at 1x physical canvas, halving mouse coordinates (scale_factor=2.0) misses toggles.
+        assert!(spec.hit_test(90.0 / 2.0, 384.0 / 2.0).is_none());
+    }
+
+    #[test]
+    fn window_lifecycle_transitions() {
+        let lc = WindowLifecycle::new();
+        assert!(!lc.is_visible());
+        assert!(!lc.is_closing());
+        lc.set_visible(true);
+        assert!(lc.is_visible());
+        assert!(!lc.is_closing());
+        lc.set_visible(false);
+        assert!(!lc.is_visible());
+        lc.request_close();
+        assert!(lc.is_closing());
     }
 }

@@ -107,7 +107,7 @@ dependencies = [
 
 [[package]]
 name = "blue-collar"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "blue-collar-dsp",
  "clack-extensions",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "blue-collar-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -170,7 +170,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "channel-nine"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "channel-nine-dsp",
  "clack-extensions",
@@ -181,7 +181,7 @@ dependencies = [
 
 [[package]]
 name = "channel-nine-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -314,7 +314,7 @@ dependencies = [
 
 [[package]]
 name = "dead-weight"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "dead-weight-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -549,7 +549,7 @@ dependencies = [
 
 [[package]]
 name = "glue-factory"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -560,7 +560,7 @@ dependencies = [
 
 [[package]]
 name = "glue-factory-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -586,7 +586,7 @@ checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
 name = "heavy-cream"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -597,7 +597,7 @@ dependencies = [
 
 [[package]]
 name = "heavy-cream-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -838,7 +838,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "low-blow"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -849,7 +849,7 @@ dependencies = [
 
 [[package]]
 name = "low-blow-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -1030,7 +1030,7 @@ checksum = "d05e27ee213611ffe7d6348b942e8f942b37114c00cc03cec254295a4a17852e"
 
 [[package]]
 name = "panic-attack"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -1041,7 +1041,7 @@ dependencies = [
 
 [[package]]
 name = "panic-attack-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "hound",
  "serde",
@@ -1051,7 +1051,7 @@ dependencies = [
 
 [[package]]
 name = "passive-aggressive"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -1062,7 +1062,7 @@ dependencies = [
 
 [[package]]
 name = "passive-aggressive-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "hound",
  "serde",
@@ -1165,7 +1165,7 @@ checksum = "20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539"
 
 [[package]]
 name = "red-tape"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -1176,7 +1176,7 @@ dependencies = [
 
 [[package]]
 name = "red-tape-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "hound",
  "serde",
@@ -1374,7 +1374,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "short-fuse"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -1385,7 +1385,7 @@ dependencies = [
 
 [[package]]
 name = "short-fuse-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -1449,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "songpilot-dsp-cli"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "blue-collar-dsp",
  "channel-nine-dsp",
@@ -1468,7 +1468,7 @@ dependencies = [
 
 [[package]]
 name = "songpilot-manager"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "flate2",
  "getrandom 0.4.4",
@@ -1482,15 +1482,16 @@ dependencies = [
 
 [[package]]
 name = "sp-dsp"
-version = "0.3.2"
+version = "0.3.3"
 
 [[package]]
 name = "sp-gui"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "baseview",
  "clack-extensions",
  "clack-plugin",
+ "clap-sys",
  "fontdue",
  "keyboard-types",
  "raw-window-handle",
@@ -1702,7 +1703,7 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 
 [[package]]
 name = "uncultured"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "clack-extensions",
  "clack-plugin",
@@ -1713,7 +1714,7 @@ dependencies = [
 
 [[package]]
 name = "uncultured-dsp"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "hound",
  "serde",

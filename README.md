@@ -6,7 +6,7 @@ Browse plugins, interactive faceplates, and direct downloads at **[songpilot.ai/
 
 > **UI:** Starting in **`v0.3.0`**, every plugin ships with a **native embedded Monument Champagne DAW GUI** built in pure-MIT Rust (`crates/sp-gui`: `baseview` + `softbuffer` + `tiny-skia` + `fontdue`), featuring machined knobs, chrome bat toggles, live EQ curve scopes, analog VU/GR meters, glowing dual vacuum tubes, magnetic tape B-H hysteresis scope, the SongPilot winged-note medallion, and an in-plugin `FEEL / SPECS` rocker toggle.
 
-## Wave 1 Plugins (`v0.3.2`)
+## Wave 1 Plugins (`v0.3.3`)
 
 | Plugin | Code | ID | Provenance | Topology |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ Browse plugins, interactive faceplates, and direct downloads at **[songpilot.ai/
 | **Uncultured** | `UC-2T` | `ai.songpilot.uncultured` | Original DSP | Dual-channel all-tube triode/pentode harmonic saturator (`Smooth` / `Crunch` / `Raw`, starved-to-overfed bias, overdrive) |
 | **Red Tape** | `RT-MB` | `ai.songpilot.red-tape` | Circuit & Paper Model | Auto-compensated magnetic tape AC bias saturator with 4x hysteresis and HF pre-emphasis |
 
-## Wave 2 Plugins (`v0.3.2`)
+## Wave 2 Plugins (`v0.3.3`)
 
 | Plugin | Code | ID | Provenance | Topology |
 | --- | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ use std::process::ExitCode;
 use songpilot_manager::installer::{install_from_manifest, uninstall_plugins};
 use songpilot_manager::manifest::{fetch_manifest, is_newer};
 use songpilot_manager::notify::{send_update_notification, should_notify};
-use songpilot_manager::paths::{normalize_formats, InstallScope, Platform};
+use songpilot_manager::paths::{normalize_formats, InstallScope, Platform, PLUGIN_NAMES};
 use songpilot_manager::scheduler;
 use songpilot_manager::state::{now_unix_string, ManagerState};
 use songpilot_manager::ui::run_ui;
@@ -16,7 +16,7 @@ fn print_help() {
 Usage: songpilot-audio-manager [command] [options]
 
 Commands:
-  ui [--no-open] [--port <port>]          Launch local web UI (default)
+  ui [--no-open] [--port <port>] [--no-auto-update]   Launch local web UI (default)
   install [options]                       Download, verify, and install all 11 plugins
   update [--manifest <url>]               Update installed plugins to latest release
   status [--json] [--manifest <url>]      Show installed and latest versions
@@ -71,7 +71,8 @@ fn run() -> Result<(), String> {
     if args.is_empty() || args[0] == "ui" {
         let no_open = args.iter().any(|a| a == "--no-open");
         let port = take_opt(&args, "--port").and_then(|p| p.parse::<u16>().ok());
-        return run_ui(!no_open, port);
+        let auto_update = !args.iter().any(|a| a == "--no-auto-update");
+        return run_ui(!no_open, port, auto_update);
     }
 
     match args[0].as_str() {
@@ -105,7 +106,10 @@ fn run() -> Result<(), String> {
             let formats = parse_formats(&args[1..], platform, &scope, &state);
             let manifest_url = take_opt(&args[1..], "--manifest");
             let manifest = fetch_manifest(manifest_url.as_deref())?;
-            if !is_newer(&manifest.version, state.installed_version.as_deref())
+            let installed_ver = state.effective_installed_version(platform);
+            let installed_count = state.scan_installed(platform).len();
+            if !is_newer(&manifest.version, installed_ver.as_deref())
+                && installed_count >= PLUGIN_NAMES.len()
                 && !args.iter().any(|a| a == "--force")
             {
                 println!("Already up to date (v{}).", manifest.version);
@@ -122,6 +126,7 @@ fn run() -> Result<(), String> {
         "status" => {
             let mut state = ManagerState::load(platform);
             let installed_plugins = state.scan_installed(platform);
+            let installed_ver = state.effective_installed_version(platform);
             state.installed_plugins = installed_plugins.clone();
             let sched = scheduler::status(platform);
             let manifest_url = take_opt(&args[1..], "--manifest");
@@ -129,14 +134,14 @@ fn run() -> Result<(), String> {
             let latest = manifest.as_ref().map(|m| m.version.clone());
             let update_avail = latest
                 .as_deref()
-                .map(|l| is_newer(l, state.installed_version.as_deref()))
+                .map(|l| is_newer(l, installed_ver.as_deref()) || installed_plugins.len() < PLUGIN_NAMES.len())
                 .unwrap_or(false);
 
             if args.iter().any(|a| a == "--json") {
                 let obj = serde_json::json!({
                     "platform": platform.id(),
                     "managerVersion": env!("CARGO_PKG_VERSION"),
-                    "installedVersion": state.installed_version,
+                    "installedVersion": installed_ver,
                     "installedCount": installed_plugins.len(),
                     "installedPlugins": installed_plugins,
                     "formats": state.formats,
@@ -151,7 +156,7 @@ fn run() -> Result<(), String> {
                 println!("SongPilot Audio Manager v{} ({})", env!("CARGO_PKG_VERSION"), platform.label());
                 println!(
                     "Installed: {} ({} plugins, formats: {})",
-                    state.installed_version.as_deref().unwrap_or("none"),
+                    installed_ver.as_deref().unwrap_or("none"),
                     installed_plugins.len(),
                     state.formats.join(", ")
                 );
@@ -168,8 +173,10 @@ fn run() -> Result<(), String> {
             let force = args.iter().any(|a| a == "--force");
             let manifest = fetch_manifest(manifest_url.as_deref())?;
             let mut state = ManagerState::load(platform);
+            let installed_ver = state.effective_installed_version(platform);
             state.last_checked_at = Some(now_unix_string());
-            let update_avail = is_newer(&manifest.version, state.installed_version.as_deref());
+            let update_avail = is_newer(&manifest.version, installed_ver.as_deref())
+                || state.scan_installed(platform).len() < PLUGIN_NAMES.len();
             if update_avail {
                 println!("Update available: v{}", manifest.version);
                 if notify && should_notify(&state, &manifest.version, force) {

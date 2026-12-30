@@ -18,7 +18,9 @@ use songpilot_manager::installer::{
 use songpilot_manager::manifest::{is_newer, parse_semver, parse_sha256sums, AssetEntry, ReleaseManifest};
 use songpilot_manager::notify::should_notify;
 use songpilot_manager::paths::{InstallScope, Platform, PLUGIN_NAMES};
-use songpilot_manager::state::ManagerState;
+use songpilot_manager::state::{
+    extract_version_from_binary, extract_version_from_plist, ManagerState,
+};
 use songpilot_manager::ui::handle_connection;
 
 static ENV_LOCK: Mutex<()> = Mutex::new(());
@@ -220,6 +222,7 @@ fn ui_csrf_token_enforced() {
     let status_resp = send("GET /api/status HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n".into());
     assert!(status_resp.starts_with("HTTP/1.1 200 OK"), "{status_resp}");
     assert!(status_resp.contains("\"signupUrl\":\"https://songpilot.ai/plugins#download\""), "{status_resp}");
+    assert!(status_resp.contains("\"autoUpdate\":true"), "{status_resp}");
 
     let bad_post = send("POST /api/check-updates HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 2\r\n\r\n{}".into());
     assert!(bad_post.starts_with("HTTP/1.1 403 Forbidden"), "{bad_post}");
@@ -239,6 +242,61 @@ fn ui_csrf_token_enforced() {
         "POST /api/check-updates HTTP/1.1\r\nHost: 127.0.0.1\r\nX-Manager-Token: {token}\r\nContent-Length: 2\r\n\r\n{{}}"
     ));
     assert!(ok_post.starts_with("HTTP/1.1 200 OK"), "{ok_post}");
+
+    std::env::remove_var("SONGPILOT_MANAGER_HOME");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn detects_stale_plugin_version_from_binary_and_plist() {
+    let v020 = b"prefixhttps://songpilot.aiUltra-fast VCA/opto dynamics compressor with switchable harmonic color0.2.0\0tail";
+    let v031 = b"prefixhttps://songpilot.aiUltra-fast VCA/opto dynamics compressor with switchable harmonic color0.3.1Main In";
+    assert_eq!(extract_version_from_binary(v020).as_deref(), Some("0.2.0"));
+    assert_eq!(extract_version_from_binary(v031).as_deref(), Some("0.3.1"));
+    assert_eq!(extract_version_from_binary(b"no marker 0.3.1"), None);
+    assert_eq!(extract_version_from_binary(b"https://songpilot.ai no version here"), None);
+
+    let plist = "<dict><key>CFBundleShortVersionString</key><string>0.2.0</string></dict>";
+    assert_eq!(extract_version_from_plist(plist).as_deref(), Some("0.2.0"));
+
+    let _g = ENV_LOCK.lock().unwrap();
+    let dir = temp_dir("detect_ver");
+    let cfg = dir.join("cfg");
+    let prefix = dir.join("prefix");
+    let clap_dir = prefix.join("clap");
+    fs::create_dir_all(&clap_dir).unwrap();
+    fs::write(clap_dir.join("PanicAttack.clap"), v020).unwrap();
+    fs::write(clap_dir.join("RedTape.clap"), v031).unwrap();
+
+    std::env::set_var("SONGPILOT_MANAGER_HOME", &cfg);
+    let state = ManagerState {
+        installed_version: None,
+        formats: vec!["clap".into()],
+        install_scope: "prefix".into(),
+        custom_prefix: Some(prefix.display().to_string()),
+        ..ManagerState::default()
+    };
+    state.save(Platform::Linux).unwrap();
+
+    assert_eq!(state.detect_installed_version(Platform::Linux).as_deref(), Some("0.2.0"));
+    assert_eq!(state.effective_installed_version(Platform::Linux).as_deref(), Some("0.2.0"));
+    assert!(is_newer("0.3.1", state.effective_installed_version(Platform::Linux).as_deref()));
+
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap();
+    let token = "deadbeef01234567deadbeef01234567".to_string();
+    let quit = AtomicBool::new(false);
+    let h = thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        let _ = handle_connection(stream, &token, Some("file:///nonexistent.json"), &quit);
+    });
+    let mut client = TcpStream::connect(addr).unwrap();
+    client.write_all(b"GET /api/status HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").unwrap();
+    let mut resp = String::new();
+    client.read_to_string(&mut resp).unwrap();
+    h.join().unwrap();
+    assert!(resp.contains("\"installedVersion\":\"0.2.0\""), "{resp}");
+    assert!(resp.contains("\"autoUpdate\":true"), "{resp}");
 
     std::env::remove_var("SONGPILOT_MANAGER_HOME");
     let _ = fs::remove_dir_all(&dir);

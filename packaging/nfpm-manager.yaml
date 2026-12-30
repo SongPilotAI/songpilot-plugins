@@ -40,3 +40,6 @@ contents:
     dst: /usr/share/licenses/songpilot-audio-manager/LICENSE
     file_info:
       mode: 0644
+
+scripts:
+  postinstall: packaging/linux/manager-postinstall.sh
