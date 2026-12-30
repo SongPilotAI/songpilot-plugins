@@ -102,6 +102,8 @@ pub struct ShortFuseDsp {
     bypass_smooth: Smoother,
     os_l: Oversampler4x,
     os_r: Oversampler4x,
+    dry_os_l: Oversampler4x,
+    dry_os_r: Oversampler4x,
     dc_l: Biquad64,
     dc_r: Biquad64,
     env_l: f64,
@@ -122,6 +124,8 @@ impl ShortFuseDsp {
             bypass_smooth: Smoother::new(sr, 10.0, 0.0),
             os_l: Oversampler4x::new(),
             os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
             dc_l: Biquad64::one_pole_highpass(sr, 3.0),
             dc_r: Biquad64::one_pole_highpass(sr, 3.0),
             env_l: 0.0,
@@ -170,7 +174,7 @@ impl ShortFuseDsp {
         self.bypass_smooth.reset(if self.params.bypass { 1.0 } else { 0.0 });
     }
     pub fn reset(&mut self) {
-        self.os_l.reset(); self.os_r.reset(); self.dc_l.reset(); self.dc_r.reset();
+        self.os_l.reset(); self.os_r.reset(); self.dry_os_l.reset(); self.dry_os_r.reset(); self.dc_l.reset(); self.dc_r.reset();
         self.env_l = 0.0; self.env_r = 0.0; self.last_gr_db = 0.0;
         self.snap_smoothers();
     }
@@ -229,6 +233,8 @@ impl ShortFuseDsp {
 
         for i in 0..n {
             let (dl, dr) = (left[i] as f64, right[i] as f64);
+            let dl_aligned = self.dry_os_l.passthrough(dl);
+            let dr_aligned = self.dry_os_r.passthrough(dr);
             let (ing, outg, mix, byp) = (self.in_smooth.next(), self.out_smooth.next(), self.mix_smooth.next(), self.bypass_smooth.next());
             let (xl, xr) = (dl * ing, dr * ing);
             let (gl, gr) = if self.params.link {
@@ -275,8 +281,8 @@ impl ShortFuseDsp {
                     (self.dc_r.process_sample(self.os_r.process_sample(xr * 10.0_f64.powf(-gr / 20.0), |s| Self::fet_shape(s, drive, even, odd))) * outg).clamp(-1.0, 1.0),
                 )
             };
-            left[i] = ((dl * (1.0 - mix) + wl * mix) * (1.0 - byp) + dl * byp) as f32;
-            right[i] = ((dr * (1.0 - mix) + wr * mix) * (1.0 - byp) + dr * byp) as f32;
+            left[i] = ((dl_aligned * (1.0 - mix) + wl * mix) * (1.0 - byp) + dl * byp) as f32;
+            right[i] = ((dr_aligned * (1.0 - mix) + wr * mix) * (1.0 - byp) + dr * byp) as f32;
         }
         self.last_gr_db = max_gr;
     }

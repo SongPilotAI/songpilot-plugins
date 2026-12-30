@@ -295,3 +295,29 @@ fn cascade_passive_lowpass_4th_resonant_and_nyquist_safe() {
     lp.set_passive_lowpass_4th(sr, Some(24_000.0), 1.0, 1.0, 1.0, 1.0, -0.8);
     assert!(!lp.is_enabled());
 }
+
+#[test]
+fn oversampler_passthrough_aligns_parallel_dry_wet_mix() {
+    let sr = 48_000.0;
+    let freqs = [20.0, 100.0, 500.0, 1_000.0, 2_500.0, 4_500.0, 5_000.0, 5_500.0, 10_000.0, 18_000.0];
+    let n = 12_288;
+    let skip = 4_096;
+    for freq in freqs {
+        let mut wet_os = Oversampler4x::new();
+        let mut dry_os = Oversampler4x::new();
+        let mut xs = Vec::with_capacity(n);
+        let mut ys = Vec::with_capacity(n);
+        for i in 0..n {
+            let x = (2.0 * PI * freq * i as f64 / sr).sin();
+            let wet = wet_os.process_sample(x, |s| s);
+            let dry_aligned = dry_os.passthrough(x);
+            xs.push(x);
+            ys.push(0.5 * dry_aligned + 0.5 * wet);
+        }
+        let notch_db = (rms_db(&ys[skip..]) - rms_db(&xs[skip..])).abs();
+        assert!(
+            notch_db < 0.05,
+            "freq={freq} Hz parallel dry/wet deviation={notch_db:.5} dB"
+        );
+    }
+}

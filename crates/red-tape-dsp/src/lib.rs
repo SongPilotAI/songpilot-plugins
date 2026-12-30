@@ -195,6 +195,8 @@ pub struct RedTapeDsp {
     dc_r: Biquad64,
     os_l: Oversampler4x,
     os_r: Oversampler4x,
+    dry_os_l: Oversampler4x,
+    dry_os_r: Oversampler4x,
     // Magnetic flux memory state per channel
     flux_l: f64,
     flux_r: f64,
@@ -230,6 +232,8 @@ impl RedTapeDsp {
             dc_r: Biquad64::one_pole_highpass(sr, 5.0),
             os_l: Oversampler4x::new(),
             os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
             flux_l: 0.0,
             flux_r: 0.0,
             hf_env_l: 0.0,
@@ -368,6 +372,8 @@ impl RedTapeDsp {
         self.dc_r.reset();
         self.os_l.reset();
         self.os_r.reset();
+        self.dry_os_l.reset();
+        self.dry_os_r.reset();
         self.flux_l = 0.0;
         self.flux_r = 0.0;
         self.hf_env_l = 0.0;
@@ -466,6 +472,8 @@ impl RedTapeDsp {
         for i in 0..n {
             let dry_l = left[i] as f64;
             let dry_r = right[i] as f64;
+            let dry_al = self.dry_os_l.passthrough(dry_l);
+            let dry_ar = self.dry_os_r.passthrough(dry_r);
             let pre_g = self.in_drive_smooth.next();
             let post_g = self.post_comp_smooth.next();
             let mix = self.mix_smooth.next();
@@ -519,8 +527,8 @@ impl RedTapeDsp {
             let wet_l = (wl * erase_l * post_g * coercive_g).clamp(-1.0, 1.0);
             let wet_r = (wr * erase_r * post_g * coercive_g).clamp(-1.0, 1.0);
 
-            let mixed_l = dry_l * (1.0 - mix) + wet_l * mix;
-            let mixed_r = dry_r * (1.0 - mix) + wet_r * mix;
+            let mixed_l = dry_al * (1.0 - mix) + wet_l * mix;
+            let mixed_r = dry_ar * (1.0 - mix) + wet_r * mix;
             left[i] = (mixed_l * (1.0 - byp) + dry_l * byp) as f32;
             right[i] = (mixed_r * (1.0 - byp) + dry_r * byp) as f32;
         }

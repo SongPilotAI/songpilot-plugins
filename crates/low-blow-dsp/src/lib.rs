@@ -134,6 +134,7 @@ pub struct LowBlowDsp {
     tilt_lo_l: Biquad64, tilt_lo_r: Biquad64,
     tilt_hi_l: Biquad64, tilt_hi_r: Biquad64,
     os_l: Oversampler4x, os_r: Oversampler4x,
+    dry_os_l: Oversampler4x, dry_os_r: Oversampler4x,
     dc_l: Biquad64, dc_r: Biquad64,
 }
 
@@ -150,6 +151,7 @@ impl LowBlowDsp {
             tilt_lo_l: Biquad64::identity(), tilt_lo_r: Biquad64::identity(),
             tilt_hi_l: Biquad64::identity(), tilt_hi_r: Biquad64::identity(),
             os_l: Oversampler4x::new(), os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(), dry_os_r: Oversampler4x::new(),
             dc_l: Biquad64::one_pole_highpass(sr, 3.0), dc_r: Biquad64::one_pole_highpass(sr, 3.0),
         };
         d.update_coeffs(); d.snap_smoothers(); d
@@ -234,7 +236,7 @@ impl LowBlowDsp {
         self.lb_l.reset(); self.lb_r.reset(); self.lc_l.reset(); self.lc_r.reset();
         self.hb_l.reset(); self.hb_r.reset(); self.hc_l.reset(); self.hc_r.reset();
         self.tilt_lo_l.reset(); self.tilt_lo_r.reset(); self.tilt_hi_l.reset(); self.tilt_hi_r.reset();
-        self.os_l.reset(); self.os_r.reset(); self.dc_l.reset(); self.dc_r.reset(); self.snap_smoothers();
+        self.os_l.reset(); self.os_r.reset(); self.dry_os_l.reset(); self.dry_os_r.reset(); self.dc_l.reset(); self.dc_r.reset(); self.snap_smoothers();
     }
     #[inline]
     fn tube_shape(x: f64, k: f64, even: f64, odd: f64) -> f64 {
@@ -264,6 +266,8 @@ impl LowBlowDsp {
         };
         for i in 0..n {
             let (dl, dr) = (left[i] as f64, right[i] as f64);
+            let dl_aligned = self.dry_os_l.passthrough(dl);
+            let dr_aligned = self.dry_os_r.passthrough(dr);
             let (trim, mix, byp) = (self.trim_smooth.next(), self.mix_smooth.next(), self.bypass_smooth.next());
             let el = self.tilt_hi_l.process_sample(self.tilt_lo_l.process_sample(self.hc_l.process_sample(self.hb_l.process_sample(self.lc_l.process_sample(self.lb_l.process_sample(dl))))));
             let er = self.tilt_hi_r.process_sample(self.tilt_lo_r.process_sample(self.hc_r.process_sample(self.hb_r.process_sample(self.lc_r.process_sample(self.lb_r.process_sample(dr))))));
@@ -278,8 +282,8 @@ impl LowBlowDsp {
                     (self.dc_r.process_sample(self.os_r.process_sample(er, |s| Self::tube_shape(s, drive, even, odd))) * trim).clamp(-1.0, 1.0),
                 )
             };
-            left[i] = ((dl * (1.0 - mix) + wl * mix) * (1.0 - byp) + dl * byp) as f32;
-            right[i] = ((dr * (1.0 - mix) + wr * mix) * (1.0 - byp) + dr * byp) as f32;
+            left[i] = ((dl_aligned * (1.0 - mix) + wl * mix) * (1.0 - byp) + dl * byp) as f32;
+            right[i] = ((dr_aligned * (1.0 - mix) + wr * mix) * (1.0 - byp) + dr * byp) as f32;
         }
     }
 }

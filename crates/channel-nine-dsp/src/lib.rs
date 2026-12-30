@@ -146,6 +146,7 @@ pub struct ChannelNineDsp {
     mid_l: Biquad64, mid_r: Biquad64,
     high_l: Biquad64, high_r: Biquad64,
     os_l: Oversampler4x, os_r: Oversampler4x,
+    dry_os_l: Oversampler4x, dry_os_r: Oversampler4x,
     dc_l: Biquad64, dc_r: Biquad64,
 }
 
@@ -170,6 +171,8 @@ impl ChannelNineDsp {
             high_l: Biquad64::identity(), high_r: Biquad64::identity(),
             os_l: Oversampler4x::new(),
             os_r: Oversampler4x::new(),
+            dry_os_l: Oversampler4x::new(),
+            dry_os_r: Oversampler4x::new(),
             dc_l: Biquad64::one_pole_highpass(sr, 3.0),
             dc_r: Biquad64::one_pole_highpass(sr, 3.0),
         };
@@ -344,6 +347,8 @@ impl ChannelNineDsp {
         self.high_r.reset();
         self.os_l.reset();
         self.os_r.reset();
+        self.dry_os_l.reset();
+        self.dry_os_r.reset();
         self.dc_l.reset();
         self.dc_r.reset();
         self.snap_smoothers();
@@ -382,6 +387,8 @@ impl ChannelNineDsp {
         };
         for i in 0..n {
             let (dl, dr) = (left[i] as f64, right[i] as f64);
+            let dl_aligned = self.dry_os_l.passthrough(dl);
+            let dr_aligned = self.dry_os_r.passthrough(dr);
             let (trim, mix, byp) = (self.trim_smooth.next(), self.mix_smooth.next(), self.bypass_smooth.next());
 
             let el = self.tilt_hi_l.process_sample(self.tilt_lo_l.process_sample(dl));
@@ -401,8 +408,8 @@ impl ChannelNineDsp {
                     (self.dc_r.process_sample(self.os_r.process_sample(er, |s| Self::class_a(s, drive, even, odd))) * trim).clamp(-1.0, 1.0),
                 )
             };
-            left[i] = ((dl * (1.0 - mix) + wl * mix) * (1.0 - byp) + dl * byp) as f32;
-            right[i] = ((dr * (1.0 - mix) + wr * mix) * (1.0 - byp) + dr * byp) as f32;
+            left[i] = ((dl_aligned * (1.0 - mix) + wl * mix) * (1.0 - byp) + dl * byp) as f32;
+            right[i] = ((dr_aligned * (1.0 - mix) + wr * mix) * (1.0 - byp) + dr * byp) as f32;
         }
     }
 }
