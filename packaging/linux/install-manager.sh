@@ -36,19 +36,23 @@ done
 if [ "$MODE" = "system" ]; then
     BIN_DIR="/usr/local/bin"
     APP_DIR="/usr/share/applications"
+    ICON_DIR="/usr/share/icons/hicolor"
 else
     BIN_DIR="$HOME/.local/bin"
     APP_DIR="$HOME/.local/share/applications"
+    ICON_DIR="$HOME/.local/share/icons/hicolor"
 fi
 
 BIN_PATH="$BIN_DIR/songpilot-audio-manager"
 DESKTOP_PATH="$APP_DIR/songpilot-audio-manager.desktop"
+ICON_SVG_PATH="$ICON_DIR/scalable/apps/songpilot-audio-manager.svg"
+ICON_PNG_PATH="$ICON_DIR/256x256/apps/songpilot-audio-manager.png"
 
 if [ "$UNINSTALL" -eq 1 ]; then
     if [ -x "$BIN_PATH" ]; then
         "$BIN_PATH" schedule disable >/dev/null 2>&1 || true
     fi
-    rm -f "$BIN_PATH" "$DESKTOP_PATH"
+    rm -f "$BIN_PATH" "$DESKTOP_PATH" "$ICON_SVG_PATH" "$ICON_PNG_PATH"
     echo "Removed SongPilot Audio Manager."
     exit 0
 fi
@@ -62,13 +66,25 @@ fi
 mkdir -p "$BIN_DIR" "$APP_DIR"
 install -m 0755 "$SRC_BIN" "$BIN_PATH"
 
+if [ -f "$SCRIPT_DIR/songpilot-audio-manager.svg" ]; then
+    mkdir -p "$(dirname "$ICON_SVG_PATH")"
+    install -m 0644 "$SCRIPT_DIR/songpilot-audio-manager.svg" "$ICON_SVG_PATH"
+fi
+if [ -f "$SCRIPT_DIR/songpilot-audio-manager-256.png" ]; then
+    mkdir -p "$(dirname "$ICON_PNG_PATH")"
+    install -m 0644 "$SCRIPT_DIR/songpilot-audio-manager-256.png" "$ICON_PNG_PATH"
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$ICON_DIR" >/dev/null 2>&1 || true
+fi
+
 cat > "$DESKTOP_PATH" <<EOF
 [Desktop Entry]
 Type=Application
 Name=SongPilot Audio Manager
 Comment=Install and update SongPilot free audio plugins
 Exec=$BIN_PATH ui
-Icon=audio-card
+Icon=songpilot-audio-manager
 Terminal=false
 Categories=AudioVideo;Audio;Music;
 EOF

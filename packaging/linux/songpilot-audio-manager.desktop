@@ -3,6 +3,6 @@ Type=Application
 Name=SongPilot Audio Manager
 Comment=Install and update SongPilot free audio plugins
 Exec=/usr/bin/songpilot-audio-manager ui
-Icon=audio-card
+Icon=songpilot-audio-manager
 Terminal=false
 Categories=AudioVideo;Audio;Music;

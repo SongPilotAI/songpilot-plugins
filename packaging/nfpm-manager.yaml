@@ -36,6 +36,18 @@ contents:
     dst: /usr/share/applications/songpilot-audio-manager.desktop
     file_info:
       mode: 0644
+  - src: packaging/icons/songpilot-audio-manager.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/songpilot-audio-manager.svg
+    file_info:
+      mode: 0644
+  - src: packaging/icons/songpilot-audio-manager-256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/songpilot-audio-manager.png
+    file_info:
+      mode: 0644
+  - src: packaging/icons/songpilot-audio-manager-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/songpilot-audio-manager.png
+    file_info:
+      mode: 0644
   - src: LICENSE
     dst: /usr/share/licenses/songpilot-audio-manager/LICENSE
     file_info:
