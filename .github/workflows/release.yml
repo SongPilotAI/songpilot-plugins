@@ -45,6 +45,8 @@ jobs:
           mkdir -p "$MSTAGE"
           cp target/release/songpilot-audio-manager "$MSTAGE/"
           cp packaging/linux/install-manager.sh "$MSTAGE/"
+          cp packaging/icons/songpilot-audio-manager.svg "$MSTAGE/"
+          cp packaging/icons/songpilot-audio-manager-256.png "$MSTAGE/"
           cp LICENSE "$MSTAGE/"
           chmod 0755 "$MSTAGE/songpilot-audio-manager" "$MSTAGE/install-manager.sh"
           tar -C "$MSTAGE" -czf "dist/songpilot-audio-manager-${VERSION}-linux-x86_64.tar.gz" .
@@ -206,18 +208,34 @@ jobs:
           # SongPilot Audio Manager universal .app bundle
           MSTAGE="dist/manager-macos"
           APP="$MSTAGE/SongPilot Audio Manager.app"
-          mkdir -p "$APP/Contents/MacOS"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
           lipo -create \
             "target/aarch64-apple-darwin/release/songpilot-audio-manager" \
             "target/x86_64-apple-darwin/release/songpilot-audio-manager" \
             -output "$APP/Contents/MacOS/songpilot-audio-manager"
           chmod 0755 "$APP/Contents/MacOS/songpilot-audio-manager"
+          ICONSET="$RUNNER_TEMP/songpilot-audio-manager.iconset"
+          rm -rf "$ICONSET"
+          mkdir -p "$ICONSET"
+          sips -z 16 16 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_16x16.png" >/dev/null
+          sips -z 32 32 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_16x16@2x.png" >/dev/null
+          sips -z 32 32 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_32x32.png" >/dev/null
+          sips -z 64 64 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_32x32@2x.png" >/dev/null
+          sips -z 128 128 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_128x128.png" >/dev/null
+          sips -z 256 256 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_128x128@2x.png" >/dev/null
+          sips -z 256 256 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_256x256.png" >/dev/null
+          sips -z 512 512 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_256x256@2x.png" >/dev/null
+          sips -z 512 512 packaging/icons/songpilot-audio-manager-1024.png --out "$ICONSET/icon_512x512.png" >/dev/null
+          cp packaging/icons/songpilot-audio-manager-1024.png "$ICONSET/icon_512x512@2x.png"
+          iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/songpilot-audio-manager.icns"
+          rm -rf "$ICONSET"
           printf 'APPL????' > "$APP/Contents/PkgInfo"
           cat > "$APP/Contents/Info.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>CFBundleExecutable</key><string>songpilot-audio-manager</string>
+            <key>CFBundleIconFile</key><string>songpilot-audio-manager</string>
             <key>CFBundleIdentifier</key><string>ai.songpilot.audio-manager</string>
             <key>CFBundleName</key><string>SongPilot Audio Manager</string>
             <key>CFBundlePackageType</key><string>APPL</string>
